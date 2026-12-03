@@ -3,6 +3,9 @@
  * Ein Ergebnisplatz: Disziplin × Klasse × Art (Einzel/Mannschaft), oder das
  * Sammelergebnis einer Disziplin über alle Klassen.
  *
+ * „Außer Plan“: Mannschaftsplatz, den der Disziplinplan nicht vorsieht. Er nimmt
+ * trotzdem ein Ergebnis an, zählt aber nicht als fehlend.
+ *
  * @package KSV\KMM
  */
 
@@ -21,6 +24,7 @@ final class Platz {
 		public readonly ?int $disziplin_id = null,
 		public readonly ?int $klasse_id = null,
 		public readonly int $klasse_sortierung = 0,
+		public readonly bool $ausserplan = false,
 	) {
 		Schluessel::art_pruefen($art);
 	}

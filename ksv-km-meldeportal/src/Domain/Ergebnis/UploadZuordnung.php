@@ -51,7 +51,7 @@ final class UploadZuordnung {
 				$out[] = ['datei' => $name, 'status' => self::GELB, 'platz' => $platz, 'hinweis' => 'Ersetzt das vorhandene Ergebnis.'];
 				continue;
 			}
-			$out[] = ['datei' => $name, 'status' => self::GRUEN, 'platz' => $platz, 'hinweis' => ''];
+			$out[] = ['datei' => $name, 'status' => self::GRUEN, 'platz' => $platz, 'hinweis' => $platz->ausserplan ? 'Mannschaft außer Plan (im Disziplinplan ohne Mannschaftswertung).' : ''];
 		}
 		return $out;
 	}
