@@ -329,16 +329,24 @@ final class ErgebnisFrontend {
 					'm'      => isset($arten['m']) ? $verweis($arten['m']) : null,
 				];
 			}
-			$sammel = [];
-			foreach ($g['sammel'] as $art => $r) {
-				$sammel[] = ['art' => (string) $art] + $verweis($r);
+			// Gesamtergebnis (Sammel-PDF ohne Klasse) als eigene erste Zeile, damit die
+			// Knöpfe in den Spalten Einzel/Mannschaft stehen.
+			if ($g['sammel'] !== []) {
+				$stand = max(array_map(static fn(array $r): string => (string) ($r['datei_stand'] ?? ''), $g['sammel']));
+				array_unshift($klassen, [
+					'klasse' => __('Gesamt (alle Klassen)', 'ksv-km-meldeportal'),
+					'spo'    => $g['kennzahl'],
+					'stand'  => $datum($stand),
+					'e'      => isset($g['sammel']['e']) ? $verweis($g['sammel']['e']) : null,
+					'm'      => isset($g['sammel']['m']) ? $verweis($g['sammel']['m']) : null,
+					'gesamt' => true,
+				]);
 			}
 			$gruppen[] = [
 				'sparte'       => $g['sparte'],
 				'sparte_label' => Kategorie::label($g['sparte']),
 				'kennzahl'     => $g['kennzahl'],
 				'text'         => $g['text'],
-				'sammel'       => $sammel,
 				'klassen'      => $klassen,
 			];
 			if (!isset($sparten[ $g['sparte'] ])) {
