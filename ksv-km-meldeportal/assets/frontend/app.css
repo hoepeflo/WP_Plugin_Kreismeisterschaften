@@ -803,6 +803,9 @@ button.kmm-sp-zelle:active:not(:disabled) { transform: scale(.97); }
 .kmm .kmm-ablauf span { color: var(--kmm-muted); font-size: 14px; }
 .kmm .kmm-link-box { border-top: 1px solid var(--kmm-border); margin-top: 22px; padding-top: 18px; }
 .kmm .kmm-link-box h2 { font-size: 18px; margin: 0 0 6px; }
+.kmm .kmm-erstzugang-liste { margin: 6px 0 10px; padding-left: 20px; }
+.kmm .kmm-erstzugang-liste li { margin: 2px 0; }
+.kmm .kmm-erstzugang a { overflow-wrap: anywhere; }
 .kmm .kmm-link-zeile { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .kmm .kmm-link-form .kmm-link-zeile input { flex: 1 1 240px; margin-bottom: 0; }
 .kmm .kmm-link-zeile .kmm-button { flex: 0 0 auto; }
