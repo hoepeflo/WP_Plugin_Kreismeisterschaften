@@ -46,7 +46,7 @@ final class ErgebnisAnsicht {
 	 *   sparten: array<int, array{label: string, url: string, anzahl: int}>,
 	 *   alle_url: string,
 	 *   unterlagen: list<array{titel: string, url: string, icon: string, hinweis: string, extern: bool}>,
-	 *   gruppen: list<array{sparte: int, sparte_label: string, kennzahl: string, text: string, sammel: list<array{art: string, url: string, format: string}>, klassen: list<array{klasse: string, spo: string, stand: string, e: ?array{url: string, format: string}, m: ?array{url: string, format: string}}>}>,
+	 *   gruppen: list<array{sparte: int, sparte_label: string, kennzahl: string, text: string, klassen: list<array{klasse: string, spo: string, stand: string, e: ?array{url: string, format: string}, m: ?array{url: string, format: string}, gesamt?: bool}>}>,
 	 *   anzahl: int
 	 * } $m
 	 */
@@ -161,12 +161,9 @@ final class ErgebnisAnsicht {
 			$h .= '<tr class="kmm-erg-gruppenkopf"><th colspan="5" scope="rowgroup"><div class="kmm-erg-gruppenkopf-inhalt">';
 			$h .= '<span class="kmm-erg-kz">' . esc_html($g['kennzahl']) . '</span><span class="kmm-erg-disziplin">' . esc_html($g['text']) . '</span>';
 			$h .= '<span class="kmm-erg-badge kmm-erg-sparte-' . (int) $g['sparte'] . '">' . esc_html($g['sparte_label']) . '</span>';
-			foreach ($g['sammel'] as $s) {
-				$h .= '<a class="kmm-erg-btn is-gesamt" href="' . esc_url($s['url']) . '"' . self::ziel($s['format']) . '>' . self::icon('tabelle') . esc_html($s['art'] === 'm' ? __('Gesamtergebnis Mannschaft', 'ksv-km-meldeportal') : __('Gesamtergebnis', 'ksv-km-meldeportal')) . '</a>';
-			}
 			$h .= '</div></th></tr>';
 			foreach ($g['klassen'] as $k) {
-				$h .= '<tr class="kmm-erg-zeile" data-suche="' . esc_attr(mb_strtolower($k['klasse'] . ' ' . $k['spo'])) . '">';
+				$h .= '<tr class="kmm-erg-zeile' . (!empty($k['gesamt']) ? ' is-gesamt' : '') . '" data-suche="' . esc_attr(mb_strtolower($k['klasse'] . ' ' . $k['spo'])) . '">';
 				$h .= '<td class="kmm-erg-klasse" data-label="' . esc_attr__('Klasse', 'ksv-km-meldeportal') . '">' . esc_html($k['klasse']) . '</td>';
 				$h .= '<td class="kmm-erg-spo" data-label="' . esc_attr__('SpO', 'ksv-km-meldeportal') . '">' . esc_html($k['spo']) . '</td>';
 				$h .= '<td class="kmm-erg-stand" data-label="' . esc_attr__('Stand', 'ksv-km-meldeportal') . '">' . esc_html($k['stand'] !== '' ? $k['stand'] : '–') . '</td>';

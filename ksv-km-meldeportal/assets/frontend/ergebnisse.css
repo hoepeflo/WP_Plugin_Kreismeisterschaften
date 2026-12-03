@@ -88,7 +88,7 @@
 .kmm-erg-kz { padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--rand); color: var(--leise); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kmm-erg-disziplin { color: var(--text); font-size: 17px; font-weight: 700; }
 .kmm-erg-badge { padding: 2px 10px; border-radius: 999px; background: var(--f); color: #fff; font-size: 12px; font-weight: 600; }
-.kmm-erg-gruppenkopf .is-gesamt { margin-left: auto; }
+.kmm-erg-front .kmm-erg-zeile.is-gesamt .kmm-erg-klasse { font-weight: 600; }
 .kmm-erg-front .kmm-erg-zeile td { border-top: 1px solid #eef1eb; }
 .kmm-erg-front .kmm-erg-gruppenkopf + .kmm-erg-zeile td { border-top: 0; }
 .kmm-erg-front .kmm-erg-zeile:hover td { background: #f8faf6; }
@@ -139,7 +139,6 @@
 	.kmm-erg-front .kmm-erg-gruppe { margin: 12px 16px; border: 1px solid var(--rand); border-radius: var(--r-s); overflow: hidden; }
 	.kmm-erg-front .kmm-erg-gruppenkopf th { padding: 12px 14px; border-top: 0; background: var(--bg); }
 	.kmm-erg-disziplin { font-size: 15px; flex-basis: 100%; order: 3; }
-	.kmm-erg-gruppenkopf .is-gesamt { order: 4; margin-left: 0; }
 	.kmm-erg-front .kmm-erg-tabelle tr.kmm-erg-zeile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; padding: 12px 14px; border-top: 1px solid var(--rand); }
 	.kmm-erg-front .kmm-erg-gruppenkopf + .kmm-erg-zeile { border-top: 0; }
 	.kmm-erg-front .kmm-erg-zeile td, .kmm-erg-front .kmm-erg-zeile td:first-child, .kmm-erg-front .kmm-erg-zeile td:last-child { padding: 0; border: 0; background: none !important; }
