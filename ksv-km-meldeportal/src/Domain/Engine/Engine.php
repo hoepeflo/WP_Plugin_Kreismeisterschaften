@@ -280,14 +280,15 @@ final class Engine {
 	// ----- Disziplinangebot ----------------------------------------------------------------
 
 	/**
-	 * Alle angebotenen Disziplinen mit Startrecht für einen Schützen (ohne Para-Wahl).
+	 * Alle meldbaren Disziplinen mit Startrecht für einen Schützen (ohne Para-Wahl).
+	 * Bogen ist nie dabei (nur Ergebnisablage).
 	 *
 	 * @return list<Bewertung>
 	 */
 	public function angebot(Schuetze $s): array {
 		$out = [];
 		foreach ($this->rw->disziplinen() as $d) {
-			if (!$d->angeboten) {
+			if (!$d->ist_meldbar()) {
 				continue;
 			}
 			$b = $this->bewerte($d, $s);

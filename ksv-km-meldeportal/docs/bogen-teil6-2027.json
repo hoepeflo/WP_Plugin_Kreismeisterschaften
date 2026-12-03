@@ -1,0 +1,1464 @@
+{
+ "quelle": "NSSV Disziplinenplan Bogen 2027 (06A1, Stand 30.10.2026) nach DSB-Sportordnung Teil 6",
+ "disziplinen": [
+  {
+   "kennzahl": "6.10",
+   "bezeichnung": "WA im Freien - Recurve",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 600,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.15",
+   "bezeichnung": "WA im Freien - Compound",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 610,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "13w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "24m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.16",
+   "bezeichnung": "WA im Freien - Blankbogen",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 620,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "13w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "24m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.20",
+   "bezeichnung": "WA Halle - Recurve",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 630,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.25",
+   "bezeichnung": "WA Halle - Compound",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 640,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "13w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "20m"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "40m"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.26",
+   "bezeichnung": "WA Halle - Blankbogen",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 650,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "13w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "40m"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.30",
+   "bezeichnung": "Feldbogen - Recurve",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 660,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "11w"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "12m"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "11w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "20m"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "24m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "40m"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.40",
+   "bezeichnung": "Feldbogen - Blankbogen",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 670,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "11w"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "12m"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "11w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "20m"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "24m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "40m"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.50",
+   "bezeichnung": "Feldbogen - Compound",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 680,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "11w"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "12m"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "11w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "20m"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "24m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "40m"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.60",
+   "bezeichnung": "Bogen 3D - Recurve",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 690,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "12m"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "13w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "20m"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "24m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "40m"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.65",
+   "bezeichnung": "Bogen 3D - Compound",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 700,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "12m"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "13w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "20m"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "24m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "40m"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.66",
+   "bezeichnung": "Bogen 3D - Blankbogen",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 710,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "12m"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "13w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "20m"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "24m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "40m"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.67",
+   "bezeichnung": "Bogen 3D - Langbogen",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 720,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "13w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "20m"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "24m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "40m"
+    }
+   ]
+  },
+  {
+   "kennzahl": "6.68",
+   "bezeichnung": "Bogen 3D - Traditionell",
+   "gruppe": "bogen",
+   "typ": "bogen",
+   "angeboten": true,
+   "mannschaft_groesse": 0,
+   "ergebnis_format": "ganz",
+   "tarif_override": null,
+   "mannschaft_startgeld": 0.0,
+   "mixteam_kennzahl_modus": null,
+   "hinweis": "",
+   "sortierung": 730,
+   "regeln": [
+    {
+     "klasse": "10m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "11w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "12m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "13w",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "14m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "15w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "13w"
+    },
+    {
+     "klasse": "20m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "21w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "20m"
+    },
+    {
+     "klasse": "22m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "23w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "22m"
+    },
+    {
+     "klasse": "24m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "25w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "24m"
+    },
+    {
+     "klasse": "30m",
+     "einzel": "eigen",
+     "mannschaft": "keine"
+    },
+    {
+     "klasse": "31w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "30m"
+    },
+    {
+     "klasse": "40m",
+     "einzel": "eigen",
+     "mannschaft": "keine",
+     "hinweis": "keine DM"
+    },
+    {
+     "klasse": "41w",
+     "einzel": "verweis",
+     "mannschaft": "keine",
+     "einzel_ziel": "40m"
+    }
+   ]
+  }
+ ]
+}

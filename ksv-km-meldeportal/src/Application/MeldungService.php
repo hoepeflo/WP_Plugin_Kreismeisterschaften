@@ -188,7 +188,7 @@ final class MeldungService {
 		}
 		$out = [];
 		foreach ($this->engine->regelwerk()->disziplinen() as $d) {
-			if (!$d->angeboten || !$this->zustaendig($d)) {
+			if (!$d->ist_meldbar() || !$this->zustaendig($d)) {
 				continue;
 			}
 			$b = $this->engine->bewerte($d, $dto);
@@ -233,6 +233,9 @@ final class MeldungService {
 		$this->zustaendig_pruefen($d);
 		if ($d === null || !$d->angeboten) {
 			throw new \RuntimeException('Disziplin wird nicht angeboten.');
+		}
+		if ($d->ist_bogen()) {
+			throw new \RuntimeException('Bogen wird nicht über das Meldeportal gemeldet.');
 		}
 		if ($this->einzel->first(['meldung_id' => (int) $m['id'], 'schuetze_id' => $schuetze_id, 'disziplin_id' => $disziplin_id]) !== null) {
 			throw new \RuntimeException('Der Schütze ist in dieser Disziplin bereits gemeldet.');
