@@ -36,6 +36,14 @@ final class Disziplin {
 		return $this->typ === DisziplinTyp::BOGEN;
 	}
 
+	/**
+	 * Über das Portal meldbar? Bogen meldet nicht über das Portal (eigenes Meldeverfahren);
+	 * Bogen-Disziplinen dienen nur der Ergebnisablage.
+	 */
+	public function ist_meldbar(): bool {
+		return $this->angeboten && !$this->ist_bogen();
+	}
+
 	public function hat_mannschaften(): bool {
 		return $this->mannschaft_groesse > 0 && !$this->ist_bogen();
 	}

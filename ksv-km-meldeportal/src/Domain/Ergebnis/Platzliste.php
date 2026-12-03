@@ -7,7 +7,9 @@
  *   - Einzel für jede Klasse mit Regel „eigene Wertung“ im Einzel,
  *   - Mannschaft für jede Klasse mit Regel „eigene Wertung“ in der Mannschaft,
  *   - je Disziplin zusätzlich ein Sammelergebnis „alle Klassen“ (Einzel; Mannschaft,
- *     wenn die Disziplin Mannschaftswertungen hat).
+ *     wenn die Disziplin Mannschaftswertungen hat),
+ *   - Bogen (Typ „bogen“, nicht über das Portal gemeldet): das Sammelergebnis auch
+ *     ohne Regeln, Klassenplätze nur, wenn Regeln gepflegt sind.
  * Für Archivjahre kommen sie aus dem Katalog (früher srd_kreis_v3).
  *
  * Reines PHP, unit-testbar.
@@ -80,7 +82,7 @@ final class Platzliste {
 					$liste->hinzufuegen(new Platz($art, $schluessel, $d->kennzahl, $d->bezeichnung, $k->bezeichnung, $d->id, $k->id, self::klassen_sortierung($k->nummer, $k->ist_teamklasse)));
 				}
 			}
-			if ($regeln === []) {
+			if ($regeln === [] && !$d->ist_bogen()) {
 				continue;
 			}
 			$liste->hinzufuegen(new Platz(Schluessel::EINZEL, $basis, $d->kennzahl, $d->bezeichnung, self::ALLE_KLASSEN, $d->id, null));

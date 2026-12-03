@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace KSV\KMM\Tests\Unit\Ergebnis;
 
+use KSV\KMM\Domain\Engine\Engine;
 use KSV\KMM\Domain\Engine\Regelwerk;
+use KSV\KMM\Domain\Engine\Schuetze;
 use KSV\KMM\Domain\Engine\RegelwerkFabrik;
 use KSV\KMM\Domain\Ergebnis\Platzliste;
 use KSV\KMM\Domain\Ergebnis\Schluessel;
@@ -78,6 +80,51 @@ final class PlatzlisteTest extends TestCase {
 		$this->assertNull($liste->finde('e', '1_10_10'));
 		$this->assertNull($liste->finde('e', '1_10'));
 		$this->assertNotNull($liste->finde('e', '1_11_50'));
+	}
+
+	/**
+	 * Bogen nach Sportordnung Teil 6 (docs/bogen-teil6-2027.json): Klassen- und Sammelplätze,
+	 * aber nie im Meldeangebot.
+	 */
+	public function test_bogen_teil6_plaetze_und_nicht_meldbar(): void {
+		$daten = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/docs/regeltabelle-2027-entwurf.json'), true);
+		$bogen = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/docs/bogen-teil6-2027.json'), true);
+		$daten['disziplinen'] = array_merge($daten['disziplinen'], $bogen['disziplinen']);
+		$rw = RegelwerkFabrik::aus_dokument(Klassensatz::gruppen(), Dokument::fromJson((string) json_encode($daten)), 2027, '2027-01-10');
+		$liste = Platzliste::aus_regelwerk($rw);
+		$this->assertSame([], $liste->warnungen());
+
+		$this->assertSame('6.20 WA Halle - Recurve · alle Klassen · Einzel', $liste->finde('e', '6_20')?->beschriftung());
+		$this->assertSame('Herren', $liste->finde('e', '6_20_10')?->klasse_text);
+		$this->assertNotNull($liste->finde('e', '6_68_10'));
+		$this->assertNull($liste->finde('e', '6_25_15'), 'Senioren w Compound Halle starten bei 13');
+		$this->assertNull($liste->finde('m', '6_20'), 'Bogen ohne Mannschaftswertung');
+		$this->assertSame(UploadZuordnung::GRUEN, UploadZuordnung::vorschau(['e6_26.pdf'], $liste, [])[0]['status']);
+
+		$engine = new Engine($rw);
+		foreach ([new Schuetze('1990-05-01', 'm'), new Schuetze('2014-05-01', 'w'), new Schuetze('1955-05-01', 'w')] as $s) {
+			foreach ($engine->angebot($s) as $b) {
+				$this->assertFalse($b->disziplin->ist_bogen(), 'Bogen darf nicht meldbar sein: ' . $b->disziplin->kennzahl);
+			}
+		}
+		foreach ($rw->disziplinen() as $d) {
+			if ($d->ist_bogen()) {
+				$this->assertFalse($d->ist_meldbar());
+			}
+		}
+	}
+
+	public function test_bogen_ohne_regeln_hat_sammelplatz(): void {
+		$daten = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/docs/regeltabelle-2027-entwurf.json'), true);
+		$daten['disziplinen'][] = [
+			'kennzahl' => '6.20', 'bezeichnung' => 'WA Halle - Recurve', 'gruppe' => 'bogen', 'typ' => 'bogen', 'angeboten' => true,
+			'mannschaft_groesse' => 0, 'ergebnis_format' => 'ganz', 'tarif_override' => null, 'mannschaft_startgeld' => 0.0,
+			'mixteam_kennzahl_modus' => null, 'hinweis' => '', 'sortierung' => 600, 'regeln' => [],
+		];
+		$rw = RegelwerkFabrik::aus_dokument(Klassensatz::gruppen(), Dokument::fromJson((string) json_encode($daten)), 2027, '2027-01-10');
+		$liste = Platzliste::aus_regelwerk($rw);
+		$this->assertNotNull($liste->finde('e', '6_20'));
+		$this->assertNull($liste->finde('e', '6_20_10'));
 	}
 
 	public function test_katalog_fuer_archivjahre(): void {

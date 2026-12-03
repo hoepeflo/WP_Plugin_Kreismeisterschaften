@@ -371,7 +371,7 @@ final class StammdatenPage extends AdminPage {
 		$row(__('Kennzahl', 'ksv-km-meldeportal'), self::input('kennzahl', $d['kennzahl'] ?? '', 'text', 'required class="kmm-short"'), __('z. B. 1.10, 1.56S, 12.10 (Blasrohr)', 'ksv-km-meldeportal'));
 		$row(__('Bezeichnung', 'ksv-km-meldeportal'), self::input('bezeichnung', $d['bezeichnung'] ?? '', 'text', 'required class="regular-text"'));
 		$row(__('Wettbewerbsgruppe', 'ksv-km-meldeportal'), self::select('gruppe_id', $gruppen, $d['gruppe_id'] ?? array_key_first($gruppen)));
-		$row(__('Typ', 'ksv-km-meldeportal'), self::select('typ', $typ_options, $d['typ'] ?? DisziplinTyp::NORMAL), __('MixTeam: genau 1 m + 1 w, keine Einzelwertung. Bogen: kein DAVID-Export, keine Mannschaften.', 'ksv-km-meldeportal'));
+		$row(__('Typ', 'ksv-km-meldeportal'), self::select('typ', $typ_options, $d['typ'] ?? DisziplinTyp::NORMAL), __('MixTeam: genau 1 m + 1 w, keine Einzelwertung. Bogen: nicht über das Portal meldbar (nur Ergebnisse), kein DAVID-Export, keine Mannschaften.', 'ksv-km-meldeportal'));
 		$row(__('Bei der KM angeboten', 'ksv-km-meldeportal'), self::checkbox('angeboten', $d === null ? true : (bool) $d['angeboten']));
 		$row(__('Mannschaftsgröße', 'ksv-km-meldeportal'), self::input('mannschaft_groesse', $d['mannschaft_groesse'] ?? 3, 'number', 'min="0" max="10" class="kmm-num"'), __('0 = keine Mannschaften', 'ksv-km-meldeportal'));
 		$row(__('Ergebnisformat', 'ksv-km-meldeportal'), self::select('ergebnis_format', $format_options, $d['ergebnis_format'] ?? ErgebnisFormat::GANZ));
