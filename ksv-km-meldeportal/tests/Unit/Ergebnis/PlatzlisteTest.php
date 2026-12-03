@@ -34,6 +34,7 @@ final class PlatzlisteTest extends TestCase {
 		$liste = Platzliste::aus_regelwerk(self::regelwerk());
 		$this->assertGreaterThan(300, $liste->anzahl(Schluessel::EINZEL));
 		$this->assertGreaterThan(80, $liste->anzahl(Schluessel::MANNSCHAFT));
+		$this->assertLessThan($liste->anzahl(Schluessel::EINZEL), $liste->anzahl(Schluessel::MANNSCHAFT), 'Mannschaften außer Plan zählen nicht');
 
 		// 1.10 Herren I: eigene Einzel- und Mannschaftswertung.
 		$p = $liste->finde('e', '1_10_10');
@@ -43,9 +44,14 @@ final class PlatzlisteTest extends TestCase {
 		$this->assertSame('1.10 Luftgewehr · Herren I · Einzel', $p->beschriftung());
 		$this->assertNotNull($liste->finde('m', '1_10_10'));
 
-		// 1.10 Schüler w (21) hat in der Mannschaft einen Verweis auf 20 – kein eigener Mannschaftsplatz.
+		$this->assertFalse($liste->finde('m', '1_10_10')->ausserplan);
+
+		// 1.10 Schüler w (21) hat in der Mannschaft einen Verweis auf 20 – Mannschaft nur „außer Plan“.
 		$this->assertNotNull($liste->finde('e', '1_10_21'));
-		$this->assertNull($liste->finde('m', '1_10_21'));
+		$m21 = $liste->finde('m', '1_10_21');
+		$this->assertNotNull($m21);
+		$this->assertTrue($m21->ausserplan);
+		$this->assertSame('Schüler w', $m21->klasse_text);
 	}
 
 	public function test_sammelplatz_je_disziplin(): void {
@@ -98,8 +104,13 @@ final class PlatzlisteTest extends TestCase {
 		$this->assertSame('Herren', $liste->finde('e', '6_20_10')?->klasse_text);
 		$this->assertNotNull($liste->finde('e', '6_68_10'));
 		$this->assertNull($liste->finde('e', '6_25_15'), 'Senioren w Compound Halle starten bei 13');
-		$this->assertNull($liste->finde('m', '6_20'), 'Bogen ohne Mannschaftswertung');
-		$this->assertSame(UploadZuordnung::GRUEN, UploadZuordnung::vorschau(['e6_26.pdf'], $liste, [])[0]['status']);
+		$this->assertTrue($liste->finde('m', '6_20')?->ausserplan, 'Bogen: Mannschaft nur außer Plan');
+		$this->assertTrue($liste->finde('m', '6_20_10')?->ausserplan);
+		$this->assertNull($liste->finde('m', '6_25_15'));
+		$v = UploadZuordnung::vorschau(['e6_26.pdf', 'm6_20.pdf'], $liste, []);
+		$this->assertSame(UploadZuordnung::GRUEN, $v[0]['status']);
+		$this->assertSame(UploadZuordnung::GRUEN, $v[1]['status']);
+		$this->assertStringContainsString('außer Plan', $v[1]['hinweis']);
 
 		$engine = new Engine($rw);
 		foreach ([new Schuetze('1990-05-01', 'm'), new Schuetze('2014-05-01', 'w'), new Schuetze('1955-05-01', 'w')] as $s) {

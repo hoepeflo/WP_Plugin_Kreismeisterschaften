@@ -278,6 +278,7 @@ final class ErgebnissePage extends AdminPage {
 		foreach ($plaetze->alle() as $p) {
 			if (!$p->ist_sammel() && isset($vorhanden[ $p->id() ])) {
 				$belegt++;
+				$gesamt += $p->ausserplan ? 1 : 0;
 			}
 		}
 		echo '<h2>' . esc_html(sprintf(__('Plätze %d', 'ksv-km-meldeportal'), $jahr)) . '</h2>';
@@ -286,7 +287,8 @@ final class ErgebnissePage extends AdminPage {
 		echo $planjahr ? '' : ' · <span class="description">' . esc_html__('Archivjahr: Plätze aus dem alten Katalog', 'ksv-km-meldeportal') . '</span>';
 		echo '</p>';
 		echo '<p class="kmm-erg-filter"><input type="search" class="kmm-erg-suche" placeholder="' . esc_attr__('Suchen, z. B. 1.10 oder Compound', 'ksv-km-meldeportal') . '"> ';
-		echo '<label><input type="checkbox" class="kmm-erg-nur-offen"> ' . esc_html__('nur fehlende', 'ksv-km-meldeportal') . '</label></p>';
+		echo '<label><input type="checkbox" class="kmm-erg-nur-offen"> ' . esc_html__('nur fehlende', 'ksv-km-meldeportal') . '</label> ';
+		echo '<label title="' . esc_attr__('Mannschaftsergebnisse lassen sich auch hochladen, wenn der Disziplinplan keine Mannschaftswertung vorsieht. Per Dateiname (z. B. m6_20.pdf) klappt das immer.', 'ksv-km-meldeportal') . '"><input type="checkbox" class="kmm-erg-ausserplan"> ' . esc_html__('Mannschaften außer Plan zeigen', 'ksv-km-meldeportal') . '</label></p>';
 
 		$sparte = null;
 		foreach ($plaetze->nach_disziplin() as $gruppe) {
@@ -298,7 +300,7 @@ final class ErgebnissePage extends AdminPage {
 			$offen = 0;
 			$anzahl = 0;
 			foreach ($gruppe as $p) {
-				if (!$p->ist_sammel()) {
+				if (!$p->ist_sammel() && (!$p->ausserplan || isset($vorhanden[ $p->id() ]))) {
 					$anzahl++;
 					$offen += isset($vorhanden[ $p->id() ]) ? 0 : 1;
 				}
@@ -339,7 +341,7 @@ final class ErgebnissePage extends AdminPage {
 		echo '<p class="description">' . esc_html__('Grün: Platz erkannt und noch frei. Gelb: ersetzt ein vorhandenes Ergebnis (das alte wird gesichert). Rot: nicht erkannt – bitte Platz wählen oder auslassen.', 'ksv-km-meldeportal') . '</p>';
 		$optionen = ['' => __('— auslassen —', 'ksv-km-meldeportal')];
 		foreach ($service->plaetze($jahr)->alle() as $p) {
-			$optionen[ $p->id() ] = $p->beschriftung();
+			$optionen[ $p->id() ] = $p->beschriftung() . ($p->ausserplan ? ' ' . __('(außer Plan)', 'ksv-km-meldeportal') : '');
 		}
 		self::form_open('uebernehmen');
 		echo '<input type="hidden" name="jahr" value="' . (int) $jahr . '"><input type="hidden" name="tab" value="hochladen"><input type="hidden" name="token" value="' . esc_attr($token) . '">';
@@ -366,9 +368,10 @@ final class ErgebnissePage extends AdminPage {
 	private static function platz_zeile(int $jahr, Platz $p, ?array $r, bool $darf, ErgebnisService $service): void {
 		$anker = 'p-' . $p->art . '-' . $p->schluessel;
 		$status = $r !== null ? (string) $r['status'] : '';
-		echo '<tr id="' . esc_attr($anker) . '" class="kmm-erg-platz' . ($r === null ? ' is-offen' : '') . ($p->ist_sammel() ? ' is-sammel' : '') . '">';
+		$frei = $p->ausserplan && $r === null;
+		echo '<tr id="' . esc_attr($anker) . '" class="kmm-erg-platz' . ($r === null && !$p->ausserplan ? ' is-offen' : '') . ($p->ist_sammel() ? ' is-sammel' : '') . ($frei ? ' is-ausserplan' : '') . '"' . ($frei ? ' hidden' : '') . '>';
 		echo '<td class="kmm-erg-klasse">' . esc_html($p->klasse_text) . '</td>';
-		echo '<td>' . esc_html($p->art_text()) . '</td>';
+		echo '<td>' . esc_html($p->art_text()) . ($p->ausserplan ? ' <span class="description">' . esc_html__('(außer Plan)', 'ksv-km-meldeportal') . '</span>' : '') . '</td>';
 		echo '<td class="kmm-erg-datei">';
 		if ($r !== null) {
 			$url = $service->ablage()->url((string) $r['datei']);
@@ -377,7 +380,7 @@ final class ErgebnissePage extends AdminPage {
 				echo ' <span class="kmm-erg-status is-' . esc_attr($status) . '">' . esc_html(self::status_text($status)) . '</span>';
 			}
 		} else {
-			echo '<span class="description">' . esc_html(sprintf(__('fehlt (%s)', 'ksv-km-meldeportal'), $p->dateiname())) . '</span>';
+			echo '<span class="description">' . esc_html(sprintf($p->ausserplan ? __('optional (%s)', 'ksv-km-meldeportal') : __('fehlt (%s)', 'ksv-km-meldeportal'), $p->dateiname())) . '</span>';
 		}
 		echo '</td><td class="kmm-erg-aktion">';
 		if ($darf) {
@@ -676,14 +679,15 @@ final class ErgebnissePage extends AdminPage {
 
 	private static function script(): void {
 		echo '<script>(function(){
-var suche=document.querySelector(".kmm-erg-suche"),offen=document.querySelector(".kmm-erg-nur-offen");
+var suche=document.querySelector(".kmm-erg-suche"),offen=document.querySelector(".kmm-erg-nur-offen"),ap=document.querySelector(".kmm-erg-ausserplan");
 function filtern(){
-	var q=(suche&&suche.value||"").toLowerCase().trim(),nur=offen&&offen.checked;
+	var q=(suche&&suche.value||"").toLowerCase().trim(),nur=offen&&offen.checked,mitap=ap&&ap.checked;
 	document.querySelectorAll(".kmm-erg-disziplin").forEach(function(d){
 		var treffer=!q||d.dataset.suche.indexOf(q)!==-1,sichtbar=0;
 		d.querySelectorAll(".kmm-erg-platz").forEach(function(r){
 			var an=treffer||r.textContent.toLowerCase().indexOf(q)!==-1;
 			if(nur&&!r.classList.contains("is-offen")){an=false;}
+			if(!mitap&&r.classList.contains("is-ausserplan")){an=false;}
 			r.hidden=!an;if(an){sichtbar++;}
 		});
 		d.hidden=sichtbar===0;if(q||nur){d.open=sichtbar>0;}
@@ -691,7 +695,8 @@ function filtern(){
 }
 if(suche){suche.addEventListener("input",filtern);}
 if(offen){offen.addEventListener("change",filtern);}
-if(location.hash){var z=document.getElementById(location.hash.slice(1));if(z){var d=z.closest("details");if(d){d.open=true;}z.classList.add("is-ziel");z.scrollIntoView({block:"center"});}}
+if(ap){ap.addEventListener("change",filtern);}
+if(location.hash){var z=document.getElementById(location.hash.slice(1));if(z){z.hidden=false;var d=z.closest("details");if(d){d.open=true;}z.classList.add("is-ziel");z.scrollIntoView({block:"center"});}}
 })();</script>';
 	}
 }

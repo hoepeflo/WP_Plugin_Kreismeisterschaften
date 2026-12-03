@@ -9,7 +9,9 @@
  *   - je Disziplin zusätzlich ein Sammelergebnis „alle Klassen“ (Einzel; Mannschaft,
  *     wenn die Disziplin Mannschaftswertungen hat),
  *   - Bogen (Typ „bogen“, nicht über das Portal gemeldet): das Sammelergebnis auch
- *     ohne Regeln, Klassenplätze nur, wenn Regeln gepflegt sind.
+ *     ohne Regeln, Klassenplätze nur, wenn Regeln gepflegt sind,
+ *   - zu jedem Einzelplatz ohne Mannschaftsplatz ein Mannschaftsplatz „außer Plan“:
+ *     Mannschaftsergebnisse dürfen immer hochgeladen werden, fehlen aber nie.
  * Für Archivjahre kommen sie aus dem Katalog (früher srd_kreis_v3).
  *
  * Reines PHP, unit-testbar.
@@ -90,6 +92,11 @@ final class Platzliste {
 				$liste->hinzufuegen(new Platz(Schluessel::MANNSCHAFT, $basis, $d->kennzahl, $d->bezeichnung, self::ALLE_KLASSEN, $d->id, null));
 			}
 		}
+		foreach ($liste->plaetze as $p) {
+			if ($p->art === Schluessel::EINZEL && !$liste->hat(Schluessel::MANNSCHAFT, $p->schluessel)) {
+				$liste->hinzufuegen(new Platz(Schluessel::MANNSCHAFT, $p->schluessel, $p->kennzahl, $p->disziplin_text, $p->klasse_text, $p->disziplin_id, $p->klasse_id, $p->klasse_sortierung, true));
+			}
+		}
 		return $liste;
 	}
 
@@ -150,10 +157,11 @@ final class Platzliste {
 		return $liste;
 	}
 
+	/** Zählt Plätze laut Plan (ohne Mannschaftsplätze „außer Plan“). */
 	public function anzahl(?string $art = null, bool $mit_sammel = false): int {
 		$n = 0;
 		foreach ($this->plaetze as $p) {
-			if (($art === null || $p->art === $art) && ($mit_sammel || !$p->ist_sammel())) {
+			if (($art === null || $p->art === $art) && ($mit_sammel || !$p->ist_sammel()) && !$p->ausserplan) {
 				$n++;
 			}
 		}
