@@ -58,6 +58,13 @@ final class View {
 			$robots['nofollow'] = true;
 			return $robots;
 		}, 99);
+		// Divi teilt seine Styles sonst in „sichtbar“ und „später“ auf. Das misst es an den
+		// Divi-Inhalten der Seite – das Portal hat keine, also landet auch die Gestaltung des
+		// Kopfbereichs im späteren Teil. Der Kopf baut sich dann erst nach dem ersten Bild
+		// richtig auf und schiebt das Portal nach unten (Layout-Sprung, CLS ≈ 0,6 mobil).
+		// Hier gibt es nichts aufzuteilen: alle Styles gleich laden.
+		add_filter('divi_frontend_assets_critical_css_should_generate_critical_css', '__return_false', 99);
+		add_filter('et_pb_critical_css_enabled', '__return_false', 99);
 		add_filter('body_class', static function (array $klassen): array {
 			$klassen[] = 'kmm-seite';
 			return $klassen;
