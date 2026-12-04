@@ -86,5 +86,8 @@ final class DarstellungTest extends IntegrationTestCase {
 		$this->assertTrue($robots['noindex'] ?? false);
 		$this->assertTrue($robots['nofollow'] ?? false);
 		$this->assertArrayNotHasKey('index', $robots);
+		// Divi lädt seine Styles hier nicht zeitversetzt – sonst springt das Portal beim Laden nach unten.
+		$this->assertFalse((bool) apply_filters('divi_frontend_assets_critical_css_should_generate_critical_css', true));
+		$this->assertFalse((bool) apply_filters('et_pb_critical_css_enabled', true));
 	}
 }
