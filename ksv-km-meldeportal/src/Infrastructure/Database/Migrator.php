@@ -116,6 +116,13 @@ final class Migrator {
 	}
 
 	/**
+	 * Version 7: Spalte magic_link.token_verschluesselt (Vereinslink im Backend kopierbar).
+	 * Nur additiv; ältere Links bleiben ohne Klartext und lassen sich nicht nachträglich anzeigen.
+	 */
+	private static function step_7(): void {
+	}
+
+	/**
 	 * Status aller Tabellen für die Systemseite.
 	 *
 	 * @return array<string, bool> Tabellenname => existiert.

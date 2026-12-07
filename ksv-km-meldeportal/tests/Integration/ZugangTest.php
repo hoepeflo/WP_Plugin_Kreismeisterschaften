@@ -73,7 +73,7 @@ final class ZugangTest extends IntegrationTestCase {
 		preg_match('#/km-meldung/zugang/([a-f0-9]{64})/#', $this->mails[0]['message'], $m);
 		$token = $m[1];
 
-		// Nur der Hash ist gespeichert.
+		// Hash und verschlüsseltes Token sind gespeichert, aber nie das Token im Klartext.
 		$link = (new MagicLinkRepository())->where(['verein_id' => $verein_id])[0];
 		$this->assertSame(hash('sha256', $token), $link['token_hash']);
 		$this->assertStringNotContainsString($token, (string) json_encode($link));
@@ -113,6 +113,34 @@ final class ZugangTest extends IntegrationTestCase {
 		// Inaktiver Verein.
 		(new VereinService())->speichern($verein_id, 'SV Test', '12345', ['sport@example.org'], false);
 		$this->assertNull(Zugang::link_einloesen($m[1]));
+	}
+
+	public function test_link_url_fuer_backend_und_support_link(): void {
+		$sid = (new SportjahrService())->anlegen(2027);
+		$verein_id = (new VereinService())->speichern(0, 'SV Kopie', '23456', ['kopie@example.org'], true);
+		$repo = new MagicLinkRepository();
+
+		$erzeugt = Zugang::link_erzeugen($verein_id, $sid, Zugang::ANLASS_ADMIN);
+		$aktuell = $repo->aktuelle_je_verein($sid)[ $verein_id ];
+		$this->assertSame($erzeugt['url'], Zugang::link_url($aktuell), 'Backend zeigt genau den verschickten Link');
+
+		// Links von vor 1.8.7 (nur Hash) und manipulierte Werte liefern keine URL.
+		$repo->update((int) $aktuell['id'], ['token_verschluesselt' => null]);
+		$this->assertNull(Zugang::link_url($repo->find((int) $aktuell['id'])));
+		$fremd = Zugang::link_erzeugen($verein_id, $sid, Zugang::ANLASS_ADMIN, false);
+		$fremd_row = $repo->find($fremd['id']);
+		$repo->update((int) $aktuell['id'], ['token_verschluesselt' => $fremd_row['token_verschluesselt']]);
+		$this->assertNull(Zugang::link_url($repo->find((int) $aktuell['id'])), 'Token muss zum Hash passen');
+
+		// Support-Link: keine Mail, alte Links bleiben gültig, neuer ist der aktuelle.
+		$support = Zugang::link_fuer_support($verein_id, $sid);
+		$this->assertCount(0, $this->mails);
+		$this->assertNull($repo->find($fremd['id'])['widerrufen_am']);
+		$neu = $repo->aktuelle_je_verein($sid)[ $verein_id ];
+		$this->assertSame($support['id'], (int) $neu['id']);
+		$this->assertSame('support', $neu['anlass']);
+		$this->assertSame($support['url'], Zugang::link_url($neu));
+		$this->assertNotNull(Zugang::link_einloesen($support['token']));
 	}
 
 	public function test_link_anfordern_neutral_und_rate_limit(): void {

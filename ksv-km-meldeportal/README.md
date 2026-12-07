@@ -60,7 +60,7 @@ Route `/km-meldung/` nach Anmeldung per Zugangslink: vier Schritte Schützen, Me
 | Sicherung | Verschlüsselte externe Sicherung aller Daten (täglich im Zeitraum, nach Meldungen und Startplan-Freigaben), Schlüsselpaar, Wiederherstellung (`docs/SICHERUNG.md`) |
 | System | Schema-Version, Tabellen, Cron, Migration erneut ausführen |
 | Sportjahre | anlegen (mit Klassensatz nach Konzept 4.1), Meldebeginn/-schluss/Erinnerung, aktivieren, ins Folgejahr kopieren, löschen |
-| Vereine | Name, VN-Nummer, mehrere Adressen, aktiv; Zugangslink senden (einzeln / alle), Linkstatus, Mailstatus |
+| Vereine | Name, VN-Nummer, mehrere Adressen, aktiv; Zugangslink senden (einzeln / alle), aktuellen Vereinslink kopieren (Support), Linkstatus, Mailstatus |
 | Stammdaten | je Sportjahr: Klassen, Disziplinen, Regelmatrix je Disziplin, Startgeldtarife |
 | Import / Export | Regeltabelle als JSON (Format siehe `docs/REGELTABELLE-FORMAT.md`) |
 | Einstellungen | Route, offene Punkte aus Konzept 13 (Nicht-Meldung, FITASC, CSV-Format …), Mail-Absender |
