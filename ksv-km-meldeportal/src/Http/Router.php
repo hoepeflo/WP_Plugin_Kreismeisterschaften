@@ -19,6 +19,8 @@ final class Router {
 		add_action('init', [self::class, 'register_rewrite_rules'], 5);
 		add_filter('query_vars', [self::class, 'register_query_vars']);
 		add_action('template_redirect', [self::class, 'dispatch'], 0);
+		// Vor Divi (das an „wp“ ab Priorität 0 seine Styles plant).
+		add_action('wp', [self::class, 'vor_dem_theme'], -100);
 		add_action('update_option_' . Settings::OPTION, [self::class, 'flush_on_settings_change'], 10, 2);
 	}
 
@@ -55,6 +57,18 @@ final class Router {
 		$base = home_url('/' . Settings::route_slug() . '/');
 		$path = trim($path, '/');
 		return $path === '' ? $base : $base . $path . '/';
+	}
+
+	/**
+	 * Im Rahmen der Website: Divi plant seine Styles schon an der Aktion „wp“. Damit der
+	 * Kopfbereich nicht verzögert geladen wird und das Portal nach unten schiebt, wird die
+	 * Aufteilung hier – noch vor Divi – abgeschaltet.
+	 */
+	public static function vor_dem_theme(): void {
+		$route = get_query_var(self::QUERY_VAR, '');
+		if (is_string($route) && $route !== '' && (bool) Settings::get('portal_im_theme')) {
+			View::critical_css_aus();
+		}
 	}
 
 	/**

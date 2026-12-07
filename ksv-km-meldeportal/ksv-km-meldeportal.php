@@ -3,7 +3,7 @@
  * Plugin Name: KSV KM-Portal
  * Plugin URI:  https://github.com/hoepeflo/WP_Plugin_Kreismeisterschaften
  * Description: Portal zur Kreisverbandsmeisterschaft des KSV Fallingbostel – Meldung der Vereine, Startrechtsprüfung, Startplan und Startplatzbuchung, DAVID21-Export, Belege und PDF-Listen.
- * Version:     1.8.5
+ * Version:     1.8.6
  * Author:      Florian Höper / KSV Fallingbostel
  * Author URI:  https://github.com/hoepeflo
  * License:     MIT
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-define('KMM_VERSION', '1.8.5');
+define('KMM_VERSION', '1.8.6');
 /** Adresse, an die Vereine ihren Erstzugang beantragen. */
 define('KMM_KONTAKT_EMAIL', 'meldung@ksv-fallingbostel.de');
 define('KMM_PLUGIN_FILE', __FILE__);

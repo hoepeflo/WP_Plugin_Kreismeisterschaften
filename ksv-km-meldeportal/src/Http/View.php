@@ -63,8 +63,7 @@ final class View {
 		// Kopfbereichs im späteren Teil. Der Kopf baut sich dann erst nach dem ersten Bild
 		// richtig auf und schiebt das Portal nach unten (Layout-Sprung, CLS ≈ 0,6 mobil).
 		// Hier gibt es nichts aufzuteilen: alle Styles gleich laden.
-		add_filter('divi_frontend_assets_critical_css_should_generate_critical_css', '__return_false', 99);
-		add_filter('et_pb_critical_css_enabled', '__return_false', 99);
+		self::critical_css_aus();
 		add_filter('body_class', static function (array $klassen): array {
 			$klassen[] = 'kmm-seite';
 			return $klassen;
@@ -75,6 +74,16 @@ final class View {
 			wp_add_inline_style('kmm-app', '@font-face{font-family:"Roboto";font-style:normal;font-weight:400 700;font-display:swap;src:url("' . esc_url(KMM_PLUGIN_URL . 'assets/fonts/roboto-latin.woff2?v=' . rawurlencode(KMM_VERSION)) . '") format("woff2")}');
 			wp_enqueue_script('kmm-app', KMM_PLUGIN_URL . 'assets/frontend/app.js', [], \KSV\KMM\Support\Asset::ver('assets/frontend/app.js'), ['in_footer' => true, 'strategy' => 'defer']);
 		}, 99);
+	}
+
+	/**
+	 * Schaltet Divis Aufteilung der Styles in „sofort“ und „später“ ab. Divi entscheidet das
+	 * schon an der Aktion „wp“, also vor dem Router – deshalb ruft der Router dies dort auf
+	 * (Router::vor_dem_theme). Mehrfacher Aufruf schadet nicht.
+	 */
+	public static function critical_css_aus(): void {
+		add_filter('divi_frontend_assets_critical_css_should_generate_critical_css', '__return_false', 99);
+		add_filter('et_pb_critical_css_enabled', '__return_false', 99);
 	}
 
 	/** Steht eine Seite bereit, die WordPress im Rahmen der Website ausgeben soll? */

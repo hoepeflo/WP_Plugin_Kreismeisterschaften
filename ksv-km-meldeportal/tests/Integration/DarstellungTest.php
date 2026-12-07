@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KSV\KMM\Tests\Integration;
 
+use KSV\KMM\Http\Router;
 use KSV\KMM\Http\View;
 use KSV\KMM\Support\Settings;
 
@@ -12,7 +13,7 @@ use KSV\KMM\Support\Settings;
  */
 final class DarstellungTest extends IntegrationTestCase {
 
-	private const HOOKS = ['pre_get_document_title', 'wp_robots', 'body_class', 'wp_enqueue_scripts', 'template_include'];
+	private const HOOKS = ['pre_get_document_title', 'wp_robots', 'body_class', 'wp_enqueue_scripts', 'template_include', 'divi_frontend_assets_critical_css_should_generate_critical_css', 'et_pb_critical_css_enabled'];
 
 	/** @var array<string, \WP_Hook|null> */
 	private array $hooks = [];
@@ -89,5 +90,16 @@ final class DarstellungTest extends IntegrationTestCase {
 		// Divi lädt seine Styles hier nicht zeitversetzt – sonst springt das Portal beim Laden nach unten.
 		$this->assertFalse((bool) apply_filters('divi_frontend_assets_critical_css_should_generate_critical_css', true));
 		$this->assertFalse((bool) apply_filters('et_pb_critical_css_enabled', true));
+	}
+
+	public function test_divi_teilt_styles_schon_vor_dem_router_nicht_auf(): void {
+		set_query_var(Router::QUERY_VAR, 'start');
+		Router::vor_dem_theme();
+		$this->assertTrue((bool) apply_filters('et_pb_critical_css_enabled', true), 'als eigene Seite bleibt Divi unberührt');
+		Settings::update(['portal_im_theme' => true]);
+		Router::vor_dem_theme();
+		$this->assertFalse((bool) apply_filters('divi_frontend_assets_critical_css_should_generate_critical_css', true));
+		$this->assertFalse((bool) apply_filters('et_pb_critical_css_enabled', true));
+		set_query_var(Router::QUERY_VAR, '');
 	}
 }
