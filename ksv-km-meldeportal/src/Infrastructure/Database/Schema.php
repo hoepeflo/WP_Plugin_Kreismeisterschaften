@@ -24,7 +24,7 @@ final class Schema {
 	 * Schema-Version. Bei jeder Änderung an definitions() erhöhen; der Migrator
 	 * führt dbDelta() erneut aus, sobald die gespeicherte Version abweicht.
 	 */
-	public const VERSION = 6;
+	public const VERSION = 7;
 
 	public const OPTION_VERSION = 'kmm_schema_version';
 
@@ -231,6 +231,7 @@ final class Schema {
   verein_id bigint(20) unsigned NOT NULL,
   sportjahr_id bigint(20) unsigned NOT NULL,
   token_hash char(64) NOT NULL,
+  token_verschluesselt varchar(255) DEFAULT NULL,
   erstellt_am datetime NOT NULL,
   gueltig_bis datetime NOT NULL,
   widerrufen_am datetime DEFAULT NULL,

@@ -2,7 +2,9 @@
 /**
  * Zugang der Vereine: Magic Links und Sitzungen.
  *
- * Token: 32 Byte Zufall, nur der SHA-256-Hash wird gespeichert, Vergleich mit hash_equals.
+ * Token: 32 Byte Zufall, geprüft wird nur der SHA-256-Hash (hash_equals). Für den Support
+ * liegt das Token zusätzlich verschlüsselt vor (Schlüssel aus den WordPress-Salts), damit
+ * das Backend den aktuellen Link eines Vereins kopieren kann.
  * Beim Aufruf des Links wird eine Sitzung erzeugt, deren Token in einem HttpOnly-,
  * Secure- (bei HTTPS) und SameSite=Lax-Cookie (Pfad /, damit es auch die REST-Endpunkte
  * unter /wp-json/ erreicht) liegt, und auf eine URL ohne Token umgeleitet.
@@ -24,6 +26,7 @@ use KSV\KMM\Infrastructure\Repository\VereinEmailRepository;
 use KSV\KMM\Infrastructure\Repository\VereinRepository;
 use KSV\KMM\Support\Clock;
 use KSV\KMM\Support\Settings;
+use KSV\KMM\Support\Tokenschutz;
 
 final class Zugang {
 
@@ -32,6 +35,7 @@ final class Zugang {
 	public const ANLASS_ADMIN   = 'admin';
 	public const ANLASS_ALLE    = 'alle';
 	public const ANLASS_ANFRAGE = 'anfrage';
+	public const ANLASS_SUPPORT = 'support';
 
 	/** @var array<string, mixed>|null|false */
 	private static array|null|false $aktuelle = false;
@@ -74,12 +78,43 @@ final class Zugang {
 			'verein_id'    => $verein_id,
 			'sportjahr_id' => $sportjahr_id,
 			'token_hash'   => self::hash($token),
+			'token_verschluesselt' => Tokenschutz::verschluesseln($token, Tokenschutz::schluessel()),
 			'erstellt_am'  => $jetzt,
 			'gueltig_bis'  => $gueltig_bis,
 			'erstellt_von' => get_current_user_id() > 0 ? get_current_user_id() : null,
 			'anlass'       => $anlass,
 		]);
 		return ['id' => $id, 'token' => $token, 'url' => Router::url('zugang/' . $token), 'gueltig_bis' => $gueltig_bis];
+	}
+
+	/**
+	 * URL eines gespeicherten Links für das Backend, oder null bei Links, die vor
+	 * Version 1.8.7 entstanden sind (dort liegt nur der Hash vor).
+	 *
+	 * @param array<string, mixed> $link Zeile aus kmm_magic_link
+	 */
+	public static function link_url(array $link): ?string {
+		$token = Tokenschutz::entschluesseln(isset($link['token_verschluesselt']) ? (string) $link['token_verschluesselt'] : null, Tokenschutz::schluessel());
+		if ($token === null || !self::token_gueltig_format($token) || !hash_equals((string) $link['token_hash'], self::hash($token))) {
+			return null;
+		}
+		return Router::url('zugang/' . $token);
+	}
+
+	/**
+	 * Zusätzlichen Link für den Support erzeugen, ohne Mail und ohne bestehende Links zu
+	 * widerrufen. Der Verein merkt davon nichts.
+	 *
+	 * @return array{id: int, token: string, url: string, gueltig_bis: string}
+	 */
+	public static function link_fuer_support(int $verein_id, int $sportjahr_id): array {
+		$verein = (new VereinRepository())->find($verein_id);
+		if ($verein === null) {
+			throw new \RuntimeException('Verein nicht gefunden.');
+		}
+		$link = self::link_erzeugen($verein_id, $sportjahr_id, self::ANLASS_SUPPORT, false);
+		Protokoll::admin('link.support', sprintf('Kopierbaren Zugangslink für %s erzeugt (ohne Mail, bestehende Links bleiben gültig)', (string) $verein['name']), $sportjahr_id, $verein_id, 'verein', $verein_id);
+		return $link;
 	}
 
 	/**

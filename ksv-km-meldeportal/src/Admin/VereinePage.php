@@ -1,6 +1,6 @@
 <?php
 /**
- * Backend: Vereinsverwaltung und Linkversand.
+ * Backend: Vereinsverwaltung, Linkversand und Kopieren des aktuellen Vereinslinks.
  *
  * @package KSV\KMM
  */
@@ -78,6 +78,10 @@ final class VereinePage extends AdminPage {
 					$sportjahr = self::aktives_sportjahr();
 					$r = Zugang::link_senden(self::post_int('id'), (int) $sportjahr['id'], Zugang::ANLASS_ADMIN, true);
 					self::redirect($r['ok'] ? sprintf(__('Zugangslink an %d Adresse(n) gesendet. Der alte Link ist ungültig.', 'ksv-km-meldeportal'), $r['empfaenger']) : __('Mailversand fehlgeschlagen, siehe Mail-Protokoll.', 'ksv-km-meldeportal'), $r['ok'] ? 'success' : 'error');
+				case 'link_support':
+					$sportjahr = self::aktives_sportjahr();
+					Zugang::link_fuer_support(self::post_int('id'), (int) $sportjahr['id']);
+					self::redirect(__('Kopierbarer Zugangslink erzeugt. Es wurde keine Mail verschickt, bestehende Links bleiben gültig.', 'ksv-km-meldeportal'));
 				case 'link_alle':
 					$sportjahr = self::aktives_sportjahr();
 					$ok = 0;
@@ -181,6 +185,19 @@ final class VereinePage extends AdminPage {
 			echo '<td>';
 			if ($status !== null && $v['ist_aktiv']) {
 				echo '<span class="kmm-badge kmm-link-' . esc_attr($status) . '">' . esc_html__(self::LINK_STATUS[ $status ][0], 'ksv-km-meldeportal') . '</span><br>'; // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
+			}
+			$link_url = $link !== null ? Zugang::link_url($link) : null;
+			if ($link_url !== null) {
+				echo '<span class="kmm-link-kopie"><input type="text" class="kmm-link-feld" readonly value="' . esc_attr($link_url) . '" aria-label="' . esc_attr(sprintf(__('Zugangslink %s', 'ksv-km-meldeportal'), (string) $v['name'])) . '"> ';
+				echo '<button type="button" class="button button-small" data-kmm-kopieren="' . esc_attr($link_url) . '" data-kmm-kopiert="' . esc_attr__('Kopiert ✓', 'ksv-km-meldeportal') . '">' . esc_html__('Link kopieren', 'ksv-km-meldeportal') . '</button></span><br>';
+			} elseif ($sportjahr !== null && $v['ist_aktiv']) {
+				self::form_open('link_support', 'class="kmm-inline-form" data-kmm-confirm="' . esc_attr(__('Zusätzlichen Zugangslink zum Kopieren erzeugen? Es geht keine Mail raus, bestehende Links des Vereins bleiben gültig.', 'ksv-km-meldeportal')) . '"');
+				echo '<input type="hidden" name="id" value="' . $id . '">';
+				submit_button(__('Kopierbaren Link erzeugen', 'ksv-km-meldeportal'), 'small', 'submit', false);
+				echo '</form><br>';
+				if ($link !== null) {
+					echo '<small class="description">' . esc_html__('Der aktuelle Link stammt aus der Zeit vor Version 1.8.7 und kann nicht angezeigt werden.', 'ksv-km-meldeportal') . '</small><br>';
+				}
 			}
 			if ($link !== null) {
 				echo esc_html(sprintf(__('erstellt %s, %d× verwendet', 'ksv-km-meldeportal'), Clock::format_local($link['erstellt_am']), (int) $link['verwendungen']));

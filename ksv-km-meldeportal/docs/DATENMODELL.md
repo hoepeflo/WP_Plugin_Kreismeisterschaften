@@ -89,7 +89,7 @@ bereits geschlechtsspezifisch (42 → 40, 43 → 11).
 |---|---|
 | `kmm_verein` | name, **vn_nummer** (5-stellig, eindeutig), ist_aktiv, notiz |
 | `kmm_verein_email` | mehrere Adressen je Verein, eindeutig je Verein |
-| `kmm_magic_link` | verein_id, sportjahr_id, **token_hash** (SHA-256 des 32-Byte-Tokens, Vergleich mit `hash_equals`), gueltig_bis (= Meldeschluss), widerrufen_am („Neu senden"), verwendungen, anlass (`admin`, `alle`, `anfrage`) |
+| `kmm_magic_link` | verein_id, sportjahr_id, **token_hash** (SHA-256 des 32-Byte-Tokens, Vergleich mit `hash_equals`), token_verschluesselt (ab Schema 7: Token mit libsodium verschlüsselt, Schlüssel aus den WordPress-Salts, nur für „Link kopieren“ im Backend), gueltig_bis (= Meldeschluss), widerrufen_am („Neu senden"), verwendungen, anlass (`admin`, `alle`, `anfrage`, `erinnerung`, `sammelmail`, `support`) |
 | `kmm_sitzung` | Sitzung nach dem Tausch Token → Cookie: verein_id, magic_link_id, **token_hash**, gueltig_bis, letzte_aktivitaet_am, beendet_am. Wird der Magic Link widerrufen, enden auch seine Sitzungen. |
 
 Rate-Limits für „Link anfordern" laufen über Transients (`kmm_rl_*`), nicht über Tabellen.

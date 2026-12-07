@@ -1,11 +1,47 @@
 /* KM-Portal – Backend: Rückfragen im Stil des Portals statt Browser-Dialog.
  *
+ * Knöpfe mit data-kmm-kopieren="Text" kopieren den Text in die Zwischenablage
+ * (Vereinslink, Shortcodes); data-kmm-kopiert ist die kurze Bestätigung.
+ *
  * Formulare oder Buttons mit data-kmm-confirm="Frage" fragen vor dem Absenden nach.
  * data-kmm-gefahr="1"   → roter Bestätigungsbutton
  * data-kmm-eingabe="X"  → Bestätigung erst nach Eintippen von X (für Unumkehrbares)
  */
 (function () {
 	'use strict';
+
+	// In die Zwischenablage; der Knopf bestätigt kurz. Ohne Zugriff darauf wird der Text
+	// im Feld bzw. Code daneben markiert, damit Strg+C reicht.
+	document.addEventListener('click', function (e) {
+		const knopf = e.target.closest('[data-kmm-kopieren]');
+		if (!knopf) { return; }
+		const text = knopf.getAttribute('data-kmm-kopieren');
+		const fertig = function () {
+			const vorher = knopf.textContent;
+			knopf.textContent = knopf.getAttribute('data-kmm-kopiert') || '✓';
+			knopf.disabled = true;
+			setTimeout(function () { knopf.textContent = vorher; knopf.disabled = false; }, 1500);
+		};
+		const markieren = function () {
+			const feld = knopf.parentNode.querySelector('input, code');
+			if (!feld) { return; }
+			if (feld instanceof HTMLInputElement) {
+				feld.focus();
+				feld.select();
+				return;
+			}
+			const bereich = document.createRange();
+			bereich.selectNodeContents(feld);
+			const auswahl = window.getSelection();
+			auswahl.removeAllRanges();
+			auswahl.addRange(bereich);
+		};
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(text).then(fertig, markieren);
+		} else {
+			markieren();
+		}
+	});
 
 	const texte = (window.kmmAdmin && window.kmmAdmin.texte) || {};
 	const t = (k, d) => texte[k] || d;

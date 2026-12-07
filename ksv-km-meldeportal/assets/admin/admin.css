@@ -371,6 +371,8 @@
 .kmm-admin table.kmm-vereine tr.kmm-zeile-ok td:first-child { box-shadow: inset 4px 0 0 var(--kmm-primary); }
 .kmm-admin table.kmm-vereine .kmm-badge { margin-bottom: 3px; }
 .kmm-admin .kmm-link-legende .kmm-badge { margin-right: 4px; }
+.kmm-admin .kmm-link-kopie { display: inline-flex; gap: 4px; align-items: center; margin: 2px 0 4px; }
+.kmm-admin .kmm-link-feld { width: 16em; font-family: monospace; font-size: 11px; }
 
 /* =====================================================================================
    Einheitliches Erscheinungsbild (UX-Review B1)

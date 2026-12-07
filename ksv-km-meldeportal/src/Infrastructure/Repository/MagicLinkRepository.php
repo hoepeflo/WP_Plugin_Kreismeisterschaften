@@ -1,6 +1,7 @@
 <?php
 /**
- * Magic Links (nur Hash gespeichert).
+ * Magic Links. Geprüft wird nur gegen den Hash; das Token liegt zusätzlich verschlüsselt
+ * vor, damit das Backend den Link anzeigen kann (siehe Support\Tokenschutz).
  *
  * @package KSV\KMM
  */
@@ -13,7 +14,7 @@ final class MagicLinkRepository extends Repository {
 
 	protected const TABLE = 'magic_link';
 	protected const INT_COLUMNS = ['id', 'verwendungen'];
-	protected const NULLABLE_COLUMNS = ['widerrufen_am', 'zuletzt_verwendet_am', 'erstellt_von'];
+	protected const NULLABLE_COLUMNS = ['widerrufen_am', 'zuletzt_verwendet_am', 'erstellt_von', 'token_verschluesselt'];
 
 	/**
 	 * @return array<string, mixed>|null
