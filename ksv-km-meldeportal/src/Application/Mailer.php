@@ -3,6 +3,9 @@
  * Mailversand über wp_mail() (SMTP-Konfiguration von WP Mail SMTP greift), mit
  * Absender aus den Einstellungen und Eintrag im Mail-Protokoll (ohne Adressen).
  *
+ * Die Vorlagen liefern Text. Verschickt wird HTML mit echten Links (MailHtml), der Text
+ * liegt als Alternative bei – manche Mail-Apps machen Adressen im Text nicht klickbar.
+ *
  * @package KSV\KMM
  */
 
@@ -13,6 +16,7 @@ namespace KSV\KMM\Application;
 use KSV\KMM\Http\View;
 use KSV\KMM\Infrastructure\Repository\MailLogRepository;
 use KSV\KMM\Support\Clock;
+use KSV\KMM\Support\MailHtml;
 use KSV\KMM\Support\Settings;
 
 final class Mailer {
@@ -55,15 +59,22 @@ final class Mailer {
 		$fehler_filter = static function (\WP_Error $error) use (&$fehler_text): void {
 			$fehler_text = $error->get_error_message();
 		};
+		// Textfassung als Alternative zur HTML-Mail (multipart/alternative). wp_mail leert
+		// AltBody vor jedem Versand, phpmailer_init läuft danach, kurz vor dem Senden.
+		$alt_filter = static function ($phpmailer) use ($text): void {
+			$phpmailer->AltBody = $text;
+		};
 		add_filter('wp_mail_from', $from_filter);
 		add_filter('wp_mail_from_name', $name_filter);
 		add_action('wp_mail_failed', $fehler_filter);
+		add_action('phpmailer_init', $alt_filter);
 
-		$ok = wp_mail($empfaenger, $betreff, $text, ['Content-Type: text/plain; charset=UTF-8']);
+		$ok = wp_mail($empfaenger, $betreff, MailHtml::aus_text($text, $betreff), ['Content-Type: text/html; charset=UTF-8']);
 
 		remove_filter('wp_mail_from', $from_filter);
 		remove_filter('wp_mail_from_name', $name_filter);
 		remove_action('wp_mail_failed', $fehler_filter);
+		remove_action('phpmailer_init', $alt_filter);
 
 		self::protokoll($typ, $betreff, count($empfaenger), (bool) $ok, $ok ? '' : ($fehler_text !== '' ? $fehler_text : 'wp_mail meldet Fehler'), $sportjahr_id, $verein_id);
 		return (bool) $ok;

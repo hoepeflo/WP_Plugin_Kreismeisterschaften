@@ -6,7 +6,7 @@ je Verein und Sportjahr (`KSV\KMM\Application\Zugang`).
 | Schritt | Ablauf |
 |---|---|
 | Link erzeugen | 32 Byte Zufall (`random_bytes`), hex-codiert im Link; in `kmm_magic_link` liegt der SHA-256-Hash (für die Prüfung) und das Token verschlüsselt (für „Link kopieren“, siehe unten). Gültig bis 31.12. des Sportjahres und nur solange das Sportjahr nicht abgeschlossen ist. |
-| Versand | An alle Adressen des Vereins über `wp_mail()` (WP Mail SMTP greift). Betreff, Text: `templates/mail/magic-link.php`. Eintrag im Mail-Protokoll ohne Adressen. |
+| Versand | An alle Adressen des Vereins über `wp_mail()` (WP Mail SMTP greift). Betreff, Text: `templates/mail/magic-link.php`. Wie alle Portal-Mails als HTML mit echtem Link (`KSV\KMM\Support\MailHtml`) und dem Text als Alternative, denn manche Mail-Apps machen Adressen im reinen Text nicht klickbar. Eintrag im Mail-Protokoll ohne Adressen. |
 | „Neu senden“ (Backend) | widerruft alle bisherigen Links des Vereins im Sportjahr und beendet dessen Sitzungen. |
 | „Link kopieren“ (Backend, Vereine) | Zeigt den neuesten gültigen Link des Vereins mit Kopier-Knopf, z. B. um ihn bei Support-Anfragen selbst zu testen oder per Hand weiterzugeben. Möglich für Links ab Version 1.8.7; ältere liegen nur als Hash vor. |
 | „Kopierbaren Link erzeugen“ (Backend) | Für Vereine ohne anzeigbaren Link: legt einen zusätzlichen Link an (Anlass `support`), ohne Mail und ohne bestehende Links zu widerrufen. Eintrag im Protokoll. |
