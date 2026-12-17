@@ -39,25 +39,44 @@ final class ExportPage extends AdminPage {
 		try {
 			if (self::action() === 'david') {
 				Rechte::nur_admin();
-				$disziplin = self::post_int_or_null('disziplin_id');
 				$format = self::post_str('format') === ExportService::FORMAT_CSV ? ExportService::FORMAT_CSV : ExportService::FORMAT_TXT;
 				$aufteilung = self::post_str('aufteilung');
 				$aufteilung = in_array($aufteilung, [ExportService::AUFTEILUNG_GESAMT, ExportService::AUFTEILUNG_VEREIN], true) ? $aufteilung : ExportService::AUFTEILUNG_ZIP;
 				$vn = self::post_str('vn_nummer', 20);
-				$r = (new ExportService())->david($sid, $disziplin !== null && $disziplin > 0 ? $disziplin : null, $nur_eingereicht, $format, $aufteilung, $vn !== '' ? $vn : null, self::post_bool('nur_unverarbeitet'));
+				$r = (new ExportService())->david($sid, self::post_id_liste('disziplin_ids'), $nur_eingereicht, $format, $aufteilung, $vn !== '' ? $vn : null, self::post_bool('nur_unverarbeitet'));
 				self::download($r['inhalt'], $r['dateiname'], $r['content_type']);
 			}
 			if (self::action() === 'pdf') {
 				$umfang = self::post_str('umfang');
 				$gruppierung = self::post_str('gruppierung') === PdfMeldelisten::GRUPPIERUNG_KLASSE ? PdfMeldelisten::GRUPPIERUNG_KLASSE : PdfMeldelisten::GRUPPIERUNG_VEREIN;
-				$disziplin = self::post_int_or_null('disziplin_id');
+				$disziplin_ids = self::post_id_liste('pdf_disziplin_ids');
+				$umfang = in_array($umfang, ['disziplin', 'gruppe'], true) ? $umfang : 'alle';
+				if ($umfang === 'alle' && $disziplin_ids !== []) {
+					$umfang = 'disziplin'; // Disziplinen angehakt, Auswahlknopf vergessen
+				}
 				$gruppe = self::post_str('gruppe');
-				$r = (new PdfMeldelisten())->erzeugen($sid, in_array($umfang, ['disziplin', 'gruppe'], true) ? $umfang : 'alle', $disziplin !== null && $disziplin > 0 ? $disziplin : null, $gruppe !== '' ? $gruppe : null, $gruppierung, $nur_eingereicht, self::post_vn_liste('vn_nummern'));
+				$r = (new PdfMeldelisten())->erzeugen($sid, $umfang, $disziplin_ids, $gruppe !== '' ? $gruppe : null, $gruppierung, $nur_eingereicht, self::post_vn_liste('vn_nummern'));
 				self::download($r['inhalt'], $r['dateiname'], 'application/pdf');
 			}
 		} catch (\RuntimeException $e) {
 			self::redirect($e->getMessage(), 'error', ['sportjahr' => $sid]);
 		}
+	}
+
+	/**
+	 * @return list<int>
+	 */
+	private static function post_id_liste(string $key): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce in handle_post geprüft.
+		$roh = isset($_POST[ $key ]) && is_array($_POST[ $key ]) ? wp_unslash($_POST[ $key ]) : [];
+		$out = [];
+		foreach ($roh as $id) {
+			$id = (int) $id;
+			if ($id > 0 && !in_array($id, $out, true)) {
+				$out[] = $id;
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -103,16 +122,16 @@ final class ExportPage extends AdminPage {
 		self::sportjahr_selector($sportjahr);
 
 		$rw = RegelwerkLader::laden($sid);
-		$disziplinen = ['' => __('– alle Disziplinen –', 'ksv-km-meldeportal')];
-		$disziplinen_ohne_bogen = $disziplinen;
+		$disziplinen = [];
+		$disziplinen_ohne_bogen = [];
 		$zustaendige = Rechte::zustaendige($rw->disziplinen());
 		$gruppen_codes = [];
 		foreach ($zustaendige as $d) {
-			$label = $d->kennzahl . ' ' . $d->bezeichnung;
-			$disziplinen[ $d->id ] = $label;
+			$option = ['wert' => (string) $d->id, 'kennzahl' => $d->kennzahl, 'bezeichnung' => $d->bezeichnung];
+			$disziplinen[] = $option;
 			$gruppen_codes[ $d->gruppe ] = true;
 			if (!$d->ist_bogen()) {
-				$disziplinen_ohne_bogen[ $d->id ] = $label;
+				$disziplinen_ohne_bogen[] = $option;
 			}
 		}
 		$gruppen = [];
@@ -146,7 +165,13 @@ final class ExportPage extends AdminPage {
 		echo '<tr><th>' . esc_html__('Format', 'ksv-km-meldeportal') . '</th><td>';
 		echo '<label><input type="radio" name="format" value="' . esc_attr(ExportService::FORMAT_TXT) . '" checked> ' . esc_html__('TXT mit Tab wie „Meldungen-VN-XXX“ (Windows-1252, ganze Ringe als 375,0)', 'ksv-km-meldeportal') . '</label><br>';
 		echo '<label><input type="radio" name="format" value="' . esc_attr(ExportService::FORMAT_CSV) . '"> ' . esc_html(sprintf(__('laut Einstellungen: Trennzeichen „%s“, %s, ganze Ringe als %s, Verband = %s, Kopfzeile %s', 'ksv-km-meldeportal'), $s['csv_trennzeichen'] === 'tab' ? 'Tab' : $s['csv_trennzeichen'], $s['csv_zeichensatz'], $s['csv_ganze_ringe_format'] === 'komma_null' ? '375,0' : '375', $s['csv_verband_modus'], ($s['csv_kopfzeile'] ?? true) ? 'ja' : 'nein')) . '</label> <a href="' . esc_url(Menu::url(SettingsPage::SLUG)) . '">' . esc_html__('Einstellungen', 'ksv-km-meldeportal') . '</a></td></tr>';
-		echo '<tr><th>' . esc_html__('Umfang', 'ksv-km-meldeportal') . '</th><td>' . self::select('disziplin_id', $disziplinen_ohne_bogen, '') . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<tr><th>' . esc_html__('Disziplinen', 'ksv-km-meldeportal') . '</th><td>';
+		self::disziplin_auswahl('disziplin_ids', $disziplinen_ohne_bogen, [], [
+			'leer'    => __('Alle Disziplinen – zum Auswählen aufklappen', 'ksv-km-meldeportal'),
+			'eine'    => __('%d Disziplin ausgewählt', 'ksv-km-meldeportal'),
+			'mehrere' => __('%d Disziplinen ausgewählt', 'ksv-km-meldeportal'),
+		]);
+		echo '</td></tr>';
 		echo '<tr><th></th><td>' . self::checkbox('entwuerfe', false, __('Entwürfe (nicht eingereichte Meldungen) einbeziehen', 'ksv-km-meldeportal')) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<tr><th></th><td>' . self::checkbox('nur_unverarbeitet', false, __('nur noch nicht verarbeitete Meldungen (Status „ungeprüft“)', 'ksv-km-meldeportal')) . '<p class="description">' . esc_html__('Für Nachträge: Bereits verarbeitete Meldungen fehlen dann in der Datei. Wird ein Mannschaftsschütze nachgemeldet, steht nur er drin; die Mannschaft in DAVID zusammenführen.', 'ksv-km-meldeportal') . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</table>';
@@ -164,7 +189,12 @@ final class ExportPage extends AdminPage {
 		echo '<tr><th>' . esc_html__('Umfang', 'ksv-km-meldeportal') . '</th><td>';
 		echo '<label><input type="radio" name="umfang" value="alle" checked> ' . esc_html($admin ? __('alle Disziplinen', 'ksv-km-meldeportal') : __('alle Disziplinen meines Bereichs', 'ksv-km-meldeportal')) . '</label><br>';
 		echo '<label><input type="radio" name="umfang" value="gruppe"> ' . esc_html__('Wettbewerbsgruppe', 'ksv-km-meldeportal') . '</label> ' . self::select('gruppe', $gruppen, 'freihand') . '<br>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<label><input type="radio" name="umfang" value="disziplin"> ' . esc_html__('eine Disziplin', 'ksv-km-meldeportal') . '</label> ' . self::select('disziplin_id', $disziplinen, ''); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<label><input type="radio" name="umfang" value="disziplin"> ' . esc_html__('ausgewählte Disziplinen', 'ksv-km-meldeportal') . '</label>';
+		self::disziplin_auswahl('pdf_disziplin_ids', $disziplinen, [], [
+			'leer'    => __('Disziplinen auswählen – aufklappen', 'ksv-km-meldeportal'),
+			'eine'    => __('%d Disziplin ausgewählt', 'ksv-km-meldeportal'),
+			'mehrere' => __('%d Disziplinen ausgewählt', 'ksv-km-meldeportal'),
+		]);
 		echo '<p class="description">' . esc_html__('Jede Disziplin beginnt auf einer neuen Seite. Bogen ist enthalten.', 'ksv-km-meldeportal') . '</p></td></tr>';
 		echo '<tr><th><label for="kmm-pdf-vereine">' . esc_html__('Vereine', 'ksv-km-meldeportal') . '</label></th><td><select name="vn_nummern[]" id="kmm-pdf-vereine" multiple size="6" style="min-width:22em">';
 		foreach ($vereine as $vn => $label) {
@@ -178,6 +208,8 @@ final class ExportPage extends AdminPage {
 		echo '</table>';
 		submit_button(__('PDF herunterladen', 'ksv-km-meldeportal'), 'primary', 'submit', false);
 		echo '</form>';
+		self::disziplin_auswahl_script();
+		echo '<script>document.querySelectorAll(\'input[name="pdf_disziplin_ids[]"]\').forEach(function(c){c.addEventListener("change",function(){if(c.checked){var r=document.querySelector(\'input[name="umfang"][value="disziplin"]\');if(r){r.checked=true;}}});});</script>';
 
 		if (!$admin) {
 			echo '</div>';
