@@ -27,10 +27,10 @@ final class BeitragAuswahl {
 	 * Wählbare Beiträge in Gruppen, die Termine am Wettkampftag zuerst.
 	 *
 	 * @param string|null $datum    Datum des Wettkampftags (Y-m-d) oder null
-	 * @param int|null    $gewaehlt gespeicherte Beitrags-ID; bleibt wählbar, auch wenn sie in keiner Liste steht
+	 * @param int|int[]|null $gewaehlt gespeicherte Beitrags-ID(s); bleiben wählbar, auch wenn sie in keiner Liste stehen
 	 * @return array<string, array<int, string>> Gruppenname => [Beitrags-ID => Beschriftung]
 	 */
-	public static function gruppen(?string $datum, ?int $gewaehlt): array {
+	public static function gruppen(?string $datum, int|array|null $gewaehlt): array {
 		$gruppen = [];
 		$gesehen = [];
 		foreach (self::typen() as $typ => $meta) {
@@ -89,11 +89,18 @@ final class BeitragAuswahl {
 				$gruppen[ $seiten ? $name : sprintf(/* translators: %s: Name des Beitragstyps */ __('%s (die neuesten)', 'ksv-km-meldeportal'), $name) ] = $liste;
 			}
 		}
-		// Eine früher eingetragene ID bleibt erhalten, auch wenn der Beitrag in keiner Liste steht.
-		if ($gewaehlt !== null && $gewaehlt > 0 && !isset($gesehen[ $gewaehlt ])) {
-			$p = get_post($gewaehlt);
-			$text = $p instanceof \WP_Post ? self::titel($p) : __('nicht mehr vorhanden', 'ksv-km-meldeportal');
-			$gruppen = [__('Bisher gewählt', 'ksv-km-meldeportal') => [$gewaehlt => sprintf('%s (ID %d)', $text, $gewaehlt)]] + $gruppen;
+		// Früher eingetragene IDs bleiben erhalten, auch wenn der Beitrag in keiner Liste steht.
+		$bisher = [];
+		foreach (is_array($gewaehlt) ? $gewaehlt : [$gewaehlt] as $id) {
+			$id = (int) $id;
+			if ($id > 0 && !isset($gesehen[ $id ]) && !isset($bisher[ $id ])) {
+				$p = get_post($id);
+				$text = $p instanceof \WP_Post ? self::titel($p) : __('nicht mehr vorhanden', 'ksv-km-meldeportal');
+				$bisher[ $id ] = sprintf('%s (ID %d)', $text, $id);
+			}
+		}
+		if ($bisher !== []) {
+			$gruppen = [__('Bisher gewählt', 'ksv-km-meldeportal') => $bisher] + $gruppen;
 		}
 		return $gruppen;
 	}

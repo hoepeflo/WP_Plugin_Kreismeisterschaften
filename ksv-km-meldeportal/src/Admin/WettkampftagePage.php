@@ -74,7 +74,7 @@ final class WettkampftagePage extends AdminPage {
 						'ort'           => self::post_str('ort', 150),
 						'buchungsfrist' => Clock::local_to_utc(self::post_str('buchungsfrist')),
 						'hinweis'       => self::post_text('hinweis'),
-						'beitrag_id'    => self::post_int_or_null('beitrag_id'),
+						'beitrag_ids'   => isset($_POST['beitrag_ids']) && is_array($_POST['beitrag_ids']) ? array_map('intval', wp_unslash($_POST['beitrag_ids'])) : [], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 						'schiessstand_id' => self::post_int_or_null('schiessstand_id'),
 						'ergebnis_url'  => self::post_str('ergebnis_url'),
 					]);
@@ -294,28 +294,37 @@ final class WettkampftagePage extends AdminPage {
 		echo '<tr><th>' . esc_html__('Ort (Anzeige)', 'ksv-km-meldeportal') . '</th><td>' . self::input('ort', $t['ort'] ?? '', 'text', 'class="regular-text"') . '<p class="description">' . esc_html__('Leer lassen, um Bezeichnung und Ort des Schießstands zu übernehmen.', 'ksv-km-meldeportal') . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		$problem = $t !== null && isset($t['id']) ? self::frist_problem_fuer($t) : null;
 		echo '<tr><th>' . esc_html__('Buchungsfrist', 'ksv-km-meldeportal') . '</th><td>' . self::input('buchungsfrist', Clock::utc_to_local_input($t['buchungsfrist'] ?? null), 'datetime-local') . '<span class="kmm-format-hinweis">' . esc_html__('TT.MM.JJJJ, hh:mm', 'ksv-km-meldeportal') . '</span>' . ($problem !== null ? '<p class="kmm-frist-warn">' . esc_html($problem) . '</p>' : '') . '<p class="description">' . esc_html__('Bis dahin buchen die Vereine selbst (nach Freigabe); danach Restverteilung durch den KSV. Sie sollte vor dem Wettkampftag liegen.', 'ksv-km-meldeportal') . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		// Kalendertermin, Seite oder Beitrag mit dem Shortcode: auswählen statt eine ID abzutippen.
-		$beitrag = isset($t['beitrag_id']) && (int) $t['beitrag_id'] > 0 ? (int) $t['beitrag_id'] : null;
-		echo '<tr><th><label for="kmm-beitrag">' . esc_html__('Kalendertermin oder Beitrag', 'ksv-km-meldeportal') . '</label></th><td><select name="beitrag_id" id="kmm-beitrag" class="kmm-beitrag"><option value="">' . esc_html__('– keiner –', 'ksv-km-meldeportal') . '</option>';
-		foreach (BeitragAuswahl::gruppen(isset($t['datum']) ? (string) $t['datum'] : null, $beitrag) as $gruppe => $liste) {
-			echo '<optgroup label="' . esc_attr($gruppe) . '">';
-			foreach ($liste as $id => $text) {
-				echo '<option value="' . (int) $id . '"' . selected($beitrag, (int) $id, false) . '>' . esc_html($text) . '</option>';
+		// Kalendertermine, Seiten oder Beiträge mit dem Shortcode: auswählen statt IDs abzutippen.
+		// Mehrere sind möglich (z. B. 25m Pistole Nachwuchs und Auflage am selben Tag und Ort).
+		$beitraege = $t !== null ? WettkampftagRepository::beitrag_ids($t) : [];
+		$gruppen = BeitragAuswahl::gruppen(isset($t['datum']) ? (string) $t['datum'] : null, $beitraege);
+		echo '<tr><th><label for="kmm-beitrag">' . esc_html__('Kalendertermine oder Beiträge', 'ksv-km-meldeportal') . '</label></th><td><div id="kmm-beitraege">';
+		foreach (array_merge($beitraege, [null]) as $i => $gewaehlt) {
+			echo '<div class="kmm-beitrag-zeile" style="margin-bottom:4px"><select name="beitrag_ids[]"' . ($i === 0 ? ' id="kmm-beitrag"' : '') . ' class="kmm-beitrag"><option value="">' . esc_html__('– keiner –', 'ksv-km-meldeportal') . '</option>';
+			foreach ($gruppen as $gruppe => $liste) {
+				echo '<optgroup label="' . esc_attr($gruppe) . '">';
+				foreach ($liste as $id => $text) {
+					echo '<option value="' . (int) $id . '"' . selected($gewaehlt, (int) $id, false) . '>' . esc_html($text) . '</option>';
+				}
+				echo '</optgroup>';
 			}
-			echo '</optgroup>';
+			echo '</select>';
+			if ($gewaehlt !== null && get_post($gewaehlt) instanceof \WP_Post) {
+				$bearbeiten = get_edit_post_link($gewaehlt, 'raw');
+				$ansehen = get_permalink($gewaehlt);
+				if (is_string($bearbeiten) && $bearbeiten !== '') {
+					echo ' <a class="button button-small" href="' . esc_url($bearbeiten) . '" target="_blank" rel="noopener">' . esc_html__('Bearbeiten', 'ksv-km-meldeportal') . '</a>';
+				}
+				if (is_string($ansehen) && $ansehen !== '') {
+					echo ' <a class="button button-small" href="' . esc_url($ansehen) . '" target="_blank" rel="noopener">' . esc_html__('Ansehen', 'ksv-km-meldeportal') . '</a>';
+				}
+			}
+			echo '</div>';
 		}
-		echo '</select>';
-		if ($beitrag !== null && get_post($beitrag) instanceof \WP_Post) {
-			$bearbeiten = get_edit_post_link($beitrag, 'raw');
-			$ansehen = get_permalink($beitrag);
-			if (is_string($bearbeiten) && $bearbeiten !== '') {
-				echo ' <a class="button button-small" href="' . esc_url($bearbeiten) . '" target="_blank" rel="noopener">' . esc_html__('Bearbeiten', 'ksv-km-meldeportal') . '</a>';
-			}
-			if (is_string($ansehen) && $ansehen !== '') {
-				echo ' <a class="button button-small" href="' . esc_url($ansehen) . '" target="_blank" rel="noopener">' . esc_html__('Ansehen', 'ksv-km-meldeportal') . '</a>';
-			}
-		}
-		echo '<p class="description">' . esc_html__('Optional: der Termin, die Seite oder der Beitrag, in dem der Shortcode des Startplans steht. Die KSV-App verlinkt ihn nach der Veröffentlichung.', 'ksv-km-meldeportal') . ($t !== null ? ' ' . esc_html__('Shortcode dieses Tages:', 'ksv-km-meldeportal') . ' ' . self::shortcode_html((int) $t['id']) : '') . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</div><button type="button" class="button button-small" id="kmm-beitrag-plus">' . esc_html__('+ weiteren Termin verknüpfen', 'ksv-km-meldeportal') . '</button>';
+		// Weitere leere Auswahl ohne Speichern: die letzte Zeile ohne Knöpfe kopieren.
+		echo '<script>(function(){var b=document.getElementById("kmm-beitrag-plus"),box=document.getElementById("kmm-beitraege");if(!b||!box){return;}b.addEventListener("click",function(){var z=box.lastElementChild.cloneNode(true);z.querySelectorAll("a").forEach(function(a){a.remove();});var s=z.querySelector("select");s.removeAttribute("id");s.value="";box.appendChild(z);s.focus();});})();</script>';
+		echo '<p class="description">' . esc_html__('Optional: Kalendertermine, Seiten oder Beiträge zu diesem Tag – mehrere sind möglich, z. B. zwei Kalendertermine am selben Tag. Der Startplan erscheint dort von selbst unter dem Text, ein Shortcode ist nicht nötig. Steht der Shortcode doch im Termin (etwa mit disziplin="…"), gilt nur er. „– keiner –“ löst eine Verknüpfung. Die Ergebnisseite verlinkt alle veröffentlichten Termine, die KSV-App den ersten.', 'ksv-km-meldeportal') . ($t !== null ? ' ' . esc_html__('Shortcode dieses Tages:', 'ksv-km-meldeportal') . ' ' . self::shortcode_html((int) $t['id']) : '') . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<tr><th>' . esc_html__('Hinweis', 'ksv-km-meldeportal') . '</th><td><textarea name="hinweis" rows="2" class="large-text">' . esc_textarea((string) ($t['hinweis'] ?? '')) . '</textarea><p class="description">' . esc_html__('Erscheint im Buchungsraster der Vereine und im veröffentlichten Startplan.', 'ksv-km-meldeportal') . '</p></td></tr>';
 		echo '</table>';
 		submit_button($t !== null ? __('Wettkampftag speichern', 'ksv-km-meldeportal') : __('Wettkampftag anlegen', 'ksv-km-meldeportal'), 'primary', 'submit', false);
@@ -872,7 +881,7 @@ final class WettkampftagePage extends AdminPage {
 		if ($status === WettkampftagStatus::ENTWURF) {
 			echo '<p class="description">' . esc_html__('Entwurf: So sieht das Raster aus, in dem die Vereine nach der Freigabe buchen.', 'ksv-km-meldeportal') . '</p>';
 		}
-		echo '<p class="kmm-shortcode-zeile">' . esc_html__('Shortcode für Beitrag, Seite oder Kalendertermin:', 'ksv-km-meldeportal') . ' ' . self::shortcode_html($tag_id) . ' <span class="description">' . esc_html($status === WettkampftagStatus::VEROEFFENTLICHT ? __('Mit disziplin="1.10" zeigt er nur eine Disziplin.', 'ksv-km-meldeportal') : __('Er lässt sich schon jetzt einsetzen und zeigt den Plan, sobald er veröffentlicht ist. Mit disziplin="1.10" zeigt er nur eine Disziplin.', 'ksv-km-meldeportal')) . '</span></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<p class="kmm-shortcode-zeile">' . esc_html__('Verknüpfte Kalendertermine zeigen den Startplan von selbst. Für andere Seiten oder eine einzelne Disziplin der Shortcode:', 'ksv-km-meldeportal') . ' ' . self::shortcode_html($tag_id) . ' <span class="description">' . esc_html($status === WettkampftagStatus::VEROEFFENTLICHT ? __('Mit disziplin="1.10" zeigt er nur eine Disziplin.', 'ksv-km-meldeportal') : __('Er lässt sich schon jetzt einsetzen und zeigt den Plan, sobald er veröffentlicht ist. Mit disziplin="1.10" zeigt er nur eine Disziplin.', 'ksv-km-meldeportal')) . '</span></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		self::render_matrix($sid, $tag_id, $schreiben);
 		self::render_buchungen($sid, $tag_id, $u, $schreiben);
 	}

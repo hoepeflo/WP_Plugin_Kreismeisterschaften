@@ -10,6 +10,11 @@
  *   sportjahr ID; leer = alle Sportjahre (bei gesetztem tag ohne Bedeutung)
  *   titel     „nein“ blendet die Überschrift aus
  *
+ * Ist ein Kalendertermin, eine Seite oder ein Beitrag mit einem Wettkampftag verknüpft
+ * (Backend: Wettkampftag → Kalendertermine oder Beiträge), hängt das Plugin dessen
+ * Startplan von selbst an den Inhalt an. Steht der Shortcode schon im Inhalt, gilt nur er
+ * (etwa mit disziplin="…"), damit nichts doppelt erscheint.
+ *
  * @package KSV\KMM
  */
 
@@ -18,6 +23,7 @@ declare(strict_types=1);
 namespace KSV\KMM\Http;
 
 use KSV\KMM\Application\StartplanAnsicht;
+use KSV\KMM\Infrastructure\Repository\WettkampftagRepository;
 
 final class Shortcode {
 
@@ -28,6 +34,32 @@ final class Shortcode {
 
 	public static function register(): void {
 		add_shortcode(self::TAG, [self::class, 'startplan']);
+		// Nach wpautop (10) und do_shortcode (11): fertiges HTML anhängen.
+		add_filter('the_content', [self::class, 'anhaengen'], 20);
+	}
+
+	/**
+	 * Startplan des verknüpften Wettkampftags unter einen Kalendertermin, eine Seite oder
+	 * einen Beitrag setzen – nur in der Einzelansicht des Beitrags selbst und nur, wenn der
+	 * Shortcode nicht schon von Hand eingesetzt ist.
+	 */
+	public static function anhaengen(mixed $inhalt): mixed {
+		if (!is_string($inhalt) || is_admin() || is_feed() || !is_singular() || !in_the_loop() || !is_main_query()) {
+			return $inhalt;
+		}
+		$post = get_post();
+		if (!$post instanceof \WP_Post || $post->ID !== get_queried_object_id() || post_password_required($post) || has_shortcode((string) $post->post_content, self::TAG)) {
+			return $inhalt;
+		}
+		$tage = (new WettkampftagRepository())->by_beitrag($post->ID);
+		if ($tage === []) {
+			return $inhalt;
+		}
+		$html = '';
+		foreach ($tage as $tag) {
+			$html .= self::startplan(['tag' => (string) $tag['id']]);
+		}
+		return $inhalt . $html;
 	}
 
 	/**

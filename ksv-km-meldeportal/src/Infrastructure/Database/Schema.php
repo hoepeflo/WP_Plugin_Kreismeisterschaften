@@ -24,7 +24,7 @@ final class Schema {
 	 * Schema-Version. Bei jeder Änderung an definitions() erhöhen; der Migrator
 	 * führt dbDelta() erneut aus, sobald die gespeicherte Version abweicht.
 	 */
-	public const VERSION = 7;
+	public const VERSION = 8;
 
 	public const OPTION_VERSION = 'kmm_schema_version';
 
@@ -485,6 +485,7 @@ final class Schema {
   veroeffentlicht_am datetime DEFAULT NULL,
   ausgeblendet_am datetime DEFAULT NULL,
   beitrag_id bigint(20) unsigned DEFAULT NULL,
+  beitrag_ids varchar(255) NOT NULL DEFAULT '',
   schiessstand_id bigint(20) unsigned DEFAULT NULL,
   ergebnis_url varchar(255) NOT NULL DEFAULT '',
   erinnerung_am datetime DEFAULT NULL,

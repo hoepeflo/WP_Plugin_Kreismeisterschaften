@@ -94,7 +94,14 @@ final class AppApi {
 						$staende[ $sid ] = $stand;
 					}
 				}
-				$urls[ (int) $tag['id'] ] = self::beitrag_url($tag['beitrag_id'] ?? null);
+				// Die App kennt einen Link je Tag: der erste veröffentlichte der verknüpften Termine.
+				$urls[ (int) $tag['id'] ] = null;
+				foreach (WettkampftagRepository::beitrag_ids($tag) as $beitrag) {
+					$urls[ (int) $tag['id'] ] = self::beitrag_url($beitrag);
+					if ($urls[ (int) $tag['id'] ] !== null) {
+						break;
+					}
+				}
 			}
 		}
 		return KmAbbild::bauen(
