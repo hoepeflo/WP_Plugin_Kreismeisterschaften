@@ -43,6 +43,7 @@ final class SettingsPage extends AdminPage {
 			'csv_kopfzeile'                     => self::post_bool('csv_kopfzeile'),
 			'mail_absender_name'                => self::post_str('mail_absender_name', 100),
 			'mail_absender_adresse'             => sanitize_email(self::post_str('mail_absender_adresse', 190)),
+			'anleitung_vereine_url'             => esc_url_raw(self::post_str('anleitung_vereine_url', 500), ['https', 'http']),
 			'sammelmail_aktiv'                  => self::post_bool('sammelmail_aktiv'),
 			'sammelmail_uhrzeit'                => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', self::post_str('sammelmail_uhrzeit', 5)) === 1 ? self::post_str('sammelmail_uhrzeit', 5) : '18:00',
 			'daten_bei_deinstallation_loeschen' => self::post_bool('daten_bei_deinstallation_loeschen'),
@@ -88,6 +89,13 @@ final class SettingsPage extends AdminPage {
 		echo '<section class="kmm-reiter-inhalt" id="kmm-einst-mails"><h2>' . esc_html__('Mails & Erinnerungen', 'ksv-km-meldeportal') . '</h2><p class="description">' . esc_html__('Absender und automatische Mails an die Vereine.', 'ksv-km-meldeportal') . '</p><table class="form-table">';
 		$row(__('Absendername', 'ksv-km-meldeportal'), self::input('mail_absender_name', $s['mail_absender_name'], 'text', 'class="regular-text"'), __('leer = WordPress-Standard bzw. Einstellung von WP Mail SMTP', 'ksv-km-meldeportal'));
 		$row(__('Absenderadresse', 'ksv-km-meldeportal'), self::input('mail_absender_adresse', $s['mail_absender_adresse'], 'email', 'class="regular-text"'));
+		$anleitung = Settings::anleitung_vereine_url();
+		$row(
+			__('Anleitung für die Vereine', 'ksv-km-meldeportal'),
+			self::input('anleitung_vereine_url', $s['anleitung_vereine_url'] ?? '', 'url', 'class="large-text" placeholder="https://"')
+				. ($anleitung !== '' ? '<p><a href="' . esc_url($anleitung) . '" target="_blank" rel="noopener">' . esc_html__('Aktuelle Anleitung öffnen', 'ksv-km-meldeportal') . '</a></p>' : ''),
+			__('Wird in jeder Mail mit Zugangslink verlinkt. Leer = die mit dem Plugin ausgelieferte PDF. Für eine neuere Fassung die PDF in die Mediathek laden und deren Adresse hier eintragen.', 'ksv-km-meldeportal')
+		);
 		$row(__('Tägliche Sammelmail', 'ksv-km-meldeportal'), self::checkbox('sammelmail_aktiv', (bool) ($s['sammelmail_aktiv'] ?? true), __('Vereine einmal täglich über Änderungen nach Meldeschluss informieren (Status, Nach-/Abmeldungen, Korrekturen, Startplan)', 'ksv-km-meldeportal')), __('Abgeschaltet werden Änderungen weiter gesammelt, aber nicht versendet; manueller Versand über die Übersicht bleibt möglich.', 'ksv-km-meldeportal'));
 		$row(__('Sammelmail: Uhrzeit', 'ksv-km-meldeportal'), self::input('sammelmail_uhrzeit', $s['sammelmail_uhrzeit'] ?? '18:00', 'time', 'class="kmm-short"'), __('Ortszeit der WordPress-Einstellungen. Versand über WP-Cron; auf dem Server sollte ein echter Cronjob wp-cron.php anstoßen (docs/INSTALLATION.md).', 'ksv-km-meldeportal'));
 		$row(__('Erinnerung: Tage vor Meldeschluss', 'ksv-km-meldeportal'), self::input('erinnerung_tage_vor_schluss', $s['erinnerung_tage_vor_schluss'], 'number', 'min="0" max="60" class="kmm-num"'), __('Wird beim Speichern eines Sportjahres als Erinnerungszeitpunkt vorgeschlagen, solange dort keiner eingetragen ist (0 = kein Vorschlag).', 'ksv-km-meldeportal'));

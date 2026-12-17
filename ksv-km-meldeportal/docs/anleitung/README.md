@@ -1,6 +1,6 @@
 # Anleitung für die Vereine
 
-`../KM-Portal-Anleitung-Vereine.pdf` ist die fertige Anleitung zum Weitergeben an die
+`../../assets/anleitung/KM-Portal-Anleitung-Vereine.pdf` ist die fertige Anleitung zum Weitergeben an die
 Vereine. Quelle ist `anleitung-vereine.html` in diesem Ordner, die Screenshots liegen
 daneben. Alle abgebildeten Namen, Vereine und Ergebnisse sind Musterdaten.
 
@@ -17,4 +17,7 @@ daneben. Alle abgebildeten Namen, Vereine und Ergebnisse sind Musterdaten.
 
 Das Gegenstück für den KSV liegt unter `../anleitung-admin/`.
 
-Das ZIP des Plugins enthält `docs/` nicht; die Anleitung wird separat verteilt.
+Die fertige PDF liegt unter `assets/`, damit sie mit dem Plugin ausgeliefert wird: Die Mail mit
+dem Zugangslink verlinkt sie (Einstellungen > Mails & Erinnerungen > „Anleitung für die
+Vereine“; dort lässt sich stattdessen auch eine Adresse aus der Mediathek eintragen). Nach dem
+Neu-Erzeugen die PDF dort ersetzen.

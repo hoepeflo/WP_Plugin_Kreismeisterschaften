@@ -49,6 +49,9 @@ final class Settings {
 			// Absender für Mails (leer = WordPress-Standard).
 			'mail_absender_name'             => '',
 			'mail_absender_adresse'          => '',
+			// Anleitung für die Vereine, verlinkt in der Mail mit dem Zugangslink
+			// (leer = die mitgelieferte PDF unter assets/anleitung/).
+			'anleitung_vereine_url'          => '',
 			// Phase 2: tägliche Sammelmail an Vereine mit Änderungen nach Meldeschluss
 			// (abschaltbar; Uhrzeit in der WordPress-Zeitzone, HH:MM).
 			'sammelmail_aktiv'               => true,
@@ -95,6 +98,24 @@ final class Settings {
 		$current = self::all();
 		$merged = array_merge($current, array_intersect_key($values, self::defaults()));
 		update_option(self::OPTION, $merged, false);
+	}
+
+	/** Mitgelieferte Anleitung für die Vereine, relativ zum Plugin-Ordner. */
+	public const ANLEITUNG_VEREINE_DATEI = 'assets/anleitung/KM-Portal-Anleitung-Vereine.pdf';
+
+	/**
+	 * Adresse der Anleitung für die Vereine: die Einstellung, sonst die mitgelieferte PDF.
+	 * Leer nur, wenn weder eine Adresse eingetragen noch die Datei vorhanden ist.
+	 */
+	public static function anleitung_vereine_url(): string {
+		$url = trim((string) self::get('anleitung_vereine_url'));
+		if ($url !== '') {
+			return $url;
+		}
+		if (!defined('KMM_PLUGIN_DIR') || !defined('KMM_PLUGIN_URL') || !is_readable(KMM_PLUGIN_DIR . self::ANLEITUNG_VEREINE_DATEI)) {
+			return '';
+		}
+		return KMM_PLUGIN_URL . self::ANLEITUNG_VEREINE_DATEI;
 	}
 
 	public static function route_slug(): string {
