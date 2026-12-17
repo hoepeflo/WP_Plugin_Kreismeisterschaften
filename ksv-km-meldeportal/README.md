@@ -117,4 +117,4 @@ Datenmodell: `docs/DATENMODELL.md`. Regel-Engine: `docs/REGEL-ENGINE.md`. Zugang
 
 Phase 2: Änderungen nach Meldeschluss `docs/AENDERUNGEN-NACH-MELDESCHLUSS.md`, Sammelmail `docs/SAMMELMAIL.md`, Belege `docs/BELEGE.md`, Referenten `docs/REFERENTEN.md`, Startplan `docs/STARTPLAN.md`, Abschluss und Anonymisierung `docs/ABSCHLUSS.md`, externe Sicherung `docs/SICHERUNG.md`, Ergebnisdienst `docs/ERGEBNISSE-INTEGRATION.md`.
 
-Anleitungen zum Weitergeben: `docs/KM-Portal-Anleitung-Vereine.pdf` (für die Vereine) und `docs/KM-Portal-Anleitung-Administratoren.pdf` (für Administratoren und Referenten des KSV).
+Anleitungen zum Weitergeben: `assets/anleitung/KM-Portal-Anleitung-Vereine.pdf` (für die Vereine; wird mit dem Plugin ausgeliefert und in jeder Mail mit Zugangslink verlinkt) und `docs/KM-Portal-Anleitung-Administratoren.pdf` (für Administratoren und Referenten des KSV).

@@ -142,6 +142,7 @@ final class Zugang {
 				'sportjahr'    => $sportjahr,
 				'url'          => $link['url'],
 				'anfordern'    => Router::url('link-anfordern'),
+				'anleitung'    => Settings::anleitung_vereine_url(),
 				'meldeschluss' => Clock::format_local($sportjahr['meldeschluss'], 'd.m.Y H:i'),
 			],
 			Mailer::TYP_MAGIC_LINK,
