@@ -5,7 +5,8 @@
  * Spalten: Kennzahl, Name, Vorname, Verband, VN-Nummer, VN-Name, Meldeergebnis,
  * Geburtsdatum, Mitgliedsnummer, Nicht-Meldung, DAS, Mannschaft.
  * Trennzeichen, Zeichensatz, Kopfzeile, Schreibweise ganzer Ringe und Feld „Verband“
- * sind Optionen, bis der Testimport sie klärt.
+ * sind Optionen. Die Anleitung zur KM-Durchführung verlangt für die Auswertung eine
+ * TXT mit TAB im Aufbau „Meldungen-VN-XXX“: dafür gibt es {@see self::auswertung()}.
  *
  * @package KSV\KMM
  */
@@ -38,16 +39,25 @@ final class David21Exporter implements ExporterInterface {
 	) {
 	}
 
+	/**
+	 * Festes Format der Auswertung laut Beispieldatei „Meldungen-VN-XXX“: TAB, ANSI (Windows-1252),
+	 * CRLF, Kopfzeile, ganze Ringe als „1,0“, Verband = VN-Nummer.
+	 */
+	public static function auswertung(): self {
+		return new self('tab', 'windows-1252', 'komma_null', 'vn_nummer', '', true);
+	}
+
 	public function name(): string {
 		return 'david21';
 	}
 
 	public function content_type(): string {
-		return 'text/csv; charset=' . ($this->zeichensatz === 'windows-1252' ? 'windows-1252' : 'utf-8');
+		$typ = $this->trennzeichen === 'tab' ? 'text/plain' : 'text/csv';
+		return $typ . '; charset=' . ($this->zeichensatz === 'windows-1252' ? 'windows-1252' : 'utf-8');
 	}
 
 	public function dateiendung(): string {
-		return 'csv';
+		return $this->trennzeichen === 'tab' ? 'txt' : 'csv';
 	}
 
 	public function exportieren(array $zeilen): string {
@@ -67,7 +77,7 @@ final class David21Exporter implements ExporterInterface {
 				$this->ergebnis($z),
 				$this->datum($z->geburtsdatum),
 				$z->mitgliedsnummer,
-				$z->nicht_meldung ? '1' : '0',
+				$z->nicht_meldung ? '1' : '',
 				'0',
 				$z->mannschaft_nummer !== null ? (string) $z->mannschaft_nummer : '',
 			], $sep);
