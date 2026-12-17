@@ -22,6 +22,46 @@ final class WettkampftagRepository extends Repository {
 		return $this->where(['sportjahr_id' => $sportjahr_id], 'datum ASC, sortierung ASC, id ASC');
 	}
 
+	/**
+	 * Alle verknüpften Kalendertermine, Seiten oder Beiträge eines Tages in der gewählten
+	 * Reihenfolge. Ältere Datensätze ohne beitrag_ids liefern ihre einzelne beitrag_id.
+	 *
+	 * @param array<string, mixed> $tag
+	 * @return list<int>
+	 */
+	public static function beitrag_ids(array $tag): array {
+		$raw = trim((string) ($tag['beitrag_ids'] ?? ''));
+		$ids = $raw !== '' ? explode(',', $raw) : [$tag['beitrag_id'] ?? 0];
+		return self::bereinigen($ids);
+	}
+
+	/**
+	 * Spaltenwerte für eine Liste von Beitrags-IDs: beitrag_ids mit allen, beitrag_id mit dem
+	 * ersten (die KSV-App und ältere Auswertungen kennen nur einen Beitrag je Tag).
+	 *
+	 * @param array<int|string, mixed> $ids
+	 * @return array{beitrag_id: int|null, beitrag_ids: string}
+	 */
+	public static function beitrag_spalten(array $ids): array {
+		$ids = self::bereinigen($ids);
+		return ['beitrag_id' => $ids[0] ?? null, 'beitrag_ids' => implode(',', $ids)];
+	}
+
+	/**
+	 * @param array<int|string, mixed> $ids
+	 * @return list<int> positive IDs ohne Doppelte, Reihenfolge bleibt
+	 */
+	private static function bereinigen(array $ids): array {
+		$ergebnis = [];
+		foreach ($ids as $id) {
+			$id = (int) $id;
+			if ($id > 0 && !in_array($id, $ergebnis, true)) {
+				$ergebnis[] = $id;
+			}
+		}
+		return $ergebnis;
+	}
+
 	/** Ausblenden des Abschlusses zurücknehmen (Sportjahr wieder geöffnet). */
 	public function ausblenden_zuruecknehmen(int $sportjahr_id): int {
 		$n = 0;

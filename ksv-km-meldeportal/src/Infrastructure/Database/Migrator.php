@@ -123,6 +123,17 @@ final class Migrator {
 	}
 
 	/**
+	 * Version 8: Spalte wettkampftag.beitrag_ids – mehrere Kalendertermine je Wettkampftag
+	 * (z. B. 25m Pistole Nachwuchs und Auflage am selben Tag). Die bisherige Verknüpfung
+	 * wird übernommen; beitrag_id bleibt als erster Eintrag erhalten.
+	 */
+	private static function step_8(): void {
+		global $wpdb;
+		$table = Schema::table('wettkampftag', $wpdb->prefix);
+		$wpdb->query("UPDATE {$table} SET beitrag_ids = CAST(beitrag_id AS CHAR) WHERE beitrag_id IS NOT NULL AND beitrag_id > 0 AND beitrag_ids = ''"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	/**
 	 * Status aller Tabellen für die Systemseite.
 	 *
 	 * @return array<string, bool> Tabellenname => existiert.

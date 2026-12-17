@@ -83,5 +83,8 @@ final class BeitragAuswahlTest extends IntegrationTestCase {
 		// Gibt es den Beitrag nicht mehr, sagt die Auswahl das.
 		$weg = BeitragAuswahl::gruppen($tag, 99999999);
 		$this->assertSame([99999999 => 'nicht mehr vorhanden (ID 99999999)'], $weg['Bisher gewählt']);
+		// Mehrere gewählte Beiträge: alle fehlenden stehen unter „Bisher gewählt“.
+		$mehrere = BeitragAuswahl::gruppen($tag, [$am_tag, $alt, 99999999]);
+		$this->assertSame([$alt, 99999999], array_keys($mehrere['Bisher gewählt']));
 	}
 }

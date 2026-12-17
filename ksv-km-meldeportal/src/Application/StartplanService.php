@@ -98,7 +98,7 @@ final class StartplanService {
 	}
 
 	/**
-	 * @param array<string, mixed> $daten datum (Y-m-d), bezeichnung, ort, buchungsfrist (UTC|null), hinweis, beitrag_id, ergebnis_url
+	 * @param array<string, mixed> $daten datum (Y-m-d), bezeichnung, ort, buchungsfrist (UTC|null), hinweis, beitrag_ids (Liste) oder beitrag_id, ergebnis_url
 	 */
 	public function tag_speichern(int $id, array $daten): int {
 		$this->schreibrecht();
@@ -118,12 +118,14 @@ final class StartplanService {
 			'ort'          => mb_substr(trim((string) ($daten['ort'] ?? '')), 0, 150),
 			'buchungsfrist' => $daten['buchungsfrist'] ?? null,
 			'hinweis'      => $daten['hinweis'] ?? null,
-			'beitrag_id'   => isset($daten['beitrag_id']) && (int) $daten['beitrag_id'] > 0 ? (int) $daten['beitrag_id'] : null,
 			'schiessstand_id' => isset($daten['schiessstand_id']) && (int) $daten['schiessstand_id'] > 0 ? (int) $daten['schiessstand_id'] : null,
 			'ergebnis_url' => isset($daten['ergebnis_url']) ? esc_url_raw((string) $daten['ergebnis_url']) : '',
 			'sortierung'   => (int) ($daten['sortierung'] ?? 0),
 			'updated_at'   => Clock::now_utc(),
 		];
+		// Mehrere Kalendertermine je Tag; ein einzelnes beitrag_id bleibt als Eingabe möglich.
+		$beitraege = isset($daten['beitrag_ids']) && is_array($daten['beitrag_ids']) ? $daten['beitrag_ids'] : [$daten['beitrag_id'] ?? null];
+		$satz += WettkampftagRepository::beitrag_spalten($beitraege);
 		if ($satz['schiessstand_id'] !== null) {
 			$stand = (new \KSV\KMM\Infrastructure\Repository\SchiessstandRepository())->find($satz['schiessstand_id']);
 			if ($stand === null) {

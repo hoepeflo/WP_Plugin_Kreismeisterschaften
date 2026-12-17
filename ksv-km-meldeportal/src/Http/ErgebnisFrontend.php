@@ -24,6 +24,7 @@ use KSV\KMM\Infrastructure\Ergebnisablage;
 use KSV\KMM\Infrastructure\Repository\DokumentRepository;
 use KSV\KMM\Infrastructure\Repository\ErgebnisRepository;
 use KSV\KMM\Infrastructure\Repository\SportjahrRepository;
+use KSV\KMM\Infrastructure\Repository\WettkampftagRepository;
 use KSV\KMM\Support\Clock;
 use KSV\KMM\Support\ErgebnisEinstellungen;
 
@@ -464,13 +465,20 @@ final class ErgebnisFrontend {
 		$sj = (new SportjahrRepository())->by_jahr($jahr);
 		if ($sj !== null && !Testjahr::ist_testjahr($sj)) {
 			foreach (StartplanAnsicht::tage((int) $sj['id']) as $tag) {
-				$url = !empty($tag['beitrag_id']) && get_post_status((int) $tag['beitrag_id']) === 'publish' ? get_permalink((int) $tag['beitrag_id']) : false;
-				if (is_string($url)) {
+				// Je veröffentlichtem Termin eine Kachel; bei mehreren nennt der Hinweis den Termin.
+				$links = [];
+				foreach (WettkampftagRepository::beitrag_ids($tag) as $beitrag) {
+					$url = get_post_status($beitrag) === 'publish' ? get_permalink($beitrag) : false;
+					if (is_string($url) && $url !== '') {
+						$links[ $beitrag ] = $url;
+					}
+				}
+				foreach ($links as $beitrag => $url) {
 					$vorne[] = [
 						'titel'   => trim((string) wp_date('d.m.Y', (int) strtotime((string) $tag['datum'] . ' 12:00 UTC')) . ' ' . (string) $tag['bezeichnung']),
 						'url'     => $url,
 						'icon'    => 'kalender',
-						'hinweis' => __('Startplan', 'ksv-km-meldeportal'),
+						'hinweis' => count($links) > 1 ? __('Startplan', 'ksv-km-meldeportal') . ' · ' . wp_strip_all_tags(get_the_title($beitrag)) : __('Startplan', 'ksv-km-meldeportal'),
 						'extern'  => false,
 					];
 				}
