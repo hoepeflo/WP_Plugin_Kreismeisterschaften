@@ -21,6 +21,7 @@ namespace KSV\KMM\Application;
 
 use KSV\KMM\Auth\Rechte;
 use KSV\KMM\Domain\AenderungTyp;
+use KSV\KMM\Domain\Engine\Regelwerk;
 use KSV\KMM\Domain\WettkampftagStatus;
 use KSV\KMM\Infrastructure\RegelwerkLader;
 use KSV\KMM\Infrastructure\Repository\BuchungRepository;
@@ -74,8 +75,9 @@ final class Startplatzvergabe {
 	/**
 	 * Alle startberechtigten Meldungen ohne Platz auf freie, passende Plätze setzen.
 	 *
-	 * Reihenfolge: Disziplin, dann Verein, dann Name – damit dieselbe Ausgangslage immer
-	 * dasselbe Ergebnis liefert und Starter eines Vereins möglichst beieinander stehen.
+	 * Die Platzwahl übernimmt Restplanung: Starter eines Vereins je Disziplin als Block,
+	 * möglichst in einem Durchgang und nebeneinander, sonst in direkt aufeinanderfolgenden
+	 * Durchgängen. Dieselbe Ausgangslage liefert immer dasselbe Ergebnis.
 	 *
 	 * @param bool $vorschau true = nur rechnen, nichts schreiben
 	 * @return array{verteilt: int, offen: list<array{name: string, verein: string, disziplin: string, grund: string}>, vorschau: bool}
@@ -103,39 +105,35 @@ final class Startplatzvergabe {
 
 		$verteilt = 0;
 		$offen = [];
-		foreach ($this->offene_meldungen($tag_id, $plan) as $em) {
-			$d = $rw->disziplin((int) $em['disziplin_id']);
-			$zeile = [
-				'name'      => $em['_name'],
-				'verein'    => (string) ($vereine[ (int) $em['verein_id'] ]['name'] ?? ''),
-				'disziplin' => $d !== null ? $d->kennzahl . ' ' . $d->bezeichnung : '',
-				'grund'     => '',
-			];
-			$platz = $this->freien_platz_suchen($em, $plan);
-			if ($platz === null) {
-				$zeile['grund'] = 'kein freier Platz in einem passenden Durchgang';
-				$offen[] = $zeile;
-				continue;
-			}
+		$rechnung = Restplanung::verteilen($this->offene_meldungen($tag_id, $plan), $plan);
+		foreach ($rechnung['offen'] as $em) {
+			$zeile = $this->zeile($em, $vereine, $rw);
+			$zeile['grund'] = 'kein freier Platz in einem passenden Durchgang';
+			$offen[] = $zeile;
+		}
+		foreach ($rechnung['zuteilungen'] as $z) {
+			$em = $z['meldung'];
+			$platz = $z['platz'];
 			if ($vorschau) {
-				$this->platz_vormerken($em, $platz, $plan);
 				$verteilt++;
 				continue;
 			}
-			$ergebnis = $this->zuteilen($tag, $em, $platz, $vereine[ (int) $em['verein_id'] ] ?? null);
-			if ($ergebnis === BuchungRepository::ERGEBNIS_OK) {
-				$this->platz_vormerken($em, $platz, $plan);
+			$verein = $vereine[ (int) $em['verein_id'] ] ?? null;
+			if ($this->zuteilen($tag, $em, $platz, $verein) === BuchungRepository::ERGEBNIS_OK) {
 				$verteilt++;
 				continue;
 			}
-			// Platz war gerade belegt: Belegung merken und einen weiteren Versuch wagen.
-			$plan['belegt'][ $platz['durchgang_id'] ][ $platz['einheit_id'] ][ $platz['position'] ] = true;
-			$zweiter = $this->freien_platz_suchen($em, $plan);
-			if ($zweiter !== null && $this->zuteilen($tag, $em, $zweiter, $vereine[ (int) $em['verein_id'] ] ?? null) === BuchungRepository::ERGEBNIS_OK) {
-				$this->platz_vormerken($em, $zweiter, $plan);
+			// Platz war gerade belegt: Zeitfenster lösen und einen weiteren Versuch wagen.
+			// Der Plan kennt alle vorgesehenen Plätze, ein Ersatz nimmt also keinem anderen
+			// Starter den Platz weg.
+			Restplanung::zeit_loesen($em, $platz, $plan);
+			$zweiter = Restplanung::freien_platz_suchen($em, $plan);
+			if ($zweiter !== null && $this->zuteilen($tag, $em, $zweiter, $verein) === BuchungRepository::ERGEBNIS_OK) {
+				Restplanung::platz_vormerken($em, $zweiter, $plan);
 				$verteilt++;
 				continue;
 			}
+			$zeile = $this->zeile($em, $vereine, $rw);
 			$zeile['grund'] = 'Platz wurde zwischenzeitlich belegt';
 			$offen[] = $zeile;
 		}
@@ -151,6 +149,23 @@ final class Startplatzvergabe {
 			);
 		}
 		return ['verteilt' => $verteilt, 'offen' => $offen, 'vorschau' => $vorschau];
+	}
+
+	/**
+	 * Zeile für die Liste „ohne Platz“.
+	 *
+	 * @param array<string, mixed>               $em
+	 * @param array<int, array<string, mixed>>   $vereine
+	 * @return array{name: string, verein: string, disziplin: string, grund: string}
+	 */
+	private function zeile(array $em, array $vereine, Regelwerk $rw): array {
+		$d = $rw->disziplin((int) $em['disziplin_id']);
+		return [
+			'name'      => (string) $em['_name'],
+			'verein'    => (string) ($vereine[ (int) $em['verein_id'] ]['name'] ?? ''),
+			'disziplin' => $d !== null ? $d->kennzahl . ' ' . $d->bezeichnung : '',
+			'grund'     => '',
+		];
 	}
 
 	/**
@@ -195,7 +210,7 @@ final class Startplatzvergabe {
 		}
 		$belegt = [];
 		foreach ($this->buchungen->by_wettkampftag($tag_id) as $b) {
-			$belegt[ (int) $b['durchgang_id'] ][ (int) $b['einheit_id'] ][ (int) $b['position'] ] = true;
+			$belegt[ (int) $b['durchgang_id'] ][ (int) $b['einheit_id'] ][ (int) $b['position'] ] = (int) $b['verein_id'];
 		}
 		return ['durchgaenge' => $durchgaenge, 'einheiten' => $einheiten, 'belegt' => $belegt, 'zeiten' => $this->zeiten_je_schuetze()];
 	}
@@ -259,71 +274,6 @@ final class Startplatzvergabe {
 				<=> [(int) $b['disziplin_id'], (int) $b['verein_id'], (string) $b['_name']];
 		});
 		return $out;
-	}
-
-	/**
-	 * Ersten freien Platz für eine Meldung suchen (Zulassung, Einheit, Kapazität, Zeit).
-	 *
-	 * @param array<string, mixed> $em
-	 * @param array<string, mixed> $plan
-	 * @return array{durchgang_id: int, einheit_id: int, position: int, durchgang: array<string, mixed>, einheit: array<string, mixed>}|null
-	 */
-	private function freien_platz_suchen(array $em, array $plan): ?array {
-		$disziplin_id = (int) $em['disziplin_id'];
-		foreach ($plan['durchgaenge'] as $d) {
-			$passt = false;
-			foreach ($d['zulassungen'] as $z) {
-				if (StartplanService::passt($em, $z)) {
-					$passt = true;
-					break;
-				}
-			}
-			if (!$passt || $this->zeitkonflikt($em, $d['row'], $plan)) {
-				continue;
-			}
-			foreach ($d['einheiten'] as $eid) {
-				$e = $plan['einheiten'][ $eid ];
-				$nur = EinheitRepository::disziplin_ids($e);
-				if ($nur !== [] && !in_array($disziplin_id, $nur, true)) {
-					continue;
-				}
-				for ($p = 1; $p <= (int) $e['kapazitaet']; $p++) {
-					if (!isset($plan['belegt'][ (int) $d['row']['id'] ][ $eid ][ $p ])) {
-						return ['durchgang_id' => (int) $d['row']['id'], 'einheit_id' => $eid, 'position' => $p, 'durchgang' => $d['row'], 'einheit' => $e];
-					}
-				}
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * @param array<string, mixed> $em
-	 * @param array<string, mixed> $dg
-	 * @param array<string, mixed> $plan
-	 */
-	private function zeitkonflikt(array $em, array $dg, array $plan): bool {
-		if ($em['schuetze_id'] === null) {
-			return false;
-		}
-		foreach ($plan['zeiten'][ (int) $em['schuetze_id'] ] ?? [] as $z) {
-			if ($z['beginn'] < (string) $dg['ende'] && (string) $dg['beginn'] < $z['ende']) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/**
-	 * @param array<string, mixed>  $em
-	 * @param array<string, mixed>  $platz
-	 * @param array<string, mixed>  $plan
-	 */
-	private function platz_vormerken(array $em, array $platz, array &$plan): void {
-		$plan['belegt'][ $platz['durchgang_id'] ][ $platz['einheit_id'] ][ $platz['position'] ] = true;
-		if ($em['schuetze_id'] !== null) {
-			$plan['zeiten'][ (int) $em['schuetze_id'] ][] = ['beginn' => (string) $platz['durchgang']['beginn'], 'ende' => (string) $platz['durchgang']['ende']];
-		}
 	}
 
 	/**

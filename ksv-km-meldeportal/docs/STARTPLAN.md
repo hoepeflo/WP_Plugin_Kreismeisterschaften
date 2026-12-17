@@ -143,14 +143,25 @@ Setzt alle buchbaren Meldungen ohne Platz auf freie, passende Plätze. Vor dem L
 die Seite eine Vorschau (`restverteilung($tag, true)` schreibt nichts) mit der Zahl der
 Starter, die einen Platz bekämen, und listet die Starter ohne Platz.
 
-- **Reihenfolge:** Disziplin, dann Verein, dann Name. Dieselbe Ausgangslage liefert damit
-  immer dasselbe Ergebnis, und Starter eines Vereins stehen möglichst beieinander.
-- **Platzsuche:** erster Durchgang, dessen Zulassung zur Meldung passt und der sich nicht
-  mit einem anderen Start dieses Schützen überschneidet; darin die erste Einheit, die die
-  Disziplin erlaubt, und die erste freie Position.
-- Das Verfahren ist bewusst einfach und nicht optimierend: Es füllt der Reihe nach auf und
-  sucht nicht die bestmögliche Gesamtverteilung. Wer keinen Platz bekommt, steht mit Grund
-  in der Liste und lässt sich von Hand setzen.
+- **Ziel:** Starter eines Vereins möglichst zusammenhängend setzen. Die Rechnung steckt in
+  `Restplanung` (ohne Datenbank, Unit-Test `RestplanungTest`).
+- **Blöcke:** je Verein und Disziplin ein Block; größere Blöcke zuerst, damit sie noch große
+  Lücken vorfinden. Im Block stehen Mannschaftsmitglieder hintereinander, danach
+  Einzelstarter, jeweils nach Name – beim Teilen wird so keine Mannschaft ohne Not getrennt.
+- **Durchgang:** Für jeden Block wird eine Kette aufeinanderfolgender Durchgänge gesucht, die
+  der Reihe nach aufgefüllt wird. Gewertet wird: möglichst viele Starter gesetzt, dann
+  möglichst wenige Durchgänge, dann ohne übersprungenen Durchgang dazwischen, dann der
+  Durchgang, in dem sich der Verein schon selbst eingebucht hat, zuletzt der früheste.
+  Beispiel: DG 1 hat 3 freie Plätze, DG 2 hat 5, der Verein 4 Starter → alle 4 in DG 2. Haben
+  beide nur 3 frei → 3 in DG 1, 1 in DG 2.
+- **Plätze im Durchgang:** die freien Plätze (in Standreihenfolge: Einheit, Position), die am
+  dichtesten beieinanderliegen; bei Gleichstand nahe an Vereinskollegen, sonst vorn.
+- **Prüfungen je Starter wie bisher:** Zulassung (Disziplin/Startklasse), Einheit erlaubt die
+  Disziplin, keine Zeitüberschneidung mit einem anderen Start desselben Schützen (über alle
+  Tage, auch mit Starts aus derselben Restverteilung). Wer im Block-Durchgang nicht starten
+  darf, bekommt einzeln den ersten passenden freien Platz.
+- Dieselbe Ausgangslage liefert immer dasselbe Ergebnis. Wer keinen Platz bekommt, steht mit
+  Grund in der Liste und lässt sich von Hand setzen.
 - **Schreiben:** je Zuteilung ein einzelner INSERT (`platz_buchen`), wie bei der
   Vereinsbuchung. Ein zwischenzeitlich belegter Platz führt nicht zum Abbruch, sondern zum
   nächsten freien Platz. Jede Zuteilung wird als Änderung „Startplan“ erfasst und läuft
