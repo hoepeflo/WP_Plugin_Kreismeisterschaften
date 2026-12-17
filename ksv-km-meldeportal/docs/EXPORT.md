@@ -20,6 +20,12 @@ DAVID kann ein ganzes Verzeichnis solcher Dateien auf einmal einlesen.
 - **Dateien:** alle Vereine als ZIP mit je einer `Meldungen-VN-<VN-Nummer>.txt`
   (Standard, `meldungen-je-verein-km<Jahr>[-Kennzahl].zip`), nur ein Verein (z. B. nach
   Nachmeldung) oder alle Vereine in einer Datei.
+- **Nur noch nicht verarbeitete Meldungen** (Häkchen, Standard aus): nimmt nur Meldungen mit
+  Verarbeitungsstatus „ungeprüft“ auf, z. B. für Nachträge. Wird ein Mannschaftsschütze
+  nachgemeldet, steht nur er in der Datei; die Mannschaft wird in DAVID zusammengeführt.
+  Dateiname mit Zusatz `-nachtrag`, Protokolltyp `david_nachtrag`.
+- **Disziplinen:** Auswahlliste zum Aufklappen (wie bei Schießständen), keine Auswahl = alle.
+  Dateiname mit Kennzahl (eine) bzw. `<n>-disziplinen` (mehrere).
 - Protokoll: Exporte eines einzelnen Vereins werden als `david_verein` protokolliert und
   setzen die Liste „Änderungen seit dem letzten DAVID21-Export“ nicht zurück.
 
@@ -54,8 +60,10 @@ Kennzahlen mit Buchstaben (1.56S, 1.58 O, 2.03 F) werden unverändert übernomme
 
 `Application\PdfMeldelisten` (mPDF, A4 quer, `templates/pdf/meldelisten.php`), auch für Bogen.
 
-- Umfang: alle Disziplinen, eine Wettbewerbsgruppe oder eine Disziplin; jede Disziplin
+- Umfang: alle Disziplinen, eine Wettbewerbsgruppe oder ausgewählte Disziplinen (Mehrfachauswahl); jede Disziplin
   beginnt auf einer neuen Seite.
+- Vereine: optional ein oder mehrere Vereine auswählen (leer = alle); Titel und Dateiname
+  nennen den Verein bzw. die Anzahl.
 - Gruppierung nach Verein oder nach Startklasse; innerhalb alphabetisch nach Name.
 - Spalten: Kennzahl, Name, Startklasse (bzw. Verein) mit eigentlicher Klasse in Klammern,
   Jahrgang, Mitgliedsnummer, Ergebnis, Mannschaftsnummer (bei Klassengruppierung mit

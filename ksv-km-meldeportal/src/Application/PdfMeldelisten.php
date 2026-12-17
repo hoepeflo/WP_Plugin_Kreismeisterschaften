@@ -72,11 +72,22 @@ final class PdfMeldelisten {
 	/**
 	 * Erzeugt die Liste und protokolliert den Export.
 	 *
+	 * @param string       $umfang     alle | disziplin (ausgewählte Disziplinen) | gruppe
+	 * @param list<int>    $disziplin_ids bei Umfang „disziplin“: die ausgewählten Disziplinen
+	 * @param list<string> $vn_nummern nur diese Vereine (leer = alle)
 	 * @return array{inhalt: string, dateiname: string, zeilen: int}
 	 */
-	public function erzeugen(int $sportjahr_id, string $umfang, ?int $disziplin_id, ?string $gruppe_code, string $gruppierung, bool $nur_eingereicht = true): array {
+	public function erzeugen(int $sportjahr_id, string $umfang, array $disziplin_ids, ?string $gruppe_code, string $gruppierung, bool $nur_eingereicht = true, array $vn_nummern = []): array {
 		$service = new ExportService();
-		$zeilen = $service->zeilen($sportjahr_id, $umfang === 'disziplin' ? $disziplin_id : null, $umfang === 'gruppe' ? $gruppe_code : null, $nur_eingereicht, false);
+		if ($umfang === 'disziplin' && $disziplin_ids === []) {
+			throw new \RuntimeException('Bitte mindestens eine Disziplin auswählen.');
+		}
+		$disziplin_ids = $umfang === 'disziplin' ? $disziplin_ids : [];
+		$zeilen = $service->zeilen($sportjahr_id, null, $umfang === 'gruppe' ? $gruppe_code : null, $nur_eingereicht, false, false, $disziplin_ids);
+		$vn_nummern = array_values(array_unique(array_filter(array_map('strval', $vn_nummern), static fn(string $vn): bool => $vn !== '')));
+		if ($vn_nummern !== []) {
+			$zeilen = array_values(array_filter($zeilen, static fn($z): bool => in_array($z->vn_nummer, $vn_nummern, true)));
+		}
 		$rw = RegelwerkLader::laden($sportjahr_id);
 		if (!\KSV\KMM\Auth\Rechte::ist_admin()) {
 			// Referenten: nur Disziplinen des eigenen Zuständigkeitsbereichs (serverseitig).
@@ -89,20 +100,28 @@ final class PdfMeldelisten {
 		$titel = sprintf('Meldeliste KM %d', (int) ($sportjahr['jahr'] ?? 0));
 		$teil = 'alle';
 		$gruppe_id = null;
-		if ($umfang === 'disziplin' && $disziplin_id !== null) {
-			$d = $rw->disziplin($disziplin_id);
-			$teil = $d !== null ? $d->kennzahl : 'disziplin';
-			$titel .= $d !== null ? ' – ' . $d->kennzahl . ' ' . $d->bezeichnung : '';
+		if ($umfang === 'disziplin') {
+			$teil = ExportService::disziplin_teil($rw, $disziplin_ids);
+			$d = count($disziplin_ids) === 1 ? $rw->disziplin($disziplin_ids[0]) : null;
+			$titel .= $d !== null ? ' – ' . $d->kennzahl . ' ' . $d->bezeichnung : ' – ' . count($disziplin_ids) . ' Disziplinen';
 		} elseif ($umfang === 'gruppe' && $gruppe_code !== null) {
 			$g = (new GruppeRepository())->by_code($sportjahr_id, $gruppe_code);
 			$teil = $gruppe_code;
 			$gruppe_id = $g !== null ? (int) $g['id'] : null;
 			$titel .= $g !== null ? ' – ' . (string) $g['bezeichnung'] : '';
 		}
+		if (count($vn_nummern) === 1) {
+			$verein = (new \KSV\KMM\Infrastructure\Repository\VereinRepository())->by_vn_nummer($vn_nummern[0]);
+			$titel .= ' – ' . ($verein !== null ? (string) $verein['name'] : 'VN ' . $vn_nummern[0]);
+			$teil .= '-vn' . $vn_nummern[0];
+		} elseif ($vn_nummern !== []) {
+			$titel .= ' – ' . count($vn_nummern) . ' Vereine';
+			$teil .= '-' . count($vn_nummern) . 'vereine';
+		}
 		$html = $this->html($zeilen, $gruppierung, $sportjahr_id, $titel);
 		$pdf = Pdf::aus_html($html, 'A4-L');
 		$dateiname = sprintf('meldeliste-km%d-%s-nach-%s.pdf', (int) ($sportjahr['jahr'] ?? 0), sanitize_file_name($teil), $gruppierung);
-		$service->protokollieren($sportjahr_id, ExportService::TYP_PDF, $umfang === 'disziplin' ? $disziplin_id : null, $gruppe_id, $dateiname, count($zeilen), ['umfang' => $umfang, 'gruppierung' => $gruppierung, 'nur_eingereicht' => $nur_eingereicht]);
+		$service->protokollieren($sportjahr_id, ExportService::TYP_PDF, count($disziplin_ids) === 1 ? $disziplin_ids[0] : null, $gruppe_id, $dateiname, count($zeilen), ['umfang' => $umfang, 'disziplin_ids' => $disziplin_ids, 'gruppierung' => $gruppierung, 'nur_eingereicht' => $nur_eingereicht, 'vn_nummern' => $vn_nummern]);
 		return ['inhalt' => $pdf, 'dateiname' => $dateiname, 'zeilen' => count($zeilen)];
 	}
 }
