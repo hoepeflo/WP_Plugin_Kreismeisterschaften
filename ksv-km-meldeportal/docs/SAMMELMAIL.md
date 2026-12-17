@@ -8,9 +8,13 @@ hat, **eine** Mail mit allen Änderungen samt Gründen und seinem Zugangslink.
 
 Alle Änderungen nach Meldeschluss landen über `Application\Aenderungen::erfassen` in
 der Tabelle (Typen `Domain\AenderungTyp`: Startrechtsprüfung, Abmeldung, Nachmeldung,
-Korrektur, Mannschaft, Startplan). `versendet_am = NULL` heißt „noch nicht gemailt“.
+Korrektur, Mannschaft, Startplan, Regeländerung). `versendet_am = NULL` heißt „noch nicht gemailt“.
 Dieselbe Tabelle speist „Änderungen seit dem letzten DAVID21-Export“ (unabhängig vom
 Versand).
+
+Konflikte aus einer Regeländerung (`Application\Revalidierung`) werden immer erfasst
+(Typ `regel`), auch vor Meldeschluss, weil der Verein sie bestätigen bzw. die Mannschaft
+anpassen muss.
 
 ## Ablauf (`Application\Sammelmail`)
 
@@ -21,7 +25,9 @@ Versand).
 2. **Fälligkeit** (`Sammelmail::faellig`): Schalter `sammelmail_aktiv` an, Uhrzeit
    heute erreicht, heute noch kein Lauf (Option `kmm_sammelmail_lauf` mit Datum).
 3. **Versand** (`Sammelmail::senden`): je Verein mit offenen Änderungen
-   - Empfänger: Ansprechpartner der Meldung + alle Vereinsadressen;
+   - Empfänger: Ansprechpartner der Meldung + alle Vereinsadressen; Kopie (Cc) an die
+     Adresse aus der Einstellung `sammelmail_kopie` (Standard `KMM_KONTAKT_EMAIL`, leer =
+     keine Kopie);
    - die offenen Zeilen werden **atomar beansprucht**:
      `UPDATE kmm_aenderung SET versendet_am = … WHERE versendet_am IS NULL AND id IN (…)`
      – liefert die Zahl der wirklich beanspruchten Zeilen. Ein zweiter, gleichzeitiger

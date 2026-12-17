@@ -68,6 +68,12 @@ final class RevalidierungTest extends IntegrationTestCase {
 		$this->assertStringContainsString('Mannschaftspool: Herren I → Herren II', $em['konflikt_text']);
 		$this->assertSame((int) $k12['id'], $em['mannschaft_klasse_id']);
 		$this->assertTrue((new MannschaftRepository())->find($mannschaft_id)['unvollstaendig']);
+		// Für die Sammelmail erfasst (auch vor Meldeschluss).
+		$offen = (new \KSV\KMM\Infrastructure\Repository\AenderungRepository())->offen_je_verein($verein_id);
+		$this->assertCount(1, $offen);
+		$this->assertSame(\KSV\KMM\Domain\AenderungTyp::REGEL, $offen[0]['typ']);
+		$this->assertStringContainsString('Muster, Max in 1.10: Mannschaftspool: Herren I → Herren II', $offen[0]['text']);
+		$this->assertStringContainsString('Mannschaft prüfen', $offen[0]['text']);
 
 		// Höhermeldung auf Herren I: Startklasse und Startgeld bleiben, Klasse wechselt.
 		(new HoehermeldungRepository())->set($schuetze_id, $sid, 'uebrige', 'hd1');

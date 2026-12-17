@@ -56,6 +56,8 @@ final class Settings {
 			// (abschaltbar; Uhrzeit in der WordPress-Zeitzone, HH:MM).
 			'sammelmail_aktiv'               => true,
 			'sammelmail_uhrzeit'             => '18:00',
+			// Kopie (CC) jeder Sammelmail an den KSV (leer = keine Kopie).
+			'sammelmail_kopie'               => defined('KMM_KONTAKT_EMAIL') ? KMM_KONTAKT_EMAIL : '',
 			// Phase 2: Erinnerung an Vereine mit Startern ohne Platz, Tage vor der Buchungsfrist.
 			'buchung_erinnerung_tage'        => 3,
 			// Phase 2: Aktualisierungsintervall des Buchungsrasters in Sekunden.

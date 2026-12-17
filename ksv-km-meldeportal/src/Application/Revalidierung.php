@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace KSV\KMM\Application;
 
+use KSV\KMM\Domain\AenderungTyp;
 use KSV\KMM\Domain\Engine\Bewertung;
 use KSV\KMM\Domain\Engine\Engine;
 use KSV\KMM\Domain\Engine\Schuetze;
@@ -119,6 +120,9 @@ final class Revalidierung {
 			}
 			$einzel_repo->update((int) $em['id'], $update);
 			$konflikte++;
+			// Verein in der Sammelmail informieren (auch während der Meldephase: der Konflikt
+			// muss vom Verein bestätigt bzw. die Mannschaft angepasst werden).
+			Aenderungen::erfassen($sportjahr_id, (int) $em['verein_id'], (int) $em['id'], AenderungTyp::REGEL, self::aenderung_text($engine, $em, $schuetzen[ (int) $em['schuetze_id'] ], $text));
 		}
 		foreach (array_keys($betroffene_mannschaften) as $mid) {
 			if (isset($mannschaften[ $mid ])) {
@@ -129,6 +133,18 @@ final class Revalidierung {
 			Protokoll::system('revalidierung', sprintf('Revalidierung: %d Meldungen geprüft, %d geändert (Konflikte markiert)', $geprueft, $geaendert), $sportjahr_id);
 		}
 		return ['geprueft' => $geprueft, 'geaendert' => $geaendert, 'konflikte' => $konflikte];
+	}
+
+	/**
+	 * Zeile für die Sammelmail: „Nachname, Vorname in 1.36: Mannschaftspool: … → …“.
+	 *
+	 * @param array<string, mixed> $em
+	 * @param array<string, mixed> $schuetze
+	 */
+	private static function aenderung_text(Engine $engine, array $em, array $schuetze, string $konflikt_text): string {
+		$kennzahl = $engine->regelwerk()->disziplin((int) $em['disziplin_id'])?->kennzahl ?? '?';
+		$hinweis = $em['mannschaft_id'] !== null ? ' – bitte Meldung bestätigen und Mannschaft prüfen.' : ' – bitte Meldung prüfen und bestätigen.';
+		return sprintf('%s, %s in %s: %s%s', (string) $schuetze['nachname'], (string) $schuetze['vorname'], $kennzahl, preg_replace('/^Regeländerung\. /u', '', $konflikt_text), $hinweis);
 	}
 
 	/**
