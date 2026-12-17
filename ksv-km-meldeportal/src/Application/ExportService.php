@@ -29,6 +29,15 @@ final class ExportService {
 
 	public const TYP_DAVID = 'david_csv';
 	public const TYP_PDF   = 'pdf_liste';
+	/** Export nur eines Vereins (z. B. nach Nachmeldung); zählt nicht als Gesamtexport. */
+	public const TYP_DAVID_VEREIN = 'david_verein';
+
+	public const FORMAT_TXT = 'txt';
+	public const FORMAT_CSV = 'csv';
+
+	public const AUFTEILUNG_GESAMT = 'gesamt';
+	public const AUFTEILUNG_ZIP    = 'zip';
+	public const AUFTEILUNG_VEREIN = 'verein';
 
 	/**
 	 * @param int|null $disziplin_id     nur diese Disziplin (null = alle)
@@ -145,23 +154,107 @@ final class ExportService {
 	}
 
 	/**
-	 * DAVID-Export erzeugen und protokollieren.
+	 * DAVID-/Auswertungs-Export erzeugen und protokollieren.
 	 *
+	 * @param string      $format     txt (Auswertung: TAB, ANSI, wie „Meldungen-VN-XXX“) | csv (laut Einstellungen)
+	 * @param string      $aufteilung gesamt (eine Datei) | zip (je Verein eine Datei) | verein (nur $vn_nummer)
 	 * @return array{inhalt: string, dateiname: string, content_type: string, zeilen: int}
 	 */
-	public function david(int $sportjahr_id, ?int $disziplin_id, bool $nur_eingereicht = true): array {
+	public function david(int $sportjahr_id, ?int $disziplin_id, bool $nur_eingereicht = true, string $format = self::FORMAT_CSV, string $aufteilung = self::AUFTEILUNG_GESAMT, ?string $vn_nummer = null): array {
 		$sportjahr = (new SportjahrRepository())->find($sportjahr_id);
 		if ($sportjahr === null) {
 			throw new \RuntimeException('Sportjahr nicht gefunden.');
 		}
-		$exporter = self::david_exporter();
+		$exporter = $format === self::FORMAT_TXT ? David21Exporter::auswertung() : self::david_exporter();
 		$zeilen = $this->zeilen($sportjahr_id, $disziplin_id, null, $nur_eingereicht, true);
-		$inhalt = $exporter->exportieren($zeilen);
 		$rw = RegelwerkLader::laden($sportjahr_id);
 		$d = $disziplin_id !== null ? $rw->disziplin($disziplin_id) : null;
-		$dateiname = sprintf('david21-km%d-%s.%s', (int) $sportjahr['jahr'], $d !== null ? sanitize_file_name($d->kennzahl) : 'alle', $exporter->dateiendung());
-		$this->protokollieren($sportjahr_id, self::TYP_DAVID, $disziplin_id, null, $dateiname, count($zeilen), ['nur_eingereicht' => $nur_eingereicht, 'exporter' => $exporter->name()]);
-		return ['inhalt' => $inhalt, 'dateiname' => $dateiname, 'content_type' => $exporter->content_type(), 'zeilen' => count($zeilen)];
+		$zusatz = $d !== null ? '-' . sanitize_file_name($d->kennzahl) : '';
+		$jahr = (int) $sportjahr['jahr'];
+		$typ = self::TYP_DAVID;
+		$parameter = ['nur_eingereicht' => $nur_eingereicht, 'exporter' => $exporter->name(), 'format' => $format, 'aufteilung' => $aufteilung];
+
+		if ($aufteilung === self::AUFTEILUNG_VEREIN) {
+			$vn = (string) $vn_nummer;
+			if ($vn === '') {
+				throw new \RuntimeException('Bitte einen Verein wählen.');
+			}
+			$zeilen = array_values(array_filter($zeilen, static fn(Meldezeile $z): bool => $z->vn_nummer === $vn));
+			if ($zeilen === []) {
+				throw new \RuntimeException(sprintf('Für VN %s gibt es keine exportierbaren Meldungen (Entwürfe ggf. einbeziehen).', $vn));
+			}
+			$inhalt = $exporter->exportieren($zeilen);
+			$dateiname = self::vereinsdatei($vn, $exporter->dateiendung());
+			$typ = self::TYP_DAVID_VEREIN;
+			$parameter['vn_nummer'] = $vn;
+			$content_type = $exporter->content_type();
+		} elseif ($aufteilung === self::AUFTEILUNG_ZIP) {
+			$dateien = [];
+			foreach (self::nach_verein($zeilen) as $vn => $vz) {
+				$dateien[ self::vereinsdatei((string) $vn, $exporter->dateiendung()) ] = $exporter->exportieren($vz);
+			}
+			if ($dateien === []) {
+				throw new \RuntimeException('Keine exportierbaren Meldungen.');
+			}
+			$inhalt = self::zip($dateien);
+			$dateiname = sprintf('meldungen-je-verein-km%d%s.zip', $jahr, $zusatz);
+			$content_type = 'application/zip';
+			$parameter['dateien'] = count($dateien);
+		} else {
+			$inhalt = $exporter->exportieren($zeilen);
+			$dateiname = $format === self::FORMAT_TXT
+				? sprintf('Meldungen-alle-km%d%s.%s', $jahr, $zusatz, $exporter->dateiendung())
+				: sprintf('david21-km%d-%s.%s', $jahr, $d !== null ? sanitize_file_name($d->kennzahl) : 'alle', $exporter->dateiendung());
+			$content_type = $exporter->content_type();
+		}
+		$this->protokollieren($sportjahr_id, $typ, $disziplin_id, null, $dateiname, count($zeilen), $parameter);
+		return ['inhalt' => $inhalt, 'dateiname' => $dateiname, 'content_type' => $content_type, 'zeilen' => count($zeilen)];
+	}
+
+	/** Dateiname wie in der Anleitung: Meldungen-VN-<Vereinsnummer>.txt */
+	public static function vereinsdatei(string $vn_nummer, string $endung): string {
+		$vn = preg_replace('/[^0-9A-Za-z_-]/', '', $vn_nummer) ?? '';
+		return 'Meldungen-VN-' . ($vn !== '' ? $vn : 'ohne') . '.' . $endung;
+	}
+
+	/**
+	 * Meldezeilen je VN-Nummer, Reihenfolge der Zeilen bleibt erhalten; Vereine natürlich sortiert.
+	 *
+	 * @param list<Meldezeile> $zeilen
+	 * @return array<string, list<Meldezeile>>
+	 */
+	public static function nach_verein(array $zeilen): array {
+		$out = [];
+		foreach ($zeilen as $z) {
+			$out[ $z->vn_nummer ][] = $z;
+		}
+		uksort($out, static fn($a, $b): int => strnatcmp((string) $a, (string) $b));
+		return $out;
+	}
+
+	/**
+	 * @param array<string, string> $dateien Dateiname => Inhalt
+	 */
+	public static function zip(array $dateien): string {
+		if (!class_exists('ZipArchive')) {
+			throw new \RuntimeException('ZIP wird auf diesem Server nicht unterstützt. Bitte einzeln je Verein oder als eine Datei exportieren.');
+		}
+		$pfad = tempnam(sys_get_temp_dir(), 'kmm');
+		if ($pfad === false) {
+			throw new \RuntimeException('Temporäre Datei für das ZIP konnte nicht angelegt werden.');
+		}
+		$zip = new \ZipArchive();
+		if ($zip->open($pfad, \ZipArchive::OVERWRITE) !== true) {
+			@unlink($pfad);
+			throw new \RuntimeException('ZIP konnte nicht erstellt werden.');
+		}
+		foreach ($dateien as $name => $inhalt) {
+			$zip->addFromString($name, $inhalt);
+		}
+		$zip->close();
+		$inhalt = (string) file_get_contents($pfad);
+		@unlink($pfad);
+		return $inhalt;
 	}
 
 	/**

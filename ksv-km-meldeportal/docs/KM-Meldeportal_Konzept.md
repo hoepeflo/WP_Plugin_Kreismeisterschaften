@@ -188,11 +188,11 @@ Eine Zeile pro Schütze und Disziplin, Spalten in dieser Reihenfolge:
 | Meldeergebnis | im Ergebnisformat der Disziplin, Zehntel mit Dezimalkomma (z. B. 389,4); leer, wenn nicht angegeben |
 | Geburtsdatum | TT.MM.JJJJ |
 | Mitgliedsnummer | als Text |
-| Nicht-Meldung | 1 = nicht zur Landesmeisterschaft weitermelden (geklärt 25.11.2026) |
+| Nicht-Meldung | 1 = nicht zur Landesmeisterschaft weitermelden (geklärt 25.11.2026), sonst leer wie in der Beispieldatei |
 | DAS | immer 0 |
 | Mannschaft | Mannschaftsnummer oder leer |
 
-Die Mannschaftsklasse wird nicht exportiert; DAVID ordnet Mannschaften anhand seines hinterlegten Disziplinplans selbst zu. Bei MixTeams steuert eine Einstellung pro Disziplin, ob die Kennzahl die Teamklasse oder die Geschlechterklasse erhält. Bogen wird nicht nach DAVID exportiert. Export gesamt oder je Disziplin.
+Die Mannschaftsklasse wird nicht exportiert; DAVID ordnet Mannschaften anhand seines hinterlegten Disziplinplans selbst zu. Bei MixTeams steuert eine Einstellung pro Disziplin, ob die Kennzahl die Teamklasse oder die Geschlechterklasse erhält. Bogen wird nicht nach DAVID exportiert. Export gesamt oder je Disziplin; Standard ist laut NSSV-Anleitung je Verein eine TXT mit TAB „Meldungen-VN-XXX“ (ZIP für alle Vereine oder einzeln je Verein), siehe docs/EXPORT.md.
 
 ### 11.2 PDF-Meldelisten
 

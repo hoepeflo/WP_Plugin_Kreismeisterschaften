@@ -40,7 +40,11 @@ final class ExportPage extends AdminPage {
 			if (self::action() === 'david') {
 				Rechte::nur_admin();
 				$disziplin = self::post_int_or_null('disziplin_id');
-				$r = (new ExportService())->david($sid, $disziplin !== null && $disziplin > 0 ? $disziplin : null, $nur_eingereicht);
+				$format = self::post_str('format') === ExportService::FORMAT_CSV ? ExportService::FORMAT_CSV : ExportService::FORMAT_TXT;
+				$aufteilung = self::post_str('aufteilung');
+				$aufteilung = in_array($aufteilung, [ExportService::AUFTEILUNG_GESAMT, ExportService::AUFTEILUNG_VEREIN], true) ? $aufteilung : ExportService::AUFTEILUNG_ZIP;
+				$vn = self::post_str('vn_nummer', 20);
+				$r = (new ExportService())->david($sid, $disziplin !== null && $disziplin > 0 ? $disziplin : null, $nur_eingereicht, $format, $aufteilung, $vn !== '' ? $vn : null);
 				self::download($r['inhalt'], $r['dateiname'], $r['content_type']);
 			}
 			if (self::action() === 'pdf') {
@@ -109,15 +113,26 @@ final class ExportPage extends AdminPage {
 		echo '<p class="description">' . esc_html(sprintf(__('%d Vereine eingereicht, %d im Entwurf. Exportiert werden Meldungen mit Startrecht und ohne offenen Konflikt.', 'ksv-km-meldeportal'), $eingereicht, $entwuerfe)) . ($admin ? '' : ' ' . esc_html__('Als Referent sehen Sie nur Ihren Zuständigkeitsbereich.', 'ksv-km-meldeportal')) . '</p>';
 
 		if ($admin) {
-		echo '<h2>' . esc_html__('DAVID21-Import (CSV)', 'ksv-km-meldeportal') . '</h2>';
-		echo '<p class="description">' . esc_html(sprintf(__('Format laut Einstellungen: Trennzeichen „%s“, Zeichensatz %s, ganze Ringe als %s, Verband = %s, Kopfzeile %s. Ohne Bogen. Jeder Export wird mit Zeitstempel protokolliert.', 'ksv-km-meldeportal'), $s['csv_trennzeichen'] === 'tab' ? 'Tab' : $s['csv_trennzeichen'], $s['csv_zeichensatz'], $s['csv_ganze_ringe_format'] === 'komma_null' ? '375,0' : '375', $s['csv_verband_modus'], ($s['csv_kopfzeile'] ?? true) ? 'ja' : 'nein')) . ' <a href="' . esc_url(Menu::url(SettingsPage::SLUG)) . '">' . esc_html__('Einstellungen', 'ksv-km-meldeportal') . '</a></p>';
+		echo '<h2>' . esc_html__('Meldungen für die Auswertung (DAVID21)', 'ksv-km-meldeportal') . '</h2>';
+		echo '<p class="description">' . esc_html__('Laut Anleitung zur KM-Durchführung: je Verein eine Datei „Meldungen-VN-XXX.txt“, Tab-getrennt (ANSI), Mannschaftsschützen mit Mannschaftsnummer gekennzeichnet. Ohne Bogen. Jeder Export wird mit Zeitstempel protokolliert.', 'ksv-km-meldeportal') . '</p>';
 		self::form_open('david');
 		echo '<input type="hidden" name="sportjahr_id" value="' . $sid . '">';
+		$vereine = ['' => __('– Verein wählen –', 'ksv-km-meldeportal')];
+		foreach ((new VereinRepository())->all_nach_vn() as $v) {
+			$vereine[ (string) $v['vn_nummer'] ] = $v['vn_nummer'] . ' ' . $v['name'];
+		}
 		echo '<table class="form-table">';
+		echo '<tr><th>' . esc_html__('Dateien', 'ksv-km-meldeportal') . '</th><td>';
+		echo '<label><input type="radio" name="aufteilung" value="' . esc_attr(ExportService::AUFTEILUNG_ZIP) . '" checked> ' . esc_html__('alle Vereine als ZIP, je Verein eine Datei', 'ksv-km-meldeportal') . '</label><br>';
+		echo '<label><input type="radio" name="aufteilung" value="' . esc_attr(ExportService::AUFTEILUNG_VEREIN) . '"> ' . esc_html__('nur ein Verein (z. B. nach Nachmeldung)', 'ksv-km-meldeportal') . '</label> ' . self::select('vn_nummer', $vereine, '') . '<br>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<label><input type="radio" name="aufteilung" value="' . esc_attr(ExportService::AUFTEILUNG_GESAMT) . '"> ' . esc_html__('alle Vereine in einer Datei', 'ksv-km-meldeportal') . '</label></td></tr>';
+		echo '<tr><th>' . esc_html__('Format', 'ksv-km-meldeportal') . '</th><td>';
+		echo '<label><input type="radio" name="format" value="' . esc_attr(ExportService::FORMAT_TXT) . '" checked> ' . esc_html__('TXT mit Tab wie „Meldungen-VN-XXX“ (Windows-1252, ganze Ringe als 375,0)', 'ksv-km-meldeportal') . '</label><br>';
+		echo '<label><input type="radio" name="format" value="' . esc_attr(ExportService::FORMAT_CSV) . '"> ' . esc_html(sprintf(__('laut Einstellungen: Trennzeichen „%s“, %s, ganze Ringe als %s, Verband = %s, Kopfzeile %s', 'ksv-km-meldeportal'), $s['csv_trennzeichen'] === 'tab' ? 'Tab' : $s['csv_trennzeichen'], $s['csv_zeichensatz'], $s['csv_ganze_ringe_format'] === 'komma_null' ? '375,0' : '375', $s['csv_verband_modus'], ($s['csv_kopfzeile'] ?? true) ? 'ja' : 'nein')) . '</label> <a href="' . esc_url(Menu::url(SettingsPage::SLUG)) . '">' . esc_html__('Einstellungen', 'ksv-km-meldeportal') . '</a></td></tr>';
 		echo '<tr><th>' . esc_html__('Umfang', 'ksv-km-meldeportal') . '</th><td>' . self::select('disziplin_id', $disziplinen_ohne_bogen, '') . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<tr><th></th><td>' . self::checkbox('entwuerfe', false, __('Entwürfe (nicht eingereichte Meldungen) einbeziehen', 'ksv-km-meldeportal')) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</table>';
-		submit_button(__('CSV herunterladen', 'ksv-km-meldeportal'), 'primary', 'submit', false);
+		submit_button(__('Meldungen herunterladen', 'ksv-km-meldeportal'), 'primary', 'submit', false);
 		echo '</form>';
 		}
 
@@ -153,7 +168,7 @@ final class ExportPage extends AdminPage {
 			echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Zeitpunkt', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Typ', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Datei', 'ksv-km-meldeportal') . '</th><th class="r">' . esc_html__('Zeilen', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Durch', 'ksv-km-meldeportal') . '</th></tr></thead><tbody>';
 			foreach ($exporte as $e) {
 				$user = $e['erstellt_von'] !== null ? get_userdata((int) $e['erstellt_von']) : null;
-				echo '<tr><td>' . esc_html(Clock::format_local($e['erstellt_am'], 'd.m.Y H:i:s')) . '</td><td>' . esc_html($e['typ'] === ExportService::TYP_DAVID ? 'DAVID21-CSV' : 'PDF-Liste') . '</td><td><code>' . esc_html((string) $e['dateiname']) . '</code></td><td class="r">' . (int) $e['zeilen'] . '</td><td>' . esc_html($user instanceof \WP_User ? $user->display_name : '') . '</td></tr>';
+				echo '<tr><td>' . esc_html(Clock::format_local($e['erstellt_am'], 'd.m.Y H:i:s')) . '</td><td>' . esc_html(match ((string) $e['typ']) { ExportService::TYP_DAVID => 'DAVID21 gesamt', ExportService::TYP_DAVID_VEREIN => 'DAVID21 ein Verein', default => 'PDF-Liste' }) . '</td><td><code>' . esc_html((string) $e['dateiname']) . '</code></td><td class="r">' . (int) $e['zeilen'] . '</td><td>' . esc_html($user instanceof \WP_User ? $user->display_name : '') . '</td></tr>';
 			}
 			echo '</tbody></table>';
 		}

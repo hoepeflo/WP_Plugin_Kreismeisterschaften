@@ -7,6 +7,22 @@ lassen sich zuschalten). Jeder Export wird in `kmm_export` mit Zeitstempel, Umfa
 Zeilenzahl und Benutzer protokolliert (Grundlage für „Änderungen seit Export“ in Phase 2)
 und erscheint im Änderungsprotokoll.
 
+## Meldungen für die Auswertung (DAVID21)
+
+Laut NSSV-Anleitung „Durchführung einer Kreismeisterschaft“ (DAVID21+, Abschnitt IV.C) werden
+Meldungen als Datei „Meldungen-VN-XXX“ je Verein eingelesen, gespeichert als TXT mit TAB;
+DAVID kann ein ganzes Verzeichnis solcher Dateien auf einmal einlesen.
+
+- **Format TXT (Standard):** fest wie die Beispieldatei: Tab, Windows-1252 (ANSI), CRLF,
+  Kopfzeile, ganze Ringe als `1,0`, Verband = VN-Nummer, Nicht-Meldung leer oder 1, DAS 0,
+  Mannschaft = Mannschaftsnummer oder leer (`David21Exporter::auswertung()`).
+- **Format CSV:** wie bisher laut Einstellungen.
+- **Dateien:** alle Vereine als ZIP mit je einer `Meldungen-VN-<VN-Nummer>.txt`
+  (Standard, `meldungen-je-verein-km<Jahr>[-Kennzahl].zip`), nur ein Verein (z. B. nach
+  Nachmeldung) oder alle Vereine in einer Datei.
+- Protokoll: Exporte eines einzelnen Vereins werden als `david_verein` protokolliert und
+  setzen die Liste „Änderungen seit dem letzten DAVID21-Export“ nicht zurück.
+
 ## DAVID21-CSV
 
 Exporter `Infrastructure\Export\David21Exporter` hinter `Domain\Export\ExporterInterface`;
@@ -21,7 +37,7 @@ kein anderer Teil des Codes kennt DAVID. Spalten wie im Muster:
 | Meldeergebnis | Zehntel mit Dezimalkomma (389,4); ganze Ringe als 375 oder 375,0 (Einstellung); leer wenn nicht angegeben |
 | Geburtsdatum | TT.MM.JJJJ |
 | Mitgliedsnummer | 9 Ziffern als Text |
-| Nicht-Meldung | 0/1 (Checkbox „Nicht zur LM melden“ der Einzelmeldung; 1 = nicht zur Landesmeisterschaft weitermelden) |
+| Nicht-Meldung | 1 oder leer (wie Beispieldatei; Checkbox „Nicht zur LM melden“ der Einzelmeldung; 1 = nicht zur Landesmeisterschaft weitermelden) |
 | DAS | 0 |
 | Mannschaft | Mannschaftsnummer je Verein und Disziplin oder leer |
 
