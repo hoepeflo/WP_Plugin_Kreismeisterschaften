@@ -25,6 +25,9 @@ DAVID kann ein ganzes Verzeichnis solcher Dateien auf einmal einlesen.
   nachgemeldet, steht nur er in der Datei; die Mannschaft wird in DAVID zusammengeführt.
   Dateiname mit Zusatz `-nachtrag`, Protokolltyp `david_nachtrag`.
 - **Disziplinen:** Auswahlliste zum Aufklappen (wie bei Schießständen), keine Auswahl = alle.
+  Schnellwahl „alle Luftdruck“ / „alle Feuerwaffen“ für Gewehr und Pistole (getrennte
+  Meldedateien); Zuordnung `Domain\Waffenart` (Luftdruck = Bezeichnung mit Luft/LG/LP,
+  übrige 1.x/2.x = Feuerwaffe; Flinte, Vorderlader usw. bleiben außen vor). Auch bei den PDF-Meldelisten.
   Dateiname mit Kennzahl (eine) bzw. `<n>-disziplinen` (mehrere).
 - Protokoll: Exporte eines einzelnen Vereins werden als `david_verein` protokolliert und
   setzen die Liste „Änderungen seit dem letzten DAVID21-Export“ nicht zurück.

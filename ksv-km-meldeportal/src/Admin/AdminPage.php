@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace KSV\KMM\Admin;
 
+use KSV\KMM\Domain\Waffenart;
+
 use KSV\KMM\Auth\Capabilities;
 use KSV\KMM\Infrastructure\Repository\SportjahrRepository;
 
@@ -157,8 +159,9 @@ abstract class AdminPage {
 	 * @param list<array{wert: string, kennzahl: string, bezeichnung: string}> $optionen
 	 * @param list<string>                                                    $aktiv    gewählte Werte
 	 * @param array{leer?: string, eine?: string, mehrere?: string}           $texte    Kopfzeile; %d = Anzahl
+	 * @param bool                                                            $schnellwahl Knöpfe „Luftdruck“/„Feuerwaffe“ (Gewehr + Pistole), z. B. für getrennte Meldedateien
 	 */
-	protected static function disziplin_auswahl(string $feld, array $optionen, array $aktiv, array $texte = []): void {
+	protected static function disziplin_auswahl(string $feld, array $optionen, array $aktiv, array $texte = [], bool $schnellwahl = false): void {
 		$texte += [
 			'leer'    => __('Gilt für alle Disziplinen – zum Einschränken aufklappen', 'ksv-km-meldeportal'),
 			'eine'    => __('Gilt nur für %d Disziplin', 'ksv-km-meldeportal'),
@@ -175,13 +178,19 @@ abstract class AdminPage {
 		echo '<summary><span class="kmm-dis-stand">' . esc_html(self::disziplin_zusammenfassung($texte, count($aktiv))) . '</span></summary>';
 		echo '<div class="kmm-dis-liste">';
 		echo '<p class="kmm-dis-suchzeile"><input type="search" class="kmm-dis-suche" placeholder="' . esc_attr__('Suchen, z. B. Auflage oder 1.11', 'ksv-km-meldeportal') . '" aria-label="' . esc_attr__('Disziplinen durchsuchen', 'ksv-km-meldeportal') . '"></p>';
+		if ($schnellwahl) {
+			echo '<p class="kmm-dis-schnellwahl"><span class="description">' . esc_html__('Schnellwahl (Gewehr + Pistole):', 'ksv-km-meldeportal') . '</span> ';
+			echo '<button type="button" class="button button-small kmm-dis-schnell" data-art="' . esc_attr(Waffenart::LUFTDRUCK) . '">' . esc_html__('alle Luftdruck', 'ksv-km-meldeportal') . '</button> ';
+			echo '<button type="button" class="button button-small kmm-dis-schnell" data-art="' . esc_attr(Waffenart::FEUERWAFFE) . '">' . esc_html__('alle Feuerwaffen', 'ksv-km-meldeportal') . '</button> ';
+			echo '<button type="button" class="button-link kmm-dis-schnell" data-art="">' . esc_html__('Auswahl leeren', 'ksv-km-meldeportal') . '</button></p>';
+		}
 		foreach ($sparten as $label => $liste) {
 			echo '<div class="kmm-standgruppe kmm-dis-sparte" data-gesamt="' . count($liste) . '"><p><strong>' . esc_html((string) $label) . '</strong> <span class="description kmm-dis-anzahl">' . esc_html(sprintf(_n('%d Disziplin', '%d Disziplinen', count($liste), 'ksv-km-meldeportal'), count($liste))) . '</span> ';
 			echo '<button type="button" class="button-link kmm-dis-alle" data-wert="1">' . esc_html__('alle', 'ksv-km-meldeportal') . '</button> · <button type="button" class="button-link kmm-dis-alle" data-wert="0">' . esc_html__('keine', 'ksv-km-meldeportal') . '</button></p>';
 			echo '<div class="kmm-staende">';
 			foreach ($liste as $o) {
 				$an = in_array($o['wert'], $aktiv, true);
-				echo '<label class="kmm-stand ' . ($an ? 'is-aktiv' : '') . '" data-suche="' . esc_attr(mb_strtolower($o['kennzahl'] . ' ' . $o['bezeichnung'])) . '">';
+				echo '<label class="kmm-stand ' . ($an ? 'is-aktiv' : '') . '" data-art="' . esc_attr(Waffenart::art($o['kennzahl'], $o['bezeichnung'])) . '" data-suche="' . esc_attr(mb_strtolower($o['kennzahl'] . ' ' . $o['bezeichnung'])) . '">';
 				echo '<input type="checkbox" name="' . esc_attr($feld) . '[]" value="' . esc_attr($o['wert']) . '" ' . checked($an, true, false) . '> ';
 				echo '<span class="kmm-dis-kz">' . esc_html($o['kennzahl']) . '</span> ' . esc_html($o['bezeichnung']) . '</label>';
 			}
@@ -229,6 +238,13 @@ document.querySelectorAll(".kmm-dis-auswahl").forEach(function(box){
 				c.checked = b.dataset.wert === "1";
 			});
 			zeigen();
+		});
+	});
+	box.querySelectorAll(".kmm-dis-schnell").forEach(function(b){
+		b.addEventListener("click", function(){
+			kaesten().forEach(function(c){ c.checked = b.dataset.art !== "" && c.closest(".kmm-stand").dataset.art === b.dataset.art; });
+			zeigen();
+			box.dispatchEvent(new Event("change", {bubbles: true}));
 		});
 	});
 	box.querySelectorAll(".kmm-dis-anzahl").forEach(function(a){ a.dataset.voll = a.textContent; });
