@@ -2,7 +2,7 @@
   "format": "kmm-regeltabelle",
   "version": 1,
   "sportjahr": 2027,
-  "stand": "NSSV 01A1 Stand: 14.10.2026; Blasrohr Stand: 03.11.2026, konvertiert am 2026-11-14",
+  "stand": "NSSV 01A1 Stand: 14.10.2026, abgeglichen mit Stand 23.11.2026 (1.19, 1.36, 7.15, 7.21, 7.31, 7.35); Blasrohr Stand: 03.11.2026, konvertiert am 2026-11-14",
   "disziplinen": [
     {
       "kennzahl": "1.10",
@@ -422,7 +422,7 @@
           "einzel": "verweis",
           "mannschaft": "verweis",
           "einzel_ziel": "71w",
-          "mannschaft_ziel": "50m"
+          "mannschaft_ziel": "70m"
         },
         {
           "klasse": "70m",
@@ -1105,7 +1105,7 @@
           "klasse": "51w",
           "einzel": "eigen",
           "mannschaft": "verweis",
-          "mannschaft_ziel": "70m"
+          "mannschaft_ziel": "50m"
         },
         {
           "klasse": "70m",
@@ -5596,8 +5596,10 @@
         },
         {
           "klasse": "41w",
-          "einzel": "eigen",
-          "mannschaft": "eigen"
+          "einzel": "verweis",
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "10m",
@@ -5620,8 +5622,9 @@
         },
         {
           "klasse": "13w",
-          "einzel": "eigen",
+          "einzel": "verweis",
           "mannschaft": "verweis",
+          "einzel_ziel": "10m",
           "mannschaft_ziel": "10m"
         },
         {
@@ -5634,7 +5637,7 @@
           "klasse": "15w",
           "einzel": "verweis",
           "mannschaft": "verweis",
-          "einzel_ziel": "13w",
+          "einzel_ziel": "14m",
           "mannschaft_ziel": "10m"
         },
         {
@@ -5648,7 +5651,7 @@
           "klasse": "17w",
           "einzel": "verweis",
           "mannschaft": "verweis",
-          "einzel_ziel": "13w",
+          "einzel_ziel": "14m",
           "mannschaft_ziel": "10m"
         },
         {
@@ -5662,7 +5665,7 @@
           "klasse": "19w",
           "einzel": "verweis",
           "mannschaft": "verweis",
-          "einzel_ziel": "13w",
+          "einzel_ziel": "14m",
           "mannschaft_ziel": "10m"
         }
       ]
@@ -5788,7 +5791,7 @@
       "gruppe": "freihand",
       "typ": "normal",
       "angeboten": true,
-      "mannschaft_groesse": 0,
+      "mannschaft_groesse": 3,
       "ergebnis_format": "ganz",
       "tarif_override": null,
       "mannschaft_startgeld": 0.0,
@@ -5799,89 +5802,102 @@
         {
           "klasse": "42m",
           "einzel": "verweis",
-          "mannschaft": "keine",
+          "mannschaft": "verweis",
           "einzel_ziel": "10m",
           "mindestalter": 18,
-          "hinweis": "ab 18 Jahre"
+          "hinweis": "ab 18 Jahre",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "43w",
           "einzel": "verweis",
-          "mannschaft": "keine",
+          "mannschaft": "verweis",
           "einzel_ziel": "10m",
           "mindestalter": 18,
-          "hinweis": "ab 18 Jahre"
+          "hinweis": "ab 18 Jahre",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "40m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "41w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "10m",
           "einzel": "eigen",
-          "mannschaft": "keine"
+          "mannschaft": "eigen"
         },
         {
           "klasse": "11w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "12m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "13w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "14m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "15w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "16m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "17w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "18m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "19w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         }
       ]
     },
@@ -6006,7 +6022,7 @@
       "gruppe": "freihand",
       "typ": "normal",
       "angeboten": true,
-      "mannschaft_groesse": 0,
+      "mannschaft_groesse": 3,
       "ergebnis_format": "ganz",
       "tarif_override": null,
       "mannschaft_startgeld": 0.0,
@@ -6017,89 +6033,102 @@
         {
           "klasse": "42m",
           "einzel": "verweis",
-          "mannschaft": "keine",
+          "mannschaft": "verweis",
           "einzel_ziel": "10m",
           "mindestalter": 18,
-          "hinweis": "ab 18 Jahre"
+          "hinweis": "ab 18 Jahre",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "43w",
           "einzel": "verweis",
-          "mannschaft": "keine",
+          "mannschaft": "verweis",
           "einzel_ziel": "10m",
           "mindestalter": 18,
-          "hinweis": "ab 18 Jahre"
+          "hinweis": "ab 18 Jahre",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "40m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "41w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "10m",
           "einzel": "eigen",
-          "mannschaft": "keine"
+          "mannschaft": "eigen"
         },
         {
           "klasse": "11w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "12m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "13w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "14m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "15w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "16m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "17w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "18m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "19w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         }
       ]
     },
@@ -6109,7 +6138,7 @@
       "gruppe": "freihand",
       "typ": "normal",
       "angeboten": true,
-      "mannschaft_groesse": 0,
+      "mannschaft_groesse": 3,
       "ergebnis_format": "ganz",
       "tarif_override": null,
       "mannschaft_startgeld": 0.0,
@@ -6120,89 +6149,102 @@
         {
           "klasse": "42m",
           "einzel": "verweis",
-          "mannschaft": "keine",
+          "mannschaft": "verweis",
           "einzel_ziel": "10m",
           "mindestalter": 18,
-          "hinweis": "ab 18 Jahre"
+          "hinweis": "ab 18 Jahre",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "43w",
           "einzel": "verweis",
-          "mannschaft": "keine",
+          "mannschaft": "verweis",
           "einzel_ziel": "10m",
           "mindestalter": 18,
-          "hinweis": "ab 18 Jahre"
+          "hinweis": "ab 18 Jahre",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "40m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "41w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "10m",
           "einzel": "eigen",
-          "mannschaft": "keine"
+          "mannschaft": "eigen"
         },
         {
           "klasse": "11w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "12m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "13w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "14m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "15w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "16m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "17w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "18m",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         },
         {
           "klasse": "19w",
           "einzel": "verweis",
-          "mannschaft": "keine",
-          "einzel_ziel": "10m"
+          "mannschaft": "verweis",
+          "einzel_ziel": "10m",
+          "mannschaft_ziel": "10m"
         }
       ]
     },
