@@ -235,6 +235,27 @@ final class StartplanTest extends IntegrationTestCase {
 		wp_delete_user($uid);
 	}
 
+	/** Mehrere Kalendertermine je Tag: speichern, wiederfinden, Verknüpfung lösen. */
+	public function test_mehrere_kalendertermine_je_tag(): void {
+		$s = new StartplanService($this->sid);
+		$daten = ['datum' => '2027-03-06', 'bezeichnung' => '25m Pistole', 'ort' => 'X', 'buchungsfrist' => '2099-02-20 22:59:00'];
+		$tag = $s->tag_speichern(0, $daten + ['beitrag_ids' => ['', '701', '702', '701']]);
+		$repo = new WettkampftagRepository();
+		$satz = $repo->find($tag);
+		$this->assertSame(701, (int) $satz['beitrag_id'], 'Der erste Termin bleibt in beitrag_id (KSV-App)');
+		$this->assertSame([701, 702], WettkampftagRepository::beitrag_ids($satz));
+		$this->assertSame([$tag], array_map('intval', array_column($repo->by_beitrag(702), 'id')));
+		$this->assertSame([$tag], array_map('intval', array_column($repo->by_beitrag(701), 'id')));
+		$this->assertSame([], $repo->by_beitrag(70));
+
+		$s->tag_speichern($tag, $daten + ['beitrag_ids' => ['702']]);
+		$this->assertSame([], $repo->by_beitrag(701));
+		$this->assertSame([702], WettkampftagRepository::beitrag_ids((array) $repo->find($tag)));
+		$s->tag_speichern($tag, $daten + ['beitrag_ids' => ['']]);
+		$this->assertNull($repo->find($tag)['beitrag_id']);
+		$this->assertSame([], $repo->by_beitrag(702));
+	}
+
 	/** Mehrere gleich lange Durchgänge in einem Schritt: Zeiten, Nummern, alles oder nichts. */
 	public function test_durchgaenge_in_einem_schritt_anlegen(): void {
 		$s = new StartplanService($this->sid);

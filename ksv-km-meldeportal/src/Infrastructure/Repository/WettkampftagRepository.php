@@ -23,6 +23,24 @@ final class WettkampftagRepository extends Repository {
 	}
 
 	/**
+	 * Wettkampftage, mit denen ein Beitrag (Kalendertermin, Seite) verknüpft ist, das neueste Datum zuerst.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function by_beitrag(int $beitrag_id): array {
+		if ($beitrag_id <= 0) {
+			return [];
+		}
+		// Vor der Migration auf Schema 8 gibt es nur die einzelne beitrag_id.
+		$mit_liste = (int) get_option(\KSV\KMM\Infrastructure\Database\Schema::OPTION_VERSION, 0) >= 8;
+		$sql = $mit_liste
+			? $this->db->prepare("SELECT * FROM {$this->table()} WHERE beitrag_id = %d OR FIND_IN_SET(%d, beitrag_ids) ORDER BY datum DESC, id ASC", $beitrag_id, $beitrag_id) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			: $this->db->prepare("SELECT * FROM {$this->table()} WHERE beitrag_id = %d ORDER BY datum DESC, id ASC", $beitrag_id); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $this->db->get_results($sql, ARRAY_A); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return array_map([$this, 'cast'], is_array($rows) ? $rows : []);
+	}
+
+	/**
 	 * Alle verknüpften Kalendertermine, Seiten oder Beiträge eines Tages in der gewählten
 	 * Reihenfolge. Ältere Datensätze ohne beitrag_ids liefern ihre einzelne beitrag_id.
 	 *
