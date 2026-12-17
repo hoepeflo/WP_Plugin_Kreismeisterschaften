@@ -85,7 +85,7 @@ _keine DM_
 | Klasse | Einzel | Mannschaft | Zusatz |
 |---|---|---|---|
 | 50m Senioren 0 m | → 70m | → 70m |  |
-| 51w Senioren 0 w | → 71w | → 50m |  |
+| 51w Senioren 0 w | → 71w | → 70m |  |
 | 70m Senioren I m | E | M |  |
 | 71w Senioren I w | E | → 70m |  |
 | 72m Senioren II m | E | → 70m |  |
@@ -214,7 +214,7 @@ _Visierung: Diopter oder Zielfernrohr  *), Senioren 0 keine DM_
 | Klasse | Einzel | Mannschaft | Zusatz |
 |---|---|---|---|
 | 50m Senioren 0 m | E | M |  |
-| 51w Senioren 0 w | E | → 70m |  |
+| 51w Senioren 0 w | E | → 50m |  |
 | 70m Senioren I m | E | M |  |
 | 71w Senioren I w | E | → 70m |  |
 | 72m Senioren II m | E | → 70m |  |
@@ -1061,17 +1061,17 @@ Sprengstoffgesetz ist vorzulegen_
 | 42m Junioren II m | → 10m | → 10m | ab 18 Jahre |
 | 43w Junioren II w | E | → 10m | ab 18 Jahre |
 | 40m Junioren I m | → 10m | → 10m |  |
-| 41w Junioren I w | E | M |  |
+| 41w Junioren I w | → 10m | → 10m |  |
 | 10m Herren I | E | M |  |
 | 11w Damen I | → 10m | → 10m |  |
 | 12m Herren II | → 10m | → 10m |  |
-| 13w Damen II | E | → 10m |  |
+| 13w Damen II | → 10m | → 10m |  |
 | 14m Herren III | E | → 10m |  |
-| 15w Damen III | → 13w | → 10m |  |
+| 15w Damen III | → 14m | → 10m |  |
 | 16m Herren IV | → 14m | → 10m |  |
-| 17w Damen IV | → 13w | → 10m |  |
+| 17w Damen IV | → 14m | → 10m |  |
 | 18m Herren V | → 14m | → 10m |  |
-| 19w Damen V | → 13w | → 10m |  |
+| 19w Damen V | → 14m | → 10m |  |
 
 ## 7.20 Perkussionsdienstgewehr  (freihand, normal)
 _Eine gültige Erlaubnis nach §27
