@@ -17,6 +17,7 @@ final class AenderungTyp {
 	public const KORREKTUR    = 'korrektur';
 	public const MANNSCHAFT   = 'mannschaft';
 	public const STARTPLAN    = 'startplan';
+	public const REGEL        = 'regel';
 
 	public static function label(string $value): string {
 		return match ($value) {
@@ -26,6 +27,7 @@ final class AenderungTyp {
 			self::KORREKTUR => 'Korrektur',
 			self::MANNSCHAFT => 'Mannschaft',
 			self::STARTPLAN => 'Startplan',
+			self::REGEL => 'Regeländerung',
 			default => $value,
 		};
 	}

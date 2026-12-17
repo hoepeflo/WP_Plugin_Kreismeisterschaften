@@ -46,6 +46,7 @@ final class SettingsPage extends AdminPage {
 			'anleitung_vereine_url'             => esc_url_raw(self::post_str('anleitung_vereine_url', 500), ['https', 'http']),
 			'sammelmail_aktiv'                  => self::post_bool('sammelmail_aktiv'),
 			'sammelmail_uhrzeit'                => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', self::post_str('sammelmail_uhrzeit', 5)) === 1 ? self::post_str('sammelmail_uhrzeit', 5) : '18:00',
+			'sammelmail_kopie'                  => sanitize_email(self::post_str('sammelmail_kopie', 190)),
 			'daten_bei_deinstallation_loeschen' => self::post_bool('daten_bei_deinstallation_loeschen'),
 		];
 		Settings::update($werte);
@@ -98,6 +99,7 @@ final class SettingsPage extends AdminPage {
 		);
 		$row(__('Tägliche Sammelmail', 'ksv-km-meldeportal'), self::checkbox('sammelmail_aktiv', (bool) ($s['sammelmail_aktiv'] ?? true), __('Vereine einmal täglich über Änderungen nach Meldeschluss informieren (Status, Nach-/Abmeldungen, Korrekturen, Startplan)', 'ksv-km-meldeportal')), __('Abgeschaltet werden Änderungen weiter gesammelt, aber nicht versendet; manueller Versand über die Übersicht bleibt möglich.', 'ksv-km-meldeportal'));
 		$row(__('Sammelmail: Uhrzeit', 'ksv-km-meldeportal'), self::input('sammelmail_uhrzeit', $s['sammelmail_uhrzeit'] ?? '18:00', 'time', 'class="kmm-short"'), __('Ortszeit der WordPress-Einstellungen. Versand über WP-Cron; auf dem Server sollte ein echter Cronjob wp-cron.php anstoßen (docs/INSTALLATION.md).', 'ksv-km-meldeportal'));
+		$row(__('Sammelmail: Kopie an', 'ksv-km-meldeportal'), self::input('sammelmail_kopie', $s['sammelmail_kopie'] ?? '', 'email', 'class="regular-text"'), __('Jede Sammelmail geht zusätzlich in Kopie (CC) an diese Adresse. Leer = keine Kopie.', 'ksv-km-meldeportal'));
 		$row(__('Erinnerung: Tage vor Meldeschluss', 'ksv-km-meldeportal'), self::input('erinnerung_tage_vor_schluss', $s['erinnerung_tage_vor_schluss'], 'number', 'min="0" max="60" class="kmm-num"'), __('Wird beim Speichern eines Sportjahres als Erinnerungszeitpunkt vorgeschlagen, solange dort keiner eingetragen ist (0 = kein Vorschlag).', 'ksv-km-meldeportal'));
 		echo '</table></section>';
 

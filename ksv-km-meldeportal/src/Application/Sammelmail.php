@@ -160,7 +160,8 @@ final class Sammelmail {
 				],
 				Mailer::TYP_SAMMELMAIL,
 				$sportjahr_id,
-				$vid
+				$vid,
+				self::kopie()
 			);
 			if ($ok) {
 				$gesendet++;
@@ -179,6 +180,16 @@ final class Sammelmail {
 		return ['gesendet' => $gesendet, 'aenderungen' => $anzahl, 'fehler' => $fehler];
 	}
 
+	/**
+	 * Kopie-Empfänger (CC) jeder Sammelmail laut Einstellung sammelmail_kopie.
+	 *
+	 * @return string[]
+	 */
+	public static function kopie(): array {
+		$adresse = trim((string) Settings::get('sammelmail_kopie'));
+		return is_email($adresse) ? [$adresse] : [];
+	}
+
 	public static function typ_label(string $typ): string {
 		return match ($typ) {
 			AenderungTyp::STATUS      => 'Startrechtsprüfung',
@@ -187,6 +198,7 @@ final class Sammelmail {
 			AenderungTyp::KORREKTUR   => 'Korrektur',
 			AenderungTyp::MANNSCHAFT  => 'Mannschaft',
 			AenderungTyp::STARTPLAN   => 'Startplan',
+			AenderungTyp::REGEL       => 'Regeländerung',
 			default                   => $typ,
 		};
 	}

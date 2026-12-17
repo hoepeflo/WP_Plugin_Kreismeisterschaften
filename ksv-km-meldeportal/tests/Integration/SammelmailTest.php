@@ -89,6 +89,7 @@ final class SammelmailTest extends IntegrationTestCase {
 		$this->assertCount(1, $this->mails, 'eine Mail für zwei Änderungen');
 		$mail = $this->mails[0];
 		$this->assertSame(['sl@example.org', 'sport@example.org'], $mail['to'], 'Ansprechpartner zuerst, dann Vereinsadressen');
+		$this->assertContains('Cc: ' . KMM_KONTAKT_EMAIL, (array) $mail['headers'], 'Kopie an den KSV');
 		$this->assertStringContainsString('2 Änderungen', (string) $mail['subject']);
 		$this->assertStringContainsString('Abmeldung: A, X in 1.10 abgemeldet', (string) $mail['message']);
 		$this->assertStringContainsString('verletzt', (string) $mail['message']);
@@ -104,6 +105,15 @@ final class SammelmailTest extends IntegrationTestCase {
 
 		// Verein ohne Änderungen bekommt nichts.
 		$this->assertCount(0, array_filter($this->mails, fn(array $m): bool => in_array('zwei@example.org', (array) $m['to'], true)));
+	}
+
+	public function test_kopie_abschaltbar(): void {
+		Settings::update(['sammelmail_kopie' => '']);
+		$this->admin()->einzel_aendern($this->em['B'], ['meldeergebnis' => '371']);
+		Sammelmail::senden($this->sid, false);
+		$this->assertCount(1, $this->mails);
+		$this->assertSame([], array_values(array_filter((array) $this->mails[0]['headers'], static fn(string $h): bool => str_starts_with($h, 'Cc:'))));
+		Settings::update(['sammelmail_kopie' => KMM_KONTAKT_EMAIL]);
 	}
 
 	public function test_cron_zweimal_hintereinander_sendet_nur_einmal(): void {

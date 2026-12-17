@@ -260,6 +260,7 @@ final class ExportPage extends AdminPage {
 			\KSV\KMM\Domain\AenderungTyp::KORREKTUR   => __('Korrektur', 'ksv-km-meldeportal'),
 			\KSV\KMM\Domain\AenderungTyp::MANNSCHAFT  => __('Mannschaft', 'ksv-km-meldeportal'),
 			\KSV\KMM\Domain\AenderungTyp::STARTPLAN   => __('Startplan', 'ksv-km-meldeportal'),
+			\KSV\KMM\Domain\AenderungTyp::REGEL       => __('Regeländerung', 'ksv-km-meldeportal'),
 		];
 		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Zeitpunkt', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Verein', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Art', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Änderung', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Sammelmail', 'ksv-km-meldeportal') . '</th></tr></thead><tbody>';
 		foreach ($aenderungen as $a) {

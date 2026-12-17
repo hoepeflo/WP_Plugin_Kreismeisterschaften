@@ -32,8 +32,9 @@ final class Mailer {
 	/**
 	 * @param string[]             $empfaenger
 	 * @param array<string, mixed> $daten      Variablen für das Template templates/mail/<template>.php
+	 * @param string[]             $cc         Kopie-Empfänger (Cc-Header)
 	 */
-	public static function senden(array $empfaenger, string $betreff, string $template, array $daten, string $typ, ?int $sportjahr_id = null, ?int $verein_id = null): bool {
+	public static function senden(array $empfaenger, string $betreff, string $template, array $daten, string $typ, ?int $sportjahr_id = null, ?int $verein_id = null, array $cc = []): bool {
 		$empfaenger = array_values(array_unique(array_filter(array_map('sanitize_email', $empfaenger))));
 		if ($empfaenger === []) {
 			self::protokoll($typ, $betreff, 0, false, 'keine Empfängeradresse', $sportjahr_id, $verein_id);
@@ -69,7 +70,11 @@ final class Mailer {
 		add_action('wp_mail_failed', $fehler_filter);
 		add_action('phpmailer_init', $alt_filter);
 
-		$ok = wp_mail($empfaenger, $betreff, MailHtml::aus_text($text, $betreff), ['Content-Type: text/html; charset=UTF-8']);
+		$header = ['Content-Type: text/html; charset=UTF-8'];
+		foreach (array_diff(array_values(array_unique(array_filter(array_map('sanitize_email', $cc)))), $empfaenger) as $kopie) {
+			$header[] = 'Cc: ' . $kopie;
+		}
+		$ok = wp_mail($empfaenger, $betreff, MailHtml::aus_text($text, $betreff), $header);
 
 		remove_filter('wp_mail_from', $from_filter);
 		remove_filter('wp_mail_from_name', $name_filter);
