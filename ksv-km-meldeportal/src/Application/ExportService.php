@@ -31,6 +31,8 @@ final class ExportService {
 	public const TYP_PDF   = 'pdf_liste';
 	/** Export nur eines Vereins (z. B. nach Nachmeldung); zählt nicht als Gesamtexport. */
 	public const TYP_DAVID_VEREIN = 'david_verein';
+	/** Export nur noch nicht verarbeiteter Meldungen (Nachtrag); zählt nicht als Gesamtexport. */
+	public const TYP_DAVID_NACHTRAG = 'david_nachtrag';
 
 	public const FORMAT_TXT = 'txt';
 	public const FORMAT_CSV = 'csv';
@@ -44,9 +46,10 @@ final class ExportService {
 	 * @param string|null $gruppe        nur diese Wettbewerbsgruppe (Code)
 	 * @param bool $nur_eingereicht      Entwürfe ausschließen
 	 * @param bool $ohne_bogen           Bogen-Disziplinen ausschließen (DAVID)
+	 * @param bool $nur_unverarbeitet    nur Meldungen mit Verarbeitungsstatus „ungeprüft“
 	 * @return list<Meldezeile>
 	 */
-	public function zeilen(int $sportjahr_id, ?int $disziplin_id = null, ?string $gruppe = null, bool $nur_eingereicht = true, bool $ohne_bogen = false): array {
+	public function zeilen(int $sportjahr_id, ?int $disziplin_id = null, ?string $gruppe = null, bool $nur_eingereicht = true, bool $ohne_bogen = false, bool $nur_unverarbeitet = false): array {
 		$rw = RegelwerkLader::laden($sportjahr_id);
 		$vereine = [];
 		foreach ((new VereinRepository())->all() as $v) {
@@ -64,6 +67,9 @@ final class ExportService {
 		$zeilen = [];
 		foreach ((new EinzelmeldungRepository())->by_sportjahr($sportjahr_id) as $em) {
 			if (!$em['startrecht'] || $em['konflikt'] || $em['schuetze_id'] === null || $em['abgemeldet_am'] !== null || (string) $em['verarbeitungsstatus'] === \KSV\KMM\Domain\Verarbeitungsstatus::NICHT_STARTBERECHTIGT) {
+				continue;
+			}
+			if ($nur_unverarbeitet && (string) $em['verarbeitungsstatus'] !== \KSV\KMM\Domain\Verarbeitungsstatus::UNGEPRUEFT) {
 				continue;
 			}
 			$meldung = $meldungen[ (int) $em['verein_id'] ] ?? null;
@@ -158,21 +164,22 @@ final class ExportService {
 	 *
 	 * @param string      $format     txt (Auswertung: TAB, ANSI, wie „Meldungen-VN-XXX“) | csv (laut Einstellungen)
 	 * @param string      $aufteilung gesamt (eine Datei) | zip (je Verein eine Datei) | verein (nur $vn_nummer)
+	 * @param bool        $nur_unverarbeitet nur Meldungen, die in der Verarbeitung noch „ungeprüft“ sind
 	 * @return array{inhalt: string, dateiname: string, content_type: string, zeilen: int}
 	 */
-	public function david(int $sportjahr_id, ?int $disziplin_id, bool $nur_eingereicht = true, string $format = self::FORMAT_CSV, string $aufteilung = self::AUFTEILUNG_GESAMT, ?string $vn_nummer = null): array {
+	public function david(int $sportjahr_id, ?int $disziplin_id, bool $nur_eingereicht = true, string $format = self::FORMAT_CSV, string $aufteilung = self::AUFTEILUNG_GESAMT, ?string $vn_nummer = null, bool $nur_unverarbeitet = false): array {
 		$sportjahr = (new SportjahrRepository())->find($sportjahr_id);
 		if ($sportjahr === null) {
 			throw new \RuntimeException('Sportjahr nicht gefunden.');
 		}
 		$exporter = $format === self::FORMAT_TXT ? David21Exporter::auswertung() : self::david_exporter();
-		$zeilen = $this->zeilen($sportjahr_id, $disziplin_id, null, $nur_eingereicht, true);
+		$zeilen = $this->zeilen($sportjahr_id, $disziplin_id, null, $nur_eingereicht, true, $nur_unverarbeitet);
 		$rw = RegelwerkLader::laden($sportjahr_id);
 		$d = $disziplin_id !== null ? $rw->disziplin($disziplin_id) : null;
-		$zusatz = $d !== null ? '-' . sanitize_file_name($d->kennzahl) : '';
+		$zusatz = ($d !== null ? '-' . sanitize_file_name($d->kennzahl) : '') . ($nur_unverarbeitet ? '-nachtrag' : '');
 		$jahr = (int) $sportjahr['jahr'];
-		$typ = self::TYP_DAVID;
-		$parameter = ['nur_eingereicht' => $nur_eingereicht, 'exporter' => $exporter->name(), 'format' => $format, 'aufteilung' => $aufteilung];
+		$typ = $nur_unverarbeitet ? self::TYP_DAVID_NACHTRAG : self::TYP_DAVID;
+		$parameter = ['nur_eingereicht' => $nur_eingereicht, 'nur_unverarbeitet' => $nur_unverarbeitet, 'exporter' => $exporter->name(), 'format' => $format, 'aufteilung' => $aufteilung];
 
 		if ($aufteilung === self::AUFTEILUNG_VEREIN) {
 			$vn = (string) $vn_nummer;
@@ -181,11 +188,11 @@ final class ExportService {
 			}
 			$zeilen = array_values(array_filter($zeilen, static fn(Meldezeile $z): bool => $z->vn_nummer === $vn));
 			if ($zeilen === []) {
-				throw new \RuntimeException(sprintf('Für VN %s gibt es keine exportierbaren Meldungen (Entwürfe ggf. einbeziehen).', $vn));
+				throw new \RuntimeException(sprintf($nur_unverarbeitet ? 'Für VN %s gibt es keine noch nicht verarbeiteten Meldungen.' : 'Für VN %s gibt es keine exportierbaren Meldungen (Entwürfe ggf. einbeziehen).', $vn));
 			}
 			$inhalt = $exporter->exportieren($zeilen);
 			$dateiname = self::vereinsdatei($vn, $exporter->dateiendung());
-			$typ = self::TYP_DAVID_VEREIN;
+			$typ = $nur_unverarbeitet ? self::TYP_DAVID_NACHTRAG : self::TYP_DAVID_VEREIN;
 			$parameter['vn_nummer'] = $vn;
 			$content_type = $exporter->content_type();
 		} elseif ($aufteilung === self::AUFTEILUNG_ZIP) {
@@ -194,7 +201,7 @@ final class ExportService {
 				$dateien[ self::vereinsdatei((string) $vn, $exporter->dateiendung()) ] = $exporter->exportieren($vz);
 			}
 			if ($dateien === []) {
-				throw new \RuntimeException('Keine exportierbaren Meldungen.');
+				throw new \RuntimeException($nur_unverarbeitet ? 'Keine noch nicht verarbeiteten Meldungen.' : 'Keine exportierbaren Meldungen.');
 			}
 			$inhalt = self::zip($dateien);
 			$dateiname = sprintf('meldungen-je-verein-km%d%s.zip', $jahr, $zusatz);

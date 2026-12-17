@@ -72,11 +72,16 @@ final class PdfMeldelisten {
 	/**
 	 * Erzeugt die Liste und protokolliert den Export.
 	 *
+	 * @param list<string> $vn_nummern nur diese Vereine (leer = alle)
 	 * @return array{inhalt: string, dateiname: string, zeilen: int}
 	 */
-	public function erzeugen(int $sportjahr_id, string $umfang, ?int $disziplin_id, ?string $gruppe_code, string $gruppierung, bool $nur_eingereicht = true): array {
+	public function erzeugen(int $sportjahr_id, string $umfang, ?int $disziplin_id, ?string $gruppe_code, string $gruppierung, bool $nur_eingereicht = true, array $vn_nummern = []): array {
 		$service = new ExportService();
 		$zeilen = $service->zeilen($sportjahr_id, $umfang === 'disziplin' ? $disziplin_id : null, $umfang === 'gruppe' ? $gruppe_code : null, $nur_eingereicht, false);
+		$vn_nummern = array_values(array_unique(array_filter(array_map('strval', $vn_nummern), static fn(string $vn): bool => $vn !== '')));
+		if ($vn_nummern !== []) {
+			$zeilen = array_values(array_filter($zeilen, static fn($z): bool => in_array($z->vn_nummer, $vn_nummern, true)));
+		}
 		$rw = RegelwerkLader::laden($sportjahr_id);
 		if (!\KSV\KMM\Auth\Rechte::ist_admin()) {
 			// Referenten: nur Disziplinen des eigenen Zuständigkeitsbereichs (serverseitig).
@@ -99,10 +104,18 @@ final class PdfMeldelisten {
 			$gruppe_id = $g !== null ? (int) $g['id'] : null;
 			$titel .= $g !== null ? ' – ' . (string) $g['bezeichnung'] : '';
 		}
+		if (count($vn_nummern) === 1) {
+			$verein = (new \KSV\KMM\Infrastructure\Repository\VereinRepository())->by_vn_nummer($vn_nummern[0]);
+			$titel .= ' – ' . ($verein !== null ? (string) $verein['name'] : 'VN ' . $vn_nummern[0]);
+			$teil .= '-vn' . $vn_nummern[0];
+		} elseif ($vn_nummern !== []) {
+			$titel .= ' – ' . count($vn_nummern) . ' Vereine';
+			$teil .= '-' . count($vn_nummern) . 'vereine';
+		}
 		$html = $this->html($zeilen, $gruppierung, $sportjahr_id, $titel);
 		$pdf = Pdf::aus_html($html, 'A4-L');
 		$dateiname = sprintf('meldeliste-km%d-%s-nach-%s.pdf', (int) ($sportjahr['jahr'] ?? 0), sanitize_file_name($teil), $gruppierung);
-		$service->protokollieren($sportjahr_id, ExportService::TYP_PDF, $umfang === 'disziplin' ? $disziplin_id : null, $gruppe_id, $dateiname, count($zeilen), ['umfang' => $umfang, 'gruppierung' => $gruppierung, 'nur_eingereicht' => $nur_eingereicht]);
+		$service->protokollieren($sportjahr_id, ExportService::TYP_PDF, $umfang === 'disziplin' ? $disziplin_id : null, $gruppe_id, $dateiname, count($zeilen), ['umfang' => $umfang, 'gruppierung' => $gruppierung, 'nur_eingereicht' => $nur_eingereicht, 'vn_nummern' => $vn_nummern]);
 		return ['inhalt' => $pdf, 'dateiname' => $dateiname, 'zeilen' => count($zeilen)];
 	}
 }
