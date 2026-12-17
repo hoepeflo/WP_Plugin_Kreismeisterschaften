@@ -170,7 +170,7 @@ final class ExportPage extends AdminPage {
 			'leer'    => __('Alle Disziplinen – zum Auswählen aufklappen', 'ksv-km-meldeportal'),
 			'eine'    => __('%d Disziplin ausgewählt', 'ksv-km-meldeportal'),
 			'mehrere' => __('%d Disziplinen ausgewählt', 'ksv-km-meldeportal'),
-		]);
+		], true);
 		echo '</td></tr>';
 		echo '<tr><th></th><td>' . self::checkbox('entwuerfe', false, __('Entwürfe (nicht eingereichte Meldungen) einbeziehen', 'ksv-km-meldeportal')) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<tr><th></th><td>' . self::checkbox('nur_unverarbeitet', false, __('nur noch nicht verarbeitete Meldungen (Status „ungeprüft“)', 'ksv-km-meldeportal')) . '<p class="description">' . esc_html__('Für Nachträge: Bereits verarbeitete Meldungen fehlen dann in der Datei. Wird ein Mannschaftsschütze nachgemeldet, steht nur er drin; die Mannschaft in DAVID zusammenführen.', 'ksv-km-meldeportal') . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -194,7 +194,7 @@ final class ExportPage extends AdminPage {
 			'leer'    => __('Disziplinen auswählen – aufklappen', 'ksv-km-meldeportal'),
 			'eine'    => __('%d Disziplin ausgewählt', 'ksv-km-meldeportal'),
 			'mehrere' => __('%d Disziplinen ausgewählt', 'ksv-km-meldeportal'),
-		]);
+		], true);
 		echo '<p class="description">' . esc_html__('Jede Disziplin beginnt auf einer neuen Seite. Bogen ist enthalten.', 'ksv-km-meldeportal') . '</p></td></tr>';
 		echo '<tr><th><label for="kmm-pdf-vereine">' . esc_html__('Vereine', 'ksv-km-meldeportal') . '</label></th><td><select name="vn_nummern[]" id="kmm-pdf-vereine" multiple size="6" style="min-width:22em">';
 		foreach ($vereine as $vn => $label) {
@@ -209,7 +209,7 @@ final class ExportPage extends AdminPage {
 		submit_button(__('PDF herunterladen', 'ksv-km-meldeportal'), 'primary', 'submit', false);
 		echo '</form>';
 		self::disziplin_auswahl_script();
-		echo '<script>document.querySelectorAll(\'input[name="pdf_disziplin_ids[]"]\').forEach(function(c){c.addEventListener("change",function(){if(c.checked){var r=document.querySelector(\'input[name="umfang"][value="disziplin"]\');if(r){r.checked=true;}}});});</script>';
+		echo '<script>(function(){var c=document.querySelector(\'input[name="pdf_disziplin_ids[]"]\');var box=c?c.closest(".kmm-dis-auswahl"):null;if(!box){return;}box.addEventListener("change",function(){if(box.querySelector("input[type=checkbox]:checked")){var r=document.querySelector(\'input[name="umfang"][value="disziplin"]\');if(r){r.checked=true;}}});})();</script>';
 
 		if (!$admin) {
 			echo '</div>';
