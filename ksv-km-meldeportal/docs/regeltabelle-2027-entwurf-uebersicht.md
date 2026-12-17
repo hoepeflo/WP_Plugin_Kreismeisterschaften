@@ -1094,26 +1094,26 @@ Sprengstoffgesetz ist vorzulegen_
 | 18m Herren V | → 14m | → 10m |  |
 | 19w Damen V | → 14m | → 10m |  |
 
-## 7.21 Perkussionsdienstgewehr 50m  (freihand, normal, ohne Mannschaft)
+## 7.21 Perkussionsdienstgewehr 50m  (freihand, normal)
 _Eine gültige Erlaubnis nach §27
 Sprengstoffgesetz ist vorzulegen_
 
 | Klasse | Einzel | Mannschaft | Zusatz |
 |---|---|---|---|
-| 42m Junioren II m | → 10m | – | ab 18 Jahre |
-| 43w Junioren II w | → 10m | – | ab 18 Jahre |
-| 40m Junioren I m | → 10m | – |  |
-| 41w Junioren I w | → 10m | – |  |
-| 10m Herren I | E | – |  |
-| 11w Damen I | → 10m | – |  |
-| 12m Herren II | → 10m | – |  |
-| 13w Damen II | → 10m | – |  |
-| 14m Herren III | → 10m | – |  |
-| 15w Damen III | → 10m | – |  |
-| 16m Herren IV | → 10m | – |  |
-| 17w Damen IV | → 10m | – |  |
-| 18m Herren V | → 10m | – |  |
-| 19w Damen V | → 10m | – |  |
+| 42m Junioren II m | → 10m | → 10m | ab 18 Jahre |
+| 43w Junioren II w | → 10m | → 10m | ab 18 Jahre |
+| 40m Junioren I m | → 10m | → 10m |  |
+| 41w Junioren I w | → 10m | → 10m |  |
+| 10m Herren I | E | M |  |
+| 11w Damen I | → 10m | → 10m |  |
+| 12m Herren II | → 10m | → 10m |  |
+| 13w Damen II | → 10m | → 10m |  |
+| 14m Herren III | → 10m | → 10m |  |
+| 15w Damen III | → 10m | → 10m |  |
+| 16m Herren IV | → 10m | → 10m |  |
+| 17w Damen IV | → 10m | → 10m |  |
+| 18m Herren V | → 10m | → 10m |  |
+| 19w Damen V | → 10m | → 10m |  |
 
 ## 7.30 Steinschloßgewehr  (freihand, normal)
 _Eine gültige Erlaubnis nach §27
@@ -1136,47 +1136,47 @@ Sprengstoffgesetz ist vorzulegen_
 | 18m Herren V | → 14m | → 10m |  |
 | 19w Damen V | → 14m | → 10m |  |
 
-## 7.31 Steinschloßgewehr liegend  (freihand, normal, ohne Mannschaft)
+## 7.31 Steinschloßgewehr liegend  (freihand, normal)
 _Eine gültige Erlaubnis nach §27
 Sprengstoffgesetz ist vorzulegen_
 
 | Klasse | Einzel | Mannschaft | Zusatz |
 |---|---|---|---|
-| 42m Junioren II m | → 10m | – | ab 18 Jahre |
-| 43w Junioren II w | → 10m | – | ab 18 Jahre |
-| 40m Junioren I m | → 10m | – |  |
-| 41w Junioren I w | → 10m | – |  |
-| 10m Herren I | E | – |  |
-| 11w Damen I | → 10m | – |  |
-| 12m Herren II | → 10m | – |  |
-| 13w Damen II | → 10m | – |  |
-| 14m Herren III | → 10m | – |  |
-| 15w Damen III | → 10m | – |  |
-| 16m Herren IV | → 10m | – |  |
-| 17w Damen IV | → 10m | – |  |
-| 18m Herren V | → 10m | – |  |
-| 19w Damen V | → 10m | – |  |
+| 42m Junioren II m | → 10m | → 10m | ab 18 Jahre |
+| 43w Junioren II w | → 10m | → 10m | ab 18 Jahre |
+| 40m Junioren I m | → 10m | → 10m |  |
+| 41w Junioren I w | → 10m | → 10m |  |
+| 10m Herren I | E | M |  |
+| 11w Damen I | → 10m | → 10m |  |
+| 12m Herren II | → 10m | → 10m |  |
+| 13w Damen II | → 10m | → 10m |  |
+| 14m Herren III | → 10m | → 10m |  |
+| 15w Damen III | → 10m | → 10m |  |
+| 16m Herren IV | → 10m | → 10m |  |
+| 17w Damen IV | → 10m | → 10m |  |
+| 18m Herren V | → 10m | → 10m |  |
+| 19w Damen V | → 10m | → 10m |  |
 
-## 7.35 Muskete  (freihand, normal, ohne Mannschaft)
+## 7.35 Muskete  (freihand, normal)
 _Eine gültige Erlaubnis nach §27
 Sprengstoffgesetz ist vorzulegen_
 
 | Klasse | Einzel | Mannschaft | Zusatz |
 |---|---|---|---|
-| 42m Junioren II m | → 10m | – | ab 18 Jahre |
-| 43w Junioren II w | → 10m | – | ab 18 Jahre |
-| 40m Junioren I m | → 10m | – |  |
-| 41w Junioren I w | → 10m | – |  |
-| 10m Herren I | E | – |  |
-| 11w Damen I | → 10m | – |  |
-| 12m Herren II | → 10m | – |  |
-| 13w Damen II | → 10m | – |  |
-| 14m Herren III | → 10m | – |  |
-| 15w Damen III | → 10m | – |  |
-| 16m Herren IV | → 10m | – |  |
-| 17w Damen IV | → 10m | – |  |
-| 18m Herren V | → 10m | – |  |
-| 19w Damen V | → 10m | – |  |
+| 42m Junioren II m | → 10m | → 10m | ab 18 Jahre |
+| 43w Junioren II w | → 10m | → 10m | ab 18 Jahre |
+| 40m Junioren I m | → 10m | → 10m |  |
+| 41w Junioren I w | → 10m | → 10m |  |
+| 10m Herren I | E | M |  |
+| 11w Damen I | → 10m | → 10m |  |
+| 12m Herren II | → 10m | → 10m |  |
+| 13w Damen II | → 10m | → 10m |  |
+| 14m Herren III | → 10m | → 10m |  |
+| 15w Damen III | → 10m | → 10m |  |
+| 16m Herren IV | → 10m | → 10m |  |
+| 17w Damen IV | → 10m | → 10m |  |
+| 18m Herren V | → 10m | → 10m |  |
+| 19w Damen V | → 10m | → 10m |  |
 
 ## 7.40 Perkussionsrevolver  (freihand, normal)
 _Eine gültige Erlaubnis nach §27
