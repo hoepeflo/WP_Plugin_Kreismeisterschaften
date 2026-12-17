@@ -182,7 +182,7 @@ final class Startplatzvergabe {
 	 * Struktur des Tages für die Verteilung: Durchgänge mit Zulassungen und erlaubten
 	 * Einheiten, Kapazitäten, bereits belegte Plätze und belegte Zeiten je Schütze.
 	 *
-	 * @return array{durchgaenge: list<array<string, mixed>>, einheiten: array<int, array<string, mixed>>, belegt: array<int, array<int, array<int, bool>>>, zeiten: array<int, list<array{beginn: string, ende: string}>>}
+	 * @return array{durchgaenge: list<array<string, mixed>>, einheiten: array<int, array<string, mixed>>, belegt: array<int, array<int, array<int, int>>>, zeiten: array<int, list<array{beginn: string, ende: string}>>}
 	 */
 	private function plan(int $tag_id): array {
 		$einheiten = [];
