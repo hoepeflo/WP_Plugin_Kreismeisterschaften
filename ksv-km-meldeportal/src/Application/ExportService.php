@@ -49,7 +49,9 @@ final class ExportService {
 		$rw = RegelwerkLader::laden($sportjahr_id);
 		$vereine = [];
 		foreach ((new VereinRepository())->all() as $v) {
-			$vereine[ (int) $v['id'] ] = $v;
+			if (empty($v['ist_test'])) { // Meldungen von Testvereinen kommen in keinen Export
+				$vereine[ (int) $v['id'] ] = $v;
+			}
 		}
 		$meldungen = (new MeldungRepository())->by_sportjahr($sportjahr_id);
 		$schuetzen = [];

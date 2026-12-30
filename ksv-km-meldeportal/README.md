@@ -133,8 +133,19 @@ Anzahlen; Kategorien erst nach dem Absenden. Die Seite wird vom Seitencache ausg
 
 Das Widget „KM-Meldungen“ auf dem WordPress-Dashboard (`src/Admin/DashboardWidget.php`, nur
 für Administratoren des Portals) zählt dieselben Vereine mit demselben Status und listet,
-was noch zu verarbeiten ist. Die Kacheln der Seite „Übersicht“ zählen Testvereine
-dagegen mit, außer beim Startgeld: Testvereine bekommen keinen Beleg (`docs/BELEGE.md`).
+was noch zu verarbeiten ist. Auch die Kacheln der Seite
+„Übersicht“ zählen Testvereine nicht mit.
+
+## Testvereine
+
+Ein Verein mit dem Häkchen „Testverein“ (Backend → Vereine) bleibt gespeichert, fehlt aber in
+allen Auswertungen (`VereinRepository::test_ids`): Zahlen der Übersicht, „Meldungen prüfen“,
+DAVID21-Export, PDF-Meldelisten, Belege, Startgeld, Startplan, Erinnerungsmails und Zahlen des
+Jahresabschlusses. Zum Testen das Häkchen entfernen, danach erscheint alles wieder.
+
+Startplan: Schon gebuchte Plätze eines Testvereins bleiben besetzt, damit niemand sie
+überbucht. Im Backend steht dort „Testverein“, öffentlich und im PDF fehlen sie. Solange das
+Häkchen gesetzt ist, kann der Verein nicht buchen, und die Restverteilung übergeht ihn.
 
 Konvertierungsskript und Bogen-Vorlage: `tools/README.md`. Ergebnis für 2026: `docs/regeltabelle-2026.json`, `docs/pruefbericht-2026.md`, `docs/regeltabelle-2026-uebersicht.md`.
 

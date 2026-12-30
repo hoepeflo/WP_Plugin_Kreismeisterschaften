@@ -201,7 +201,8 @@ final class BelegTest extends IntegrationTestCase {
 
 		$html = self::seite([UebersichtPage::class, 'render']);
 		$this->assertSame('0,00 €', $this->kachel($html, 'Startgeld (vorläufig)'));
-		$this->assertSame('4', $this->kachel($html, 'Einzelmeldungen'), 'übrige Kacheln unverändert');
+		$this->assertSame('0', $this->kachel($html, 'Einzelmeldungen'));
+		$this->assertStringContainsString('SV Test', $html, 'steht weiter in der Vereinsliste');
 
 		(new BelegRepository())->delete((int) (new BelegRepository())->where(['verein_id' => $vid])[0]['id']);
 		$this->assertSame([], (new Abschluss())->pruefen($this->sid)['vereine_ohne_beleg'], 'kein fehlender Beleg gemeldet');

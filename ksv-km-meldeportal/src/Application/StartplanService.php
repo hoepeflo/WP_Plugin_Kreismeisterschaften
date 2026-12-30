@@ -30,6 +30,7 @@ use KSV\KMM\Infrastructure\Repository\EinheitRepository;
 use KSV\KMM\Infrastructure\Repository\EinzelmeldungRepository;
 use KSV\KMM\Infrastructure\Repository\MeldungRepository;
 use KSV\KMM\Infrastructure\Repository\SportjahrRepository;
+use KSV\KMM\Infrastructure\Repository\VereinRepository;
 use KSV\KMM\Infrastructure\Repository\WettkampftagRepository;
 use KSV\KMM\Http\Router;
 use KSV\KMM\Support\Clock;
@@ -673,14 +674,18 @@ final class StartplanService {
 
 	/**
 	 * Buchbare Einzelmeldungen des Sportjahres (Startrecht, kein Konflikt, nicht abgemeldet,
-	 * nicht „nicht startberechtigt“, Vereinsmeldung eingereicht).
+	 * nicht „nicht startberechtigt“, Vereinsmeldung eingereicht, kein Testverein).
 	 *
 	 * @return list<array<string, mixed>>
 	 */
 	public function buchbare_meldungen(): array {
 		$meldungen = (new MeldungRepository())->by_sportjahr($this->sportjahr_id);
+		$test = (new VereinRepository())->test_ids();
 		$out = [];
 		foreach ((new EinzelmeldungRepository())->by_sportjahr($this->sportjahr_id) as $em) {
+			if (isset($test[ (int) $em['verein_id'] ])) {
+				continue;
+			}
 			$m = $meldungen[ (int) $em['verein_id'] ] ?? null;
 			if ($m === null || (string) $m['status'] === MeldungRepository::STATUS_ENTWURF || (string) $m['status'] === MeldungRepository::STATUS_OFFEN) {
 				continue;
@@ -703,8 +708,15 @@ final class StartplanService {
 		$rw = RegelwerkLader::laden($this->sportjahr_id);
 		$einheiten = $this->einheiten->by_wettkampftag($tag_id);
 		$buchbar = $this->buchbare_meldungen();
+		// Buchungen von Testvereinen zählen nicht, halten ihren Platz aber besetzt.
+		$test = (new VereinRepository())->test_ids();
+		$test_buchungen = 0;
 		$buchungen = [];
 		foreach ($this->buchungen->where(['wettkampftag_id' => $tag_id]) as $b) {
+			if (isset($test[ (int) $b['verein_id'] ])) {
+				$test_buchungen++;
+				continue;
+			}
 			$buchungen[ (int) $b['durchgang_id'] ][] = $b;
 		}
 		$durchgaenge = [];
@@ -749,7 +761,7 @@ final class StartplanService {
 				'zustaendig'  => $this->durchgang_zustaendig((int) $dg['id']),
 			];
 		}
-		return ['tag' => $tag, 'einheiten' => $einheiten, 'durchgaenge' => $durchgaenge, 'plaetze' => $gesamt_plaetze, 'buchungen' => array_sum(array_map('count', $buchungen))];
+		return ['tag' => $tag, 'einheiten' => $einheiten, 'durchgaenge' => $durchgaenge, 'plaetze' => $gesamt_plaetze, 'buchungen' => array_sum(array_map('count', $buchungen)), 'test_buchungen' => $test_buchungen];
 	}
 
 	// ----- Freigabe (Konzept 12.4) ------------------------------------------------------------------
@@ -829,12 +841,13 @@ final class StartplanService {
 		if ((string) $tag['status'] === WettkampftagStatus::VEROEFFENTLICHT) {
 			throw new \RuntimeException('Der Startplan ist bereits veröffentlicht.');
 		}
-		foreach ($this->uebersicht($tag_id)['durchgaenge'] as $dg) {
+		$u = $this->uebersicht($tag_id);
+		foreach ($u['durchgaenge'] as $dg) {
 			if (!$dg['zustaendig']) {
 				throw new \RuntimeException('Keine Berechtigung: Der Wettkampftag enthält Durchgänge außerhalb Ihrer Zuständigkeit.');
 			}
 		}
-		if ($this->buchungen->count(['wettkampftag_id' => $tag_id]) === 0) {
+		if ($u['buchungen'] === 0) {
 			throw new \RuntimeException('Es gibt noch keine Buchung; ein leerer Startplan wird nicht veröffentlicht.');
 		}
 		$this->tage->update($tag_id, ['status' => WettkampftagStatus::VEROEFFENTLICHT, 'veroeffentlicht_am' => Clock::now_utc()]);

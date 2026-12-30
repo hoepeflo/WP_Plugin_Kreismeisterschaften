@@ -45,6 +45,16 @@ final class VereinRepository extends Repository {
 	}
 
 	/**
+	 * IDs der Testvereine. Sie bleiben aus allen Auswertungen heraus (Zahlen, Prüfliste,
+	 * Exporte, Startplan, Belege, Erinnerungen); ihre Daten bleiben gespeichert.
+	 *
+	 * @return array<int, true>
+	 */
+	public function test_ids(): array {
+		return array_fill_keys(array_map(static fn(array $v): int => (int) $v['id'], $this->where(['ist_test' => 1])), true);
+	}
+
+	/**
 	 * @return array<string, mixed>|null
 	 */
 	public function by_vn_nummer(string $vn): ?array {

@@ -998,7 +998,7 @@ zeigen();
 				echo ' ' . esc_html(sprintf(__('Erinnerung an Vereine mit Startern ohne Platz: %s%s.', 'ksv-km-meldeportal'), Clock::format_local($t['erinnerung_am']), $t['erinnerung_gesendet_am'] !== null ? ' (gesendet)' : ''));
 			}
 			echo '</p>';
-			if ((int) $u['buchungen'] === 0) {
+			if ((int) $u['buchungen'] + (int) $u['test_buchungen'] === 0) {
 				self::form_open('freigabe_zurueck', 'class="kmm-inline-form"');
 				echo '<input type="hidden" name="sportjahr_id" value="' . $sid . '"><input type="hidden" name="tag_id" value="' . $tag_id . '"><input type="hidden" name="id" value="' . $tag_id . '">';
 				submit_button(__('Freigabe zurücknehmen', 'ksv-km-meldeportal'), 'secondary', 'submit', false);
@@ -1104,6 +1104,10 @@ zeigen();
 			return;
 		}
 		echo '<p class="description">' . esc_html(sprintf(__('%1$d von %2$d Plätzen belegt.', 'ksv-km-meldeportal'), (int) $m['gebucht'], (int) $m['plaetze']));
+		$gehalten = (int) (new StartplanService($sid))->uebersicht($tag_id)['test_buchungen'];
+		if ($gehalten > 0) {
+			echo ' ' . esc_html(sprintf(__('Von Testvereinen gehalten: %d. Diese Plätze zählen nicht und fehlen im veröffentlichten Startplan.', 'ksv-km-meldeportal'), $gehalten));
+		}
 		if ($schreiben) {
 			echo ' ' . esc_html__('Starter mit der Maus auf einen anderen Platz ziehen – oder den Starter anklicken und dann den Zielplatz. Ist der Zielplatz belegt, tauschen beide.', 'ksv-km-meldeportal');
 		}
@@ -1175,6 +1179,7 @@ zeigen();
 			$durchgaenge[ $d['id'] ] = $d;
 		}
 		$buchungen = (new \KSV\KMM\Infrastructure\Repository\BuchungRepository())->by_wettkampftag($tag_id);
+		$test = (new \KSV\KMM\Infrastructure\Repository\VereinRepository())->test_ids();
 		$belegt = [];
 		foreach ($buchungen as $b) {
 			$belegt[ (int) $b['durchgang_id'] . '-' . (int) $b['einheit_id'] . '-' . (int) $b['position'] ] = (int) $b['einzelmeldung_id'];
@@ -1183,7 +1188,7 @@ zeigen();
 		foreach ($buchungen as $b) {
 			$em = $einzel->find((int) $b['einzelmeldung_id']);
 			$sch = $em !== null && $em['schuetze_id'] !== null ? $schuetzen->find((int) $em['schuetze_id']) : null;
-			$namen[ (int) $b['einzelmeldung_id'] ] = $sch !== null ? $sch['nachname'] . ', ' . $sch['vorname'] : '?';
+			$namen[ (int) $b['einzelmeldung_id'] ] = isset($test[ (int) $b['verein_id'] ]) ? __('Testverein', 'ksv-km-meldeportal') : ($sch !== null ? $sch['nachname'] . ', ' . $sch['vorname'] : '?');
 		}
 		echo '<details class="kmm-buchungsliste"><summary>' . esc_html(sprintf(__('Alle Buchungen als Liste (%d)', 'ksv-km-meldeportal'), (int) $u['buchungen'])) . '</summary>';
 		if ($schreiben) {
@@ -1191,6 +1196,9 @@ zeigen();
 		}
 		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Durchgang', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Einheit / Pos.', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Starter', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Disziplin', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Verein', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Gebucht', 'ksv-km-meldeportal') . '</th>' . ($schreiben ? '<th>' . esc_html__('Verschieben nach', 'ksv-km-meldeportal') . '</th>' : '') . '</tr></thead><tbody>';
 		foreach ($buchungen as $b) {
+			if (isset($test[ (int) $b['verein_id'] ])) {
+				continue;
+			}
 			$em = $einzel->find((int) $b['einzelmeldung_id']);
 			$d = $em !== null ? $rw->disziplin((int) $em['disziplin_id']) : null;
 			$dg = $durchgaenge[ (int) $b['durchgang_id'] ] ?? null;
