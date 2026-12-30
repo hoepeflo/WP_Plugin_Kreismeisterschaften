@@ -202,6 +202,19 @@ final class VerarbeitungService {
 	}
 
 	/**
+	 * Felder, die eine verarbeitete Einzelmeldung wieder auf „ungeprüft“ setzen; leer, wenn
+	 * sie nicht verarbeitet ist.
+	 *
+	 * @param array<string, mixed> $em
+	 * @return array<string, mixed>
+	 */
+	public static function ruecksetzen(array $em): array {
+		return (string) $em['verarbeitungsstatus'] === Verarbeitungsstatus::VERARBEITET
+			? ['verarbeitungsstatus' => Verarbeitungsstatus::UNGEPRUEFT, 'verarbeitungsgrund' => '', 'verarbeitet_am' => null]
+			: [];
+	}
+
+	/**
 	 * Abgeleiteter Vereinsstatus: „verarbeitet", wenn eingereicht und keine Einzelmeldung
 	 * mehr ungeprüft ist.
 	 *

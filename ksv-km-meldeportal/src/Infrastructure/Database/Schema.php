@@ -24,7 +24,7 @@ final class Schema {
 	 * Schema-Version. Bei jeder Änderung an definitions() erhöhen; der Migrator
 	 * führt dbDelta() erneut aus, sobald die gespeicherte Version abweicht.
 	 */
-	public const VERSION = 8;
+	public const VERSION = 9;
 
 	public const OPTION_VERSION = 'kmm_schema_version';
 
@@ -208,6 +208,7 @@ final class Schema {
   name varchar(150) NOT NULL,
   vn_nummer varchar(5) NOT NULL,
   ist_aktiv tinyint(1) unsigned NOT NULL DEFAULT 1,
+  ist_test tinyint(1) unsigned NOT NULL DEFAULT 0,
   notiz text,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,

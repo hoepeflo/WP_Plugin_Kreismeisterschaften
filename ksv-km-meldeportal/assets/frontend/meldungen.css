@@ -1,0 +1,69 @@
+/* KM-Portal: öffentliche Meldungsübersicht ([kmm_meldungen]). Farben wie im Portal. */
+.kmm-mue {
+	--g: #2f6806; --g-dunkel: #1b3a0a; --bg: #f4f6f2; --rand: #dfe5da; --text: #1f2a1a; --leise: #5f6b5a;
+	max-width: 1140px; margin: 0 auto 32px; border: 1px solid var(--rand); border-radius: 12px; overflow: hidden;
+	background: #fff; box-shadow: 0 4px 18px rgba(0, 0, 0, .08); color: var(--text); font-size: 16px; line-height: 1.5;
+}
+.kmm-mue *, .kmm-mue *::before { box-sizing: border-box; }
+.kmm-mue [hidden] { display: none !important; }
+.kmm-mue-kopf { padding: 22px 26px; background: linear-gradient(135deg, var(--g), var(--g-dunkel)); }
+.kmm-mue .kmm-mue-kopf h2 { margin: 0; padding: 0; color: #fff; font-size: 26px; font-weight: 700; line-height: 1.2; }
+.kmm-mue .kmm-mue-kopf p { margin: 4px 0 0; padding: 0; color: rgba(255, 255, 255, .9); font-size: 15px; }
+.kmm-mue .kmm-mue-leer { margin: 0; padding: 24px 26px; }
+
+.kmm-mue-filter { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 26px; border-bottom: 1px solid var(--rand); background: var(--bg); }
+.kmm-mue .kmm-mue-filter button {
+	display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 14px; border: 1.5px solid #b9c3b2; border-radius: 999px;
+	background: #fff; color: var(--text); font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.2; letter-spacing: 0; text-transform: none; cursor: pointer;
+}
+.kmm-mue .kmm-mue-filter button[aria-pressed="true"] { border-color: var(--g-dunkel); background: var(--g-dunkel); color: #fff; }
+.kmm-mue .kmm-mue-filter button:focus-visible { outline: 3px solid rgba(47, 104, 6, .45); outline-offset: 2px; }
+.kmm-mue-punkt { flex: none; width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 1.5px #fff; }
+.kmm-mue-punkt.is-offen { background: #b5bdb0; }
+.kmm-mue-punkt.is-entwurf { background: #f2b705; }
+.kmm-mue-punkt.is-eingereicht { background: #3f8a0a; }
+.kmm-mue-punkt.is-verarbeitet { background: #1f5f99; }
+
+.kmm-mue table.kmm-mue-tabelle { width: 100%; margin: 0; border: 0; border-collapse: collapse; border-spacing: 0; background: #fff; }
+.kmm-mue .kmm-mue-tabelle th, .kmm-mue .kmm-mue-tabelle td {
+	padding: 13px 8px; border: 0; border-top: 1px solid #e8ece4; background: none; color: var(--text);
+	font-size: 16px; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-align: center; text-transform: none; vertical-align: middle;
+}
+.kmm-mue .kmm-mue-tabelle thead th { border-top: 0; color: var(--leise); font-size: 14px; font-weight: 500; }
+.kmm-mue .kmm-mue-tabelle .kmm-mue-verein { padding-left: 26px; text-align: left; }
+.kmm-mue .kmm-mue-tabelle tbody .kmm-mue-verein { font-weight: 700; }
+.kmm-mue .kmm-mue-tabelle .kmm-mue-status { text-align: left; }
+.kmm-mue .kmm-mue-tabelle tr > :last-child { padding-right: 26px; }
+.kmm-mue-marke { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.kmm-mue-marke.is-offen { background: #eceeea; color: var(--leise); }
+.kmm-mue-marke.is-entwurf { background: #ffe08a; color: #5c4300; }
+.kmm-mue-marke.is-eingereicht { background: var(--g); color: #fff; }
+.kmm-mue-marke.is-verarbeitet { background: #1f5f99; color: #fff; }
+.kmm-mue-datum { margin-left: 2px; color: var(--leise); font-size: 14px; white-space: nowrap; }
+.kmm-mue-kat svg { display: block; margin: 0 auto; color: var(--g); }
+.kmm-mue-nein { color: #b5bdb0; }
+.kmm-mue .kmm-mue-tabelle .kmm-mue-hinweis { color: var(--leise); font-size: 14px; }
+.kmm-mue .kmm-mue-fuss { margin: 0; padding: 14px 26px; border-top: 1px solid var(--rand); background: var(--bg); color: var(--leise); font-size: 14px; }
+
+/* Handy: dieselbe Tabelle, Kategorienamen hochkant, damit nichts gewischt werden muss. */
+@media (max-width: 760px) {
+	.kmm-mue-kopf { padding: 18px 16px; }
+	.kmm-mue .kmm-mue-kopf h2 { font-size: 23px; }
+	.kmm-mue-filter { padding: 12px 16px; }
+	.kmm-mue .kmm-mue-filter button { padding: 0 12px; }
+	.kmm-mue table.kmm-mue-tabelle { table-layout: fixed; }
+	.kmm-mue .kmm-mue-tabelle th, .kmm-mue .kmm-mue-tabelle td { padding: 10px 1px; font-size: 13px; }
+	.kmm-mue .kmm-mue-tabelle thead th { color: var(--text); font-size: 13px; vertical-align: bottom; }
+	.kmm-mue .kmm-mue-tabelle .kmm-mue-verein { padding-left: 10px; padding-right: 4px; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word; }
+	.kmm-mue .kmm-mue-tabelle tbody .kmm-mue-verein { font-size: 14px; line-height: 1.25; }
+	.kmm-mue .kmm-mue-tabelle .kmm-mue-status { width: 88px; padding-right: 3px; }
+	.kmm-mue .kmm-mue-tabelle thead .kmm-mue-kat { width: 6.2%; }
+	.kmm-mue .kmm-mue-tabelle tr > :last-child { padding-right: 1px; }
+	.kmm-mue thead .kmm-mue-kat span { writing-mode: vertical-rl; transform: rotate(180deg); line-height: 1; white-space: nowrap; }
+	.kmm-mue .kmm-mue-tabelle tbody .kmm-mue-kat { border-left: 1px solid #eef1eb; }
+	.kmm-mue-kat svg { width: 19px; height: 19px; }
+	.kmm-mue-marke { padding: 2px 5px; border-radius: 8px; font-size: 13px; line-height: 1.3; white-space: normal; }
+	.kmm-mue-datum { display: block; margin: 3px 0 0; font-size: 13px; line-height: 1.25; white-space: normal; }
+	.kmm-mue .kmm-mue-tabelle .kmm-mue-hinweis { padding: 10px 6px; font-size: 13px; line-height: 1.3; }
+	.kmm-mue .kmm-mue-fuss { padding: 14px 16px; }
+}

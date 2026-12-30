@@ -134,6 +134,13 @@ final class Migrator {
 	}
 
 	/**
+	 * Version 9: Spalte verein.ist_test – Testvereine erscheinen nicht in der öffentlichen
+	 * Meldungsübersicht. Nur additiv, kein Verein wird automatisch gekennzeichnet.
+	 */
+	private static function step_9(): void {
+	}
+
+	/**
 	 * Status aller Tabellen für die Systemseite.
 	 *
 	 * @return array<string, bool> Tabellenname => existiert.

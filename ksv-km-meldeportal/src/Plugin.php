@@ -21,6 +21,7 @@ use KSV\KMM\Http\AppApi;
 use KSV\KMM\Http\RestApi;
 use KSV\KMM\Http\Router;
 use KSV\KMM\Http\ErgebnisFrontend;
+use KSV\KMM\Http\MeldungsuebersichtFrontend;
 use KSV\KMM\Http\Shortcode;
 use KSV\KMM\Infrastructure\Database\Migrator;
 
@@ -60,6 +61,7 @@ final class Plugin {
 		KmApp::register();
 		Sicherung::register();
 		Shortcode::register();
+		MeldungsuebersichtFrontend::register();
 		ErgebnisFrontend::register();
 
 		if (is_admin()) {

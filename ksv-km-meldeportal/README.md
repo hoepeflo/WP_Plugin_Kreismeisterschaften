@@ -110,6 +110,21 @@ die Kopfzeile. Er zeigt erst nach der Veröffentlichung Inhalte und nur Name,
 Vorname, Verein, Startklasse, Einheit/Position und Uhrzeit. Dasselbe Raster gibt es als
 PDF im Querformat für den Aushang. Beschreibung: `docs/STARTPLAN.md`.
 
+## Öffentliche Meldungsübersicht
+
+Shortcode `[kmm_meldungen]` auf einer beliebigen Seite: Tabelle aller aktiven Vereine mit
+Status (noch keine Meldung, Entwurf, abgesendet, verarbeitet), Datum und Haken je
+gemeldeter Kategorie, im aktiven Sportjahr (oder `sportjahr="ID"`). Keine Namen, keine
+Anzahlen; Kategorien erst nach dem Absenden. Die Seite wird vom Seitencache ausgenommen.
+
+- Vereine mit dem Häkchen „Testverein“ (Backend → Vereine) erscheinen nicht.
+- Die Kategorie ergibt sich aus Kennzahl, Wettbewerbsgruppe und Bezeichnung
+  (`src/Domain/Meldekategorie.php`). Eine Spalte erscheint, wenn mindestens eine ihrer
+  Disziplinen angeboten wird oder gemeldet wurde.
+- „Verarbeitet“ ist derselbe abgeleitete Status wie im Backend. Ändert ein Verein nach dem
+  Wiederöffnen eine verarbeitete Einzelmeldung (Ergebnis, Klasse, Mannschaft), steht sie
+  wieder auf „ungeprüft“; Änderungen im Backend und „nicht startberechtigt“ bleiben stehen.
+
 Konvertierungsskript und Bogen-Vorlage: `tools/README.md`. Ergebnis für 2026: `docs/regeltabelle-2026.json`, `docs/pruefbericht-2026.md`, `docs/regeltabelle-2026-uebersicht.md`.
 
 Installation, Caching-Ausschluss und Server-Cronjob: `docs/INSTALLATION.md`.

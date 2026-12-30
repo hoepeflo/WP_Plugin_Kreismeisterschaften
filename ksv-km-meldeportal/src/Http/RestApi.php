@@ -141,7 +141,7 @@ final class RestApi {
 
 	private static function schuetze_service(): SchuetzeService {
 		$v = self::verein();
-		return new SchuetzeService($v, (int) $v['sportjahr_id']);
+		return new SchuetzeService($v, (int) $v['sportjahr_id'], self::$admin_verein !== null);
 	}
 
 	/**
