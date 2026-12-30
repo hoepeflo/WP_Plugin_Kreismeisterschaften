@@ -23,6 +23,7 @@ use KSV\KMM\Application\Ergebnisse\ErgebnisService;
 use KSV\KMM\Auth\Rechte;
 use KSV\KMM\Domain\Ergebnis\Kategorie;
 use KSV\KMM\Domain\Ergebnis\Platz;
+use KSV\KMM\Domain\Ergebnis\Platzliste;
 use KSV\KMM\Domain\Ergebnis\UploadZuordnung;
 use KSV\KMM\Infrastructure\Repository\ErgebnisRepository;
 use KSV\KMM\Support\ErgebnisEinstellungen;
@@ -191,14 +192,7 @@ final class ErgebnissePage extends KmSeitePage {
 			self::ablageflaeche($jahr);
 		}
 
-		$gesamt = $plaetze->anzahl();
-		$belegt = 0;
-		foreach ($plaetze->alle() as $p) {
-			if (!$p->ist_sammel() && isset($vorhanden[ $p->id() ])) {
-				$belegt++;
-				$gesamt += $p->ausserplan ? 1 : 0;
-			}
-		}
+		['belegt' => $belegt, 'gesamt' => $gesamt] = Platzliste::stand($plaetze->alle(), $vorhanden);
 		echo '<h2>' . esc_html(sprintf(__('Plätze %d', 'ksv-km-meldeportal'), $jahr)) . '</h2>';
 		echo '<p class="kmm-erg-stand"><progress max="' . (int) $gesamt . '" value="' . (int) $belegt . '"></progress> ';
 		echo esc_html(sprintf(__('%1$d von %2$d Ergebnissen vorhanden', 'ksv-km-meldeportal'), $belegt, $gesamt));
@@ -215,21 +209,17 @@ final class ErgebnissePage extends KmSeitePage {
 				$sparte = $erster->kategorie();
 				echo '<h3 class="kmm-erg-sparte">' . esc_html(Kategorie::label($sparte)) . '</h3>';
 			}
-			$offen = 0;
-			$anzahl = 0;
-			foreach ($gruppe as $p) {
-				if (!$p->ist_sammel() && (!$p->ausserplan || isset($vorhanden[ $p->id() ]))) {
-					$anzahl++;
-					$offen += isset($vorhanden[ $p->id() ]) ? 0 : 1;
-				}
-			}
+			$stand = Platzliste::stand($gruppe, $vorhanden);
+			$anzahl = $stand['gesamt'];
+			$offen = $anzahl - $stand['belegt'];
 			$suche = mb_strtolower($erster->kennzahl . ' ' . $erster->disziplin_text);
 			echo '<details class="kmm-erg-disziplin" data-suche="' . esc_attr($suche) . '"' . ($offen > 0 && $offen < $anzahl ? ' open' : '') . '>';
 			echo '<summary><span class="kmm-erg-kz">' . esc_html($erster->kennzahl) . '</span> ' . esc_html($erster->disziplin_text);
 			echo ' <span class="kmm-erg-zahl' . ($offen === 0 ? ' is-voll' : '') . '">' . esc_html(sprintf(__('%1$d/%2$d', 'ksv-km-meldeportal'), $anzahl - $offen, $anzahl)) . '</span></summary>';
 			echo '<table class="widefat striped kmm-erg-plaetze"><tbody>';
 			foreach ($gruppe as $p) {
-				self::platz_zeile($jahr, $p, $vorhanden[ $p->id() ] ?? null, $darf, $service);
+				$sammel = Platzliste::abgedeckt_durch($p, $vorhanden);
+				self::platz_zeile($jahr, $p, $vorhanden[ $p->id() ] ?? null, $darf, $service, $sammel !== null ? $vorhanden[ $sammel ] : null);
 			}
 			echo '</tbody></table></details>';
 		}
@@ -282,12 +272,13 @@ final class ErgebnissePage extends KmSeitePage {
 
 	/**
 	 * @param array<string, mixed>|null $r
+	 * @param array<string, mixed>|null $sammel Ergebnis „alle Klassen“, das den leeren Platz abdeckt
 	 */
-	private static function platz_zeile(int $jahr, Platz $p, ?array $r, bool $darf, ErgebnisService $service): void {
+	private static function platz_zeile(int $jahr, Platz $p, ?array $r, bool $darf, ErgebnisService $service, ?array $sammel = null): void {
 		$anker = 'p-' . $p->art . '-' . $p->schluessel;
 		$status = $r !== null ? (string) $r['status'] : '';
 		$frei = $p->ausserplan && $r === null;
-		echo '<tr id="' . esc_attr($anker) . '" class="kmm-erg-platz' . ($r === null && !$p->ausserplan ? ' is-offen' : '') . ($p->ist_sammel() ? ' is-sammel' : '') . ($frei ? ' is-ausserplan' : '') . '"' . ($frei ? ' hidden' : '') . '>';
+		echo '<tr id="' . esc_attr($anker) . '" class="kmm-erg-platz' . ($r === null && !$p->ausserplan && $sammel === null ? ' is-offen' : '') . ($p->ist_sammel() ? ' is-sammel' : '') . ($frei ? ' is-ausserplan' : '') . '"' . ($frei ? ' hidden' : '') . '>';
 		echo '<td class="kmm-erg-klasse">' . esc_html($p->klasse_text) . '</td>';
 		echo '<td>' . esc_html($p->art_text()) . ($p->ausserplan ? ' <span class="description">' . esc_html__('(außer Plan)', 'ksv-km-meldeportal') . '</span>' : '') . '</td>';
 		echo '<td class="kmm-erg-datei">';
@@ -297,6 +288,8 @@ final class ErgebnissePage extends KmSeitePage {
 			if ($status !== ErgebnisRepository::STATUS_SICHTBAR) {
 				echo ' <span class="kmm-erg-status is-' . esc_attr($status) . '">' . esc_html(self::status_text($status)) . '</span>';
 			}
+		} elseif ($sammel !== null) {
+			echo '<span class="description">' . esc_html(sprintf(__('enthalten in %s', 'ksv-km-meldeportal'), basename((string) $sammel['datei']))) . '</span>';
 		} else {
 			echo '<span class="description">' . esc_html(sprintf($p->ausserplan ? __('optional (%s)', 'ksv-km-meldeportal') : __('fehlt (%s)', 'ksv-km-meldeportal'), $p->dateiname())) . '</span>';
 		}
