@@ -19,6 +19,8 @@ use KSV\KMM\Domain\Regeltabelle\Dokument;
 use KSV\KMM\Domain\Verarbeitungsstatus;
 use KSV\KMM\Infrastructure\RegelwerkLader;
 use KSV\KMM\Infrastructure\Repository\BelegRepository;
+use KSV\KMM\Infrastructure\Repository\MeldungRepository;
+use KSV\KMM\Infrastructure\Repository\ProtokollRepository;
 use KSV\KMM\Infrastructure\Repository\SportjahrRepository;
 use KSV\KMM\Infrastructure\Repository\VereinRepository;
 use KSV\KMM\Support\Clock;
@@ -159,6 +161,40 @@ final class BelegTest extends IntegrationTestCase {
 		} catch (\RuntimeException $e) {
 			$this->assertStringContainsString('abgeschlossen', $e->getMessage());
 		}
+	}
+
+	public function test_vorschau_auch_fuer_entwurf_ohne_nummer_und_ohne_spuren(): void {
+		$service = new BelegService();
+		(new MeldungService($this->verein, $this->sid))->wieder_oeffnen();
+		$vid = (int) $this->verein['id'];
+		$meldung = (new MeldungRepository())->by_verein($vid, $this->sid);
+		$protokoll = (new ProtokollRepository())->count([]);
+		$mails = 0;
+		$zaehler = static function ($r) use (&$mails) {
+			$mails++;
+			return $r;
+		};
+		add_filter('pre_wp_mail', $zaehler);
+
+		$r = $service->vorschau($this->sid, $vid);
+		remove_filter('pre_wp_mail', $zaehler);
+		$this->assertStringStartsWith('%PDF', $r['pdf']);
+		$this->assertArrayNotHasKey('belegnummer', $r['positionen']);
+		$this->assertEqualsWithDelta(28.0, $r['positionen']['summe'], 0.001);
+		$html = $service->html($r['positionen']);
+		$this->assertStringContainsString('noch nicht abgesendet', $html);
+		$this->assertStringContainsString('Vorschau ohne Beleg-Nr.', $html);
+
+		$this->assertSame(0, $mails, 'keine Mail');
+		$this->assertSame(0, (new BelegRepository())->count(['sportjahr_id' => $this->sid]), 'kein Beleg gespeichert');
+		$this->assertSame($protokoll, (new ProtokollRepository())->count([]));
+		$this->assertEquals($meldung, (new MeldungRepository())->by_verein($vid, $this->sid), 'Meldung unverändert');
+
+		$this->assertSame('2027-12345-01', $service->erzeugen($this->sid, $vid)['positionen']['belegnummer'], 'Vorschau verbraucht keine Nummer');
+
+		(new VereinRepository())->update($vid, ['ist_test' => true]);
+		$this->expectExceptionMessage('Testverein');
+		$service->vorschau($this->sid, $vid);
 	}
 
 	private static function seite(callable $render): string {

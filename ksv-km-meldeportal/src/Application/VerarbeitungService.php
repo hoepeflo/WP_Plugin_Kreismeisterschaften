@@ -24,6 +24,9 @@ use KSV\KMM\Support\Clock;
 
 final class VerarbeitungService {
 
+	/** Wert des Statusfilters für noch nicht abgesendete Meldungen; kein Verarbeitungsstatus. */
+	public const FILTER_ENTWURF = 'entwurf';
+
 	private EinzelmeldungRepository $einzel;
 
 	public function __construct(private readonly int $sportjahr_id) {
@@ -32,6 +35,8 @@ final class VerarbeitungService {
 
 	/**
 	 * Gefilterte Einzelmeldungen (kombinierbar), nur im Zuständigkeitsbereich des Benutzers.
+	 * Standard: nur eingereichte Vereinsmeldungen. Mit status = FILTER_ENTWURF umgekehrt nur
+	 * die noch nicht abgesendeten, unabhängig vom Verarbeitungsstatus (nur zum Ansehen).
 	 *
 	 * @param array{verein_id?: int, disziplin_id?: int, gruppe?: string, status?: string} $filter
 	 * @return list<array<string, mixed>> Zeilen mit Zusatzfeldern (verein, schuetze, disziplin, klassen)
@@ -51,6 +56,7 @@ final class VerarbeitungService {
 		foreach ((new MannschaftRepository())->where(['sportjahr_id' => $this->sportjahr_id]) as $m) {
 			$mannschaften[ (int) $m['id'] ] = $m;
 		}
+		$nur_entwuerfe = ($filter['status'] ?? '') === self::FILTER_ENTWURF;
 		$out = [];
 		foreach ($this->einzel->by_sportjahr($this->sportjahr_id) as $em) {
 			$d = $rw->disziplin((int) $em['disziplin_id']);
@@ -66,11 +72,11 @@ final class VerarbeitungService {
 			if (isset($filter['gruppe']) && $filter['gruppe'] !== '' && $d->gruppe !== $filter['gruppe']) {
 				continue;
 			}
-			if (isset($filter['status']) && $filter['status'] !== '' && (string) $em['verarbeitungsstatus'] !== $filter['status']) {
+			if (!$nur_entwuerfe && isset($filter['status']) && $filter['status'] !== '' && (string) $em['verarbeitungsstatus'] !== $filter['status']) {
 				continue;
 			}
 			$m = $meldungen[ (int) $em['verein_id'] ] ?? null;
-			if (($filter['nur_eingereicht'] ?? true) && ($m === null || $m['status'] !== MeldungRepository::STATUS_EINGEREICHT)) {
+			if (self::ist_entwurf($m) !== $nur_entwuerfe) {
 				continue;
 			}
 			$s = $em['schuetze_id'] !== null ? ($schuetzen[ (int) $em['schuetze_id'] ] ?? null) : null;
@@ -84,6 +90,15 @@ final class VerarbeitungService {
 		}
 		usort($out, static fn(array $a, array $b): int => [ExportService::sortkey($a['disziplin']->kennzahl), (string) ($a['verein']['name'] ?? ''), (string) ($a['schuetze']['nachname'] ?? ''), (string) ($a['schuetze']['vorname'] ?? '')] <=> [ExportService::sortkey($b['disziplin']->kennzahl), (string) ($b['verein']['name'] ?? ''), (string) ($b['schuetze']['nachname'] ?? ''), (string) ($b['schuetze']['vorname'] ?? '')]);
 		return $out;
+	}
+
+	/**
+	 * Noch nicht abgesendet (auch: vom Verein wieder geöffnet)?
+	 *
+	 * @param array<string, mixed>|null $meldung
+	 */
+	private static function ist_entwurf(?array $meldung): bool {
+		return $meldung === null || (string) $meldung['status'] !== MeldungRepository::STATUS_EINGEREICHT;
 	}
 
 	/**
@@ -106,6 +121,9 @@ final class VerarbeitungService {
 		$d = $rw->disziplin((int) $em['disziplin_id']);
 		if ($d === null || !Rechte::zustaendig($d)) {
 			throw new \RuntimeException('Keine Zuständigkeit für diese Disziplin.');
+		}
+		if (self::ist_entwurf((new MeldungRepository())->by_verein((int) $em['verein_id'], $this->sportjahr_id))) {
+			throw new \RuntimeException('Die Meldung ist noch ein Entwurf. Der Status lässt sich erst setzen, wenn der Verein sie abgesendet hat.');
 		}
 		$grund = mb_substr(trim($grund), 0, 255);
 		if ($status === Verarbeitungsstatus::NICHT_STARTBERECHTIGT && $grund === '') {
@@ -178,12 +196,15 @@ final class VerarbeitungService {
 	 * Sammelaktion: alle ungeprüften Meldungen der gefilterten Menge als verarbeitet
 	 * markieren. Bereits als nicht startberechtigt markierte bleiben unberührt.
 	 *
-	 * @param array{verein_id?: int, disziplin_id?: int, gruppe?: string} $filter
+	 * @param array{verein_id?: int, disziplin_id?: int, gruppe?: string, status?: string} $filter
 	 * @return int Anzahl geänderter Meldungen
 	 */
 	public function sammel_verarbeitet(array $filter): int {
 		if (!Rechte::hat_recht(Rechte::RECHT_STATUS)) {
 			throw new \RuntimeException('Kein Recht, den Verarbeitungsstatus zu setzen.');
+		}
+		if (($filter['status'] ?? '') === self::FILTER_ENTWURF) {
+			throw new \RuntimeException('Entwürfe können nicht als verarbeitet markiert werden.');
 		}
 		$filter['status'] = Verarbeitungsstatus::UNGEPRUEFT;
 		$n = 0;

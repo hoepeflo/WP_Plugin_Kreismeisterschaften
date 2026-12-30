@@ -33,6 +33,10 @@ final class BelegePage extends AdminPage {
 				$r = $service->erzeugen($sid, self::post_int('verein_id'));
 				self::download($r['pdf'], (string) $r['beleg']['dateiname']);
 			}
+			if (self::action() === 'vorschau') {
+				$r = $service->vorschau($sid, self::post_int('verein_id'));
+				self::download($r['pdf'], $r['dateiname'], true);
+			}
 			if (self::action() === 'alle') {
 				$r = $service->alle($sid, !self::post_bool('entwuerfe'));
 				self::download($r['pdf'], $r['dateiname']);
@@ -49,10 +53,10 @@ final class BelegePage extends AdminPage {
 		}
 	}
 
-	private static function download(string $inhalt, string $dateiname): never {
+	private static function download(string $inhalt, string $dateiname, bool $anzeigen = false): never {
 		nocache_headers();
 		header('Content-Type: application/pdf');
-		header('Content-Disposition: attachment; filename="' . $dateiname . '"');
+		header('Content-Disposition: ' . ($anzeigen ? 'inline' : 'attachment') . '; filename="' . $dateiname . '"');
 		header('Content-Length: ' . strlen($inhalt));
 		echo $inhalt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit;
@@ -108,7 +112,7 @@ final class BelegePage extends AdminPage {
 			}
 		}
 
-		echo '<p class="description">' . esc_html__('Der Beleg ist keine Rechnung, sondern die Abrechnungsgrundlage für die Buchhaltung: je Verein Anzahl × Betrag nach Disziplin und Startklasse, danach die Mannschaften, am Ende die Gesamtsumme. Nicht startberechtigte Meldungen fehlen, abgemeldete stehen mit Vermerk und dem festgelegten Betrag. Jeder erzeugte Beleg wird mit Nummer gespeichert und kann unverändert erneut heruntergeladen werden.', 'ksv-km-meldeportal') . '</p>';
+		echo '<p class="description">' . esc_html__('Der Beleg ist keine Rechnung, sondern die Abrechnungsgrundlage für die Buchhaltung: je Verein Anzahl × Betrag nach Disziplin und Startklasse, danach die Mannschaften, am Ende die Gesamtsumme. Nicht startberechtigte Meldungen fehlen, abgemeldete stehen mit Vermerk und dem festgelegten Betrag. Jeder erzeugte Beleg wird mit Nummer gespeichert und kann unverändert erneut heruntergeladen werden. „Vorschau“ zeigt den Beleg vorab, auch bei Entwürfen, ohne Nummer und ohne ihn zu speichern.', 'ksv-km-meldeportal') . '</p>';
 		if ($testvereine !== []) {
 			echo '<p class="description">' . esc_html(sprintf(__('Testvereine sind ausgenommen, sie bekommen keinen Beleg und zählen nicht zum Startgeld: %s.', 'ksv-km-meldeportal'), implode(', ', $testvereine))) . '</p>';
 		}
@@ -182,6 +186,10 @@ final class BelegePage extends AdminPage {
 				echo '</form> ';
 			}
 			if (!$abgeschlossen) {
+				self::form_open('vorschau', 'class="kmm-inline-form" target="_blank"');
+				echo '<input type="hidden" name="sportjahr_id" value="' . $sid . '"><input type="hidden" name="verein_id" value="' . (int) $v['id'] . '">';
+				submit_button(__('Vorschau', 'ksv-km-meldeportal'), 'secondary small', 'submit', false);
+				echo '</form> ';
 				self::form_open('erzeugen', 'class="kmm-inline-form"');
 				echo '<input type="hidden" name="sportjahr_id" value="' . $sid . '"><input type="hidden" name="verein_id" value="' . (int) $v['id'] . '">';
 				submit_button($b !== null ? __('Neu erzeugen', 'ksv-km-meldeportal') : __('Beleg erzeugen', 'ksv-km-meldeportal'), 'primary small', 'submit', false);
