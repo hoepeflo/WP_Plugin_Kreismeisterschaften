@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace KSV\KMM\Admin;
 
 use KSV\KMM\Application\Erinnerung;
+use KSV\KMM\Application\LmKontrolle;
 use KSV\KMM\Application\Mailer;
 use KSV\KMM\Application\MeldungService;
 use KSV\KMM\Application\Sammelmail;
@@ -340,6 +341,17 @@ final class UebersichtPage extends AdminPage {
 		}
 		if ($meldephase === 'geschlossen' && (int) $summe['eingereicht'] > 0 && !$referent) {
 			$punkte[] = ['info', sprintf(_n('%d Meldung wartet auf Verarbeitung', '%d Meldungen warten auf Verarbeitung', (int) $summe['eingereicht'], 'ksv-km-meldeportal'), (int) $summe['eingereicht']), __('Prüfen und für den Startplan übernehmen', 'ksv-km-meldeportal'), self::link_button(Menu::url(VerarbeitungPage::SLUG, ['sportjahr' => $sid]), __('Meldungen prüfen', 'ksv-km-meldeportal'), true)];
+		}
+		if ($meldephase === 'geschlossen' && !$referent) {
+			$lm = LmKontrolle::pruefen($sid);
+			if ($lm['gesamt'] > 0 && !$lm['erledigt']) {
+				$punkte[] = [
+					'warn',
+					__('„Nicht zur LM melden“ kontrollieren', 'ksv-km-meldeportal'),
+					sprintf(__('%1$d von %2$d Meldungen mit Haken', 'ksv-km-meldeportal'), $lm['markiert'], $lm['gesamt']) . ' · ' . ($lm['vermerk'] !== null ? sprintf(__('Änderungen seit der Kontrolle am %s', 'ksv-km-meldeportal'), Clock::format_local($lm['vermerk']['am'])) : __('vor dem DAVID21-Export prüfen, ob alles richtig gesetzt ist', 'ksv-km-meldeportal')),
+					$darf ? self::link_button(Menu::url(ExportPage::SLUG, ['sportjahr' => $sid]) . '#' . ExportPage::ANKER_LM, __('Kontrollieren', 'ksv-km-meldeportal')) : '',
+				];
+			}
 		}
 		if (!$referent) {
 			$offen_aend = (new \KSV\KMM\Infrastructure\Repository\AenderungRepository())->offen_je_sportjahr($sid);
