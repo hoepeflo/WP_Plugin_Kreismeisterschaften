@@ -56,7 +56,7 @@ Route `/km-meldung/` nach Anmeldung per Zugangslink: vier Schritte Schützen, Me
 | Übersicht | Statusübersicht aller Vereine (Offen/Entwurf/Eingereicht, Einzelmeldungen, Mannschaften, fehlende Ergebnisse, Konflikte, Startgeld, Zugang), Details je Verein, Erinnerung jetzt senden |
 | Vereine | Name, VN-Nummer, mehrere Adressen, aktiv; Zugangslink senden (einzeln / alle), aktuellen Vereinslink kopieren (Support), Linkstatus, Mailstatus |
 | Meldungen prüfen | Verarbeitungsstatus je Einzelmeldung (ungeprüft / verarbeitet / nicht startberechtigt mit Grund), Filter nach Verein, Gruppe, Disziplin, Status; Entwürfe über den Statusfilter nur ansehen; Sammelaktion; Referenten nur im Zuständigkeitsbereich |
-| Meldelisten und Export | DAVID21-CSV (gesamt / je Disziplin, Format einstellbar) und PDF-Meldelisten (Umfang, Gruppierung), Export-Protokoll |
+| Meldelisten und Export | DAVID21-Meldedateien (TXT mit Tab wie Musterdatei, ZIP je Verein / ein Verein / gesamt) und PDF-Meldelisten (Umfang, Gruppierung), Export-Protokoll |
 | Belege | Buchhaltungsbelege je Verein (Startgeldpositionen, PDF), Vorschau auch für Entwürfe |
 | Wettkampftage | Einheiten, Durchgänge, Zulassungen, Freigabe, Restverteilung, Startplan-Matrix mit Verschieben per Ziehen oder zwei Klicks, Veröffentlichung, PDF-Startplan |
 | Schießstände | Stammdaten mit Standgruppen; am Wettkampftag nur noch ankreuzen |
@@ -133,8 +133,19 @@ Anzahlen; Kategorien erst nach dem Absenden. Die Seite wird vom Seitencache ausg
 
 Das Widget „KM-Meldungen“ auf dem WordPress-Dashboard (`src/Admin/DashboardWidget.php`, nur
 für Administratoren des Portals) zählt dieselben Vereine mit demselben Status und listet,
-was noch zu verarbeiten ist. Die Kacheln der Seite „Übersicht“ zählen Testvereine
-dagegen mit, außer beim Startgeld: Testvereine bekommen keinen Beleg (`docs/BELEGE.md`).
+was noch zu verarbeiten ist. Auch die Kacheln der Seite
+„Übersicht“ zählen Testvereine nicht mit.
+
+## Testvereine
+
+Ein Verein mit dem Häkchen „Testverein“ (Backend → Vereine) bleibt gespeichert, fehlt aber in
+allen Auswertungen (`VereinRepository::test_ids`): Zahlen der Übersicht, „Meldungen prüfen“,
+DAVID21-Export, PDF-Meldelisten, Belege, Startgeld, Startplan, Erinnerungsmails und Zahlen des
+Jahresabschlusses. Zum Testen das Häkchen entfernen, danach erscheint alles wieder.
+
+Startplan: Schon gebuchte Plätze eines Testvereins bleiben besetzt, damit niemand sie
+überbucht. Im Backend steht dort „Testverein“, öffentlich und im PDF fehlen sie. Solange das
+Häkchen gesetzt ist, kann der Verein nicht buchen, und die Restverteilung übergeht ihn.
 
 Konvertierungsskript und Bogen-Vorlage: `tools/README.md`. Ergebnis für 2026: `docs/regeltabelle-2026.json`, `docs/pruefbericht-2026.md`, `docs/regeltabelle-2026-uebersicht.md`.
 

@@ -370,7 +370,13 @@ final class Startplatzvergabe {
 		}
 		$belegung = [];
 		$gebucht = 0;
+		$test = (new VereinRepository())->test_ids();
 		foreach ($this->buchungen->by_wettkampftag($tag_id) as $b) {
+			if (isset($test[ (int) $b['verein_id'] ])) {
+				// Der Platz bleibt in der Datenbank besetzt; ohne Anzeige sähe er frei aus.
+				$belegung[ (int) $b['durchgang_id'] ][ (int) $b['einheit_id'] . '-' . (int) $b['position'] ] = ['buchung_id' => (int) $b['id'], 'name' => 'Platz gehalten', 'verein' => 'Testverein', 'kennzahl' => '', 'klasse' => '', 'admin' => false];
+				continue;
+			}
 			$em = $this->einzel->find((int) $b['einzelmeldung_id']);
 			$s = $em !== null && $em['schuetze_id'] !== null ? $schuetzen->find((int) $em['schuetze_id']) : null;
 			$d = $em !== null ? $rw->disziplin((int) $em['disziplin_id']) : null;

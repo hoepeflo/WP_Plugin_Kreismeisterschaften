@@ -13,10 +13,11 @@ Laut NSSV-Anleitung „Durchführung einer Kreismeisterschaft“ (DAVID21+, Absc
 Meldungen als Datei „Meldungen-VN-XXX“ je Verein eingelesen, gespeichert als TXT mit TAB;
 DAVID kann ein ganzes Verzeichnis solcher Dateien auf einmal einlesen.
 
-- **Format TXT (Standard):** fest wie die Beispieldatei: Tab, Windows-1252 (ANSI), CRLF,
+- **Format:** nur TXT, fest wie die Beispieldatei: Tab, Windows-1252 (ANSI), CRLF,
   Kopfzeile, ganze Ringe als `1,0`, Verband = VN-Nummer, Nicht-Meldung leer oder 1, DAS 0,
   Mannschaft = Mannschaftsnummer oder leer (`David21Exporter::auswertung()`).
-- **Format CSV:** wie bisher laut Einstellungen.
+- Das frühere CSV-Format mit eigenen Einstellungen (Trennzeichen, Zeichensatz usw.) ist seit
+  v1.12.2 entfernt; die Musterdatei legt das Format fest.
 - **Dateien:** alle Vereine als ZIP mit je einer `Meldungen-VN-<VN-Nummer>.txt`
   (Standard, `meldungen-je-verein-km<Jahr>[-Kennzahl].zip`), nur ein Verein (z. B. nach
   Nachmeldung) oder alle Vereine in einer Datei.
@@ -32,7 +33,7 @@ DAVID kann ein ganzes Verzeichnis solcher Dateien auf einmal einlesen.
 - Protokoll: Exporte eines einzelnen Vereins werden als `david_verein` protokolliert und
   setzen die Liste „Änderungen seit dem letzten DAVID21-Export“ nicht zurück.
 
-## DAVID21-CSV
+## Spalten der DAVID21-Datei
 
 Exporter `Infrastructure\Export\David21Exporter` hinter `Domain\Export\ExporterInterface`;
 kein anderer Teil des Codes kennt DAVID. Spalten wie im Muster:
@@ -41,20 +42,18 @@ kein anderer Teil des Codes kennt DAVID. Spalten wie im Muster:
 |---|---|
 | Kennzahl | Disziplin + Nummer der Einzel-Startklasse (1.22.10); MixTeam je nach Einstellung der Disziplin Team- oder Geschlechterklasse |
 | Name, Vorname | aus der Schützenliste |
-| Verband | = VN-Nummer (Einstellung: VN-Nummer / leer / fester Wert) |
+| Verband | = VN-Nummer |
 | VN-Nummer, VN-Name | Verein |
-| Meldeergebnis | Zehntel mit Dezimalkomma (389,4); ganze Ringe als 375 oder 375,0 (Einstellung); leer wenn nicht angegeben |
+| Meldeergebnis | Zehntel mit Dezimalkomma (389,4); ganze Ringe als 375,0; leer wenn nicht angegeben |
 | Geburtsdatum | TT.MM.JJJJ |
 | Mitgliedsnummer | 9 Ziffern als Text |
 | Nicht-Meldung | 1 oder leer (wie Beispieldatei; Checkbox „Nicht zur LM melden“ der Einzelmeldung; 1 = nicht zur Landesmeisterschaft weitermelden) |
 | DAS | 0 |
 | Mannschaft | Mannschaftsnummer je Verein und Disziplin oder leer |
 
-Einstellungen (bis der Testimport sie klärt): Trennzeichen (`;`, `,`, Tab), Zeichensatz
-(Windows-1252, UTF-8, UTF-8 mit BOM), Kopfzeile, ganze Ringe, Feld „Verband“. Zeilenende
-CRLF, Felder mit Trennzeichen oder Anführungszeichen werden in Anführungszeichen gesetzt.
-Bogen wird nicht exportiert. Umfang: gesamt oder eine Disziplin. Dateiname
-`david21-km<Jahr>-<alle|Kennzahl>.csv`. Sortierung: Kennzahl, Startklasse, Verein, Name.
+Tab-getrennt, Windows-1252, Kopfzeile, Zeilenende CRLF; Felder mit Tab oder
+Anführungszeichen werden in Anführungszeichen gesetzt. Bogen wird nicht exportiert.
+Sortierung: Kennzahl, Startklasse, Verein, Name.
 
 Kennzahlen mit Buchstaben (1.56S, 1.58 O, 2.03 F) werden unverändert übernommen
 (1.56S.10); ob DAVID sie so erwartet, klärt der Testimport.

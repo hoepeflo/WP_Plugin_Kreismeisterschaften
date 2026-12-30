@@ -155,6 +155,9 @@ final class VerarbeitungTest extends IntegrationTestCase {
 		$this->assertStringNotContainsString('name="ids[]"', $html);
 		$this->assertStringNotContainsString('als verarbeitet markieren', $html);
 		$this->assertEquals($vorher, (new EinzelmeldungRepository())->by_sportjahr($this->sid), 'Ansehen ändert nichts');
+
+		(new VereinRepository())->update((int) $this->verein['id'], ['ist_test' => true]);
+		$this->assertCount(0, $service->liste($entwurf), 'Entwürfe von Testvereinen fehlen');
 	}
 
 	public function test_referent_rechte_serverseitig(): void {

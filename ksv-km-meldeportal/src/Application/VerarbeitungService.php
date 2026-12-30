@@ -34,7 +34,8 @@ final class VerarbeitungService {
 	}
 
 	/**
-	 * Gefilterte Einzelmeldungen (kombinierbar), nur im Zuständigkeitsbereich des Benutzers.
+	 * Gefilterte Einzelmeldungen (kombinierbar), nur im Zuständigkeitsbereich des Benutzers,
+	 * ohne Testvereine.
 	 * Standard: nur eingereichte Vereinsmeldungen. Mit status = FILTER_ENTWURF umgekehrt nur
 	 * die noch nicht abgesendeten, unabhängig vom Verarbeitungsstatus (nur zum Ansehen).
 	 *
@@ -59,6 +60,9 @@ final class VerarbeitungService {
 		$nur_entwuerfe = ($filter['status'] ?? '') === self::FILTER_ENTWURF;
 		$out = [];
 		foreach ($this->einzel->by_sportjahr($this->sportjahr_id) as $em) {
+			if (!empty($vereine[ (int) $em['verein_id'] ]['ist_test'])) {
+				continue;
+			}
 			$d = $rw->disziplin((int) $em['disziplin_id']);
 			if ($d === null || !Rechte::zustaendig($d)) {
 				continue;

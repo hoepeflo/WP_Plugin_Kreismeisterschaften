@@ -25,7 +25,7 @@ final class VereinService {
 
 	/**
 	 * @param string[]  $adressen
-	 * @param bool|null $test Testverein (nicht in der öffentlichen Meldungsübersicht, kein Beleg); null = unverändert
+	 * @param bool|null $test Testverein (aus allen Auswertungen heraus); null = unverändert
 	 * @throws \RuntimeException
 	 */
 	public function speichern(int $id, string $name, string $vn_nummer, array $adressen, bool $aktiv, string $notiz = '', ?bool $test = null): int {

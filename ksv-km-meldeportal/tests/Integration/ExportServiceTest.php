@@ -32,7 +32,6 @@ final class ExportServiceTest extends IntegrationTestCase {
 		(new \KSV\KMM\Infrastructure\Repository\RegelRepository())->insert(['sportjahr_id' => $sid, 'disziplin_id' => $bogen_id, 'klasse_id' => (int) $k10['id'], 'einzel_modus' => 'eigen', 'updated_at' => '2026-01-01 00:00:00']);
 		RegelwerkLader::cache_leeren();
 		add_filter('pre_wp_mail', static fn() => true);
-		\KSV\KMM\Support\Settings::update(['csv_trennzeichen' => ';', 'csv_zeichensatz' => 'windows-1252', 'csv_ganze_ringe_format' => 'ganz', 'csv_verband_modus' => 'vn_nummer', 'csv_kopfzeile' => true]);
 
 		$anlegen = function (string $name, string $vn, bool $einreichen) use ($sid): void {
 			$vid = (new VereinService())->speichern(0, $name, $vn, [strtolower($vn) . '@example.org'], true);
@@ -81,17 +80,17 @@ final class ExportServiceTest extends IntegrationTestCase {
 		$alle = $service->zeilen($sid, null, null, false, false);
 		$this->assertCount(13, $alle, 'mit Entwurf und Bogen: Fertig 7 (3×1.10, 2×1.22, 1.12, 6.10) + Entwurf 6');
 
-		$csv = $service->david($sid, null, true);
-		$text = iconv('Windows-1252', 'UTF-8', $csv['inhalt']);
-		$this->assertStringContainsString("Kennzahl;Name;Vorname", $text);
-		$this->assertStringContainsString("1.10.12;Müller;Hans;11111;11111;SV Fertig;389,4;15.06.1985;111110001;0;0;1", $text);
-		$this->assertStringContainsString("1.22.10;Ärger;Ömer;11111;11111;SV Fertig;;01.01.1990;111110002;0;0;", $text);
-		$this->assertSame(6, $csv['zeilen']);
-		$this->assertSame('david21-km2027-alle.csv', $csv['dateiname']);
+		$txt = $service->david($sid, [], true, ExportService::AUFTEILUNG_GESAMT);
+		$text = iconv('Windows-1252', 'UTF-8', $txt['inhalt']);
+		$this->assertStringContainsString("Kennzahl\tName\tVorname", $text);
+		$this->assertStringContainsString("1.10.12\tMüller\tHans\t11111\t11111\tSV Fertig\t389,4\t15.06.1985\t111110001\t\t0\t1", $text);
+		$this->assertStringContainsString("1.22.10\tÄrger\tÖmer\t11111\t11111\tSV Fertig\t\t01.01.1990\t111110002\t\t0\t", $text);
+		$this->assertSame(6, $txt['zeilen']);
+		$this->assertSame('Meldungen-alle-km2027.txt', $txt['dateiname']);
 
-		$nur_lg = $service->david($sid, RegelwerkLader::engine($sid)->regelwerk()->disziplin_nach_kennzahl('1.10')->id, true);
+		$nur_lg = $service->david($sid, [RegelwerkLader::engine($sid)->regelwerk()->disziplin_nach_kennzahl('1.10')->id], true, ExportService::AUFTEILUNG_GESAMT);
 		$this->assertSame(3, $nur_lg['zeilen']);
-		$this->assertSame('david21-km2027-1.10.csv', $nur_lg['dateiname']);
+		$this->assertSame('Meldungen-alle-km2027-1.10.txt', $nur_lg['dateiname']);
 
 		$exporte = (new ExportRepository())->by_sportjahr($sid);
 		$this->assertCount(2, $exporte);
@@ -110,7 +109,7 @@ final class ExportServiceTest extends IntegrationTestCase {
 		$this->assertStringContainsString('M1', $html);
 		$this->assertStringContainsString('Herren I <span class="klein">(Herren II)</span>', $html, 'Startklasse mit eigentlicher Klasse');
 		if (\KSV\KMM\Application\Pdf::verfuegbar()) {
-			$r = $listen->erzeugen($sid, 'gruppe', null, 'freihand', PdfMeldelisten::GRUPPIERUNG_VEREIN, true);
+			$r = $listen->erzeugen($sid, 'gruppe', [], 'freihand', PdfMeldelisten::GRUPPIERUNG_VEREIN, true);
 			$this->assertStringStartsWith('%PDF', $r['inhalt']);
 			$this->assertSame('meldeliste-km2027-freihand-nach-verein.pdf', $r['dateiname']);
 		}

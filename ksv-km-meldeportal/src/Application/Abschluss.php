@@ -84,16 +84,16 @@ final class Abschluss {
 	public function pruefen(int $sportjahr_id): array {
 		$sj = $this->sportjahr($sportjahr_id);
 		$hinweise = [];
-		$meldungen = new MeldungRepository();
+		// Testvereine zählen nicht mit; ihre Daten werden beim Abschluss trotzdem mitbehandelt.
+		$test = (new VereinRepository())->test_ids();
+		$meldungen = array_diff_key((new MeldungRepository())->by_sportjahr($sportjahr_id), $test);
 		$eingereicht = 0;
 		$entwurf = [];
 		$vereine = [];
-		$ist_test = [];
 		foreach ((new VereinRepository())->all() as $v) {
 			$vereine[ (int) $v['id'] ] = (string) $v['name'];
-			$ist_test[ (int) $v['id'] ] = !empty($v['ist_test']);
 		}
-		foreach ($meldungen->by_sportjahr($sportjahr_id) as $vid => $m) {
+		foreach ($meldungen as $vid => $m) {
 			if (in_array((string) $m['status'], [MeldungRepository::STATUS_ENTWURF, MeldungRepository::STATUS_OFFEN], true)) {
 				$entwurf[] = $vereine[ $vid ] ?? ('#' . $vid);
 				continue;
@@ -108,8 +108,8 @@ final class Abschluss {
 			$belege[ (int) $b['verein_id'] ] = true;
 		}
 		$ohne_beleg = [];
-		foreach ($meldungen->by_sportjahr($sportjahr_id) as $vid => $m) {
-			if (!in_array((string) $m['status'], [MeldungRepository::STATUS_ENTWURF, MeldungRepository::STATUS_OFFEN], true) && !isset($belege[ $vid ]) && empty($ist_test[ $vid ])) {
+		foreach ($meldungen as $vid => $m) {
+			if (!in_array((string) $m['status'], [MeldungRepository::STATUS_ENTWURF, MeldungRepository::STATUS_OFFEN], true) && !isset($belege[ $vid ])) {
 				$ohne_beleg[] = $vereine[ $vid ] ?? ('#' . $vid);
 			}
 		}
@@ -129,7 +129,7 @@ final class Abschluss {
 		if ($tage_offen > 0) {
 			$hinweise[] = sprintf('%d Wettkampftag(e) sind noch nicht veröffentlicht.', $tage_offen);
 		}
-		$starter = count((new EinzelmeldungRepository())->by_sportjahr($sportjahr_id));
+		$starter = count(array_filter((new EinzelmeldungRepository())->by_sportjahr($sportjahr_id), static fn(array $em): bool => !isset($test[ (int) $em['verein_id'] ])));
 		if ($sj['abgeschlossen_am'] !== null) {
 			$hinweise[] = sprintf('Das Sportjahr ist bereits am %s abgeschlossen worden.', Clock::format_local((string) $sj['abgeschlossen_am']));
 		}
