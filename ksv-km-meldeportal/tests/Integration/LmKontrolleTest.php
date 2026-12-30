@@ -91,5 +91,19 @@ final class LmKontrolleTest extends IntegrationTestCase {
 		LmKontrolle::abhaken($sid, $neu['stand']);
 		LmKontrolle::zuruecknehmen($sid);
 		$this->assertNull(LmKontrolle::pruefen($sid)['vermerk']);
+
+		// Testvereine fehlen in der Kontrolle und im Entwurfsfilter von „Meldungen prüfen“.
+		$vereine = new VereinRepository();
+		$vereine->update($vid, ['ist_test' => true]);
+		$this->assertSame([0, []], [LmKontrolle::pruefen($sid)['gesamt'], LmKontrolle::pruefen($sid)['vereine']]);
+		$this->assertStringNotContainsString($punkt, self::seite([UebersichtPage::class, 'render']));
+		$this->assertStringNotContainsString('SV Test', self::seite([ExportPage::class, 'render']));
+		$meldungen = new \KSV\KMM\Infrastructure\Repository\MeldungRepository();
+		$meldungen->update((int) $meldungen->by_verein($vid, $sid)['id'], ['status' => 'entwurf']);
+		$pruefung = new \KSV\KMM\Application\VerarbeitungService($sid);
+		$filter = ['status' => \KSV\KMM\Application\VerarbeitungService::FILTER_ENTWURF];
+		$this->assertCount(0, $pruefung->liste($filter));
+		$vereine->update($vid, ['ist_test' => false]);
+		$this->assertCount(2, $pruefung->liste($filter));
 	}
 }
