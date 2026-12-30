@@ -55,8 +55,8 @@
 .kmm-erg-info-titel small { display: block; margin-top: 2px; color: var(--leise); font-size: 13px; font-weight: 400; }
 .kmm-erg-info-format { flex: none; color: var(--leise); font-size: 13px; }
 .kmm-erg-infogruppe.is-breit { grid-column: 1 / -1; }
-.kmm-erg-infogruppe.is-breit ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1px; background: var(--rand); }
-.kmm-erg-infogruppe.is-breit li { border: 0; background: #fff; }
+.kmm-erg-infogruppe.is-breit ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+.kmm-erg-infogruppe.is-breit li { border: 0; box-shadow: 1px 1px 0 var(--rand); }
 .kmm-erg-infogruppe.is-breit a { height: 100%; }
 
 /* Filter und Suche */
