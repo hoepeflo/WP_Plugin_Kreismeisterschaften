@@ -24,6 +24,7 @@ final class Dokumente {
 	public const TYP_DISZIPLINENPLAN  = 'disziplinenplan';
 	public const TYP_JAHRGANGSTABELLE = 'jahrgangstabelle';
 	public const TYP_TERMINPLAN       = 'terminplan';
+	public const TYP_MELDESTAND       = 'meldestand';
 	public const TYP_KATEGORIE        = 'kategorie';
 	public const TYP_LICHT            = 'licht';
 
@@ -47,6 +48,7 @@ final class Dokumente {
 			self::TYP_DISZIPLINENPLAN  => __('Disziplinenplan', 'ksv-km-meldeportal'),
 			self::TYP_JAHRGANGSTABELLE => __('Jahrgangstabelle', 'ksv-km-meldeportal'),
 			self::TYP_TERMINPLAN       => __('Terminplan', 'ksv-km-meldeportal'),
+			self::TYP_MELDESTAND       => __('Meldestand der Vereine', 'ksv-km-meldeportal'),
 			self::TYP_KATEGORIE        => __('Ausschreibung einer Sparte', 'ksv-km-meldeportal'),
 			self::TYP_LICHT            => __('Lichtschießen', 'ksv-km-meldeportal'),
 		];

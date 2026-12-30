@@ -99,7 +99,7 @@ Entscheidungen von Florian Höper vom 22.11.2026:
 | Dateizugriff, Sicherung statt Löschen | `src/Infrastructure/Ergebnisablage.php` |
 | Hochladen, Status, Klärung | `src/Application/Ergebnisse/ErgebnisService.php` |
 | Archiv einlesen (Katalog, Jahre, Licht, Ausschreibungen) | `src/Application/Ergebnisse/ErgebnisArchiv.php` |
-| Ausschreibungen und Unterlagen | `src/Application/Ergebnisse/Dokumente.php` |
+| Infos und Downloads (Ausschreibungen, Pläne, Links) | `src/Application/Ergebnisse/Dokumente.php`, Gruppen und Formate: `src/Domain/Ergebnis/Infobereich.php` |
 | Testjahr entfernen | `src/Application/Ergebnisse/Testjahr.php` |
 | Backend „KM-Portal → Ergebnisse“ | `src/Admin/ErgebnissePage.php`, `assets/admin/ergebnisse.css` |
 | Öffentliche Anzeige | `src/Http/ErgebnisFrontend.php`, `assets/frontend/ergebnisse.css` |

@@ -141,6 +141,18 @@ final class Migrator {
 	}
 
 	/**
+	 * Version 10 (Infos und Downloads): Die Gruppe eines Eintrags folgt aus seiner Art.
+	 * Disziplinenpläne einzelner Sparten waren bisher als „Ausschreibung einer Sparte“
+	 * erfasst, der Link auf die Meldungsübersicht als „Allgemeine Ausschreibung“.
+	 */
+	private static function step_10(): void {
+		global $wpdb;
+		$table = Schema::table('dokument', $wpdb->prefix);
+		$wpdb->query("UPDATE {$table} SET typ = 'disziplinenplan', kategorie = NULL WHERE typ = 'kategorie' AND titel LIKE 'Disziplinenplan%'"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query("UPDATE {$table} SET typ = 'meldestand', titel = '' WHERE typ = 'ausschreibung' AND (titel = 'Kontrollseite Meldungen' OR page_id IN (SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_content LIKE '%[kmm\\_meldungen%'))"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	/**
 	 * Status aller Tabellen für die Systemseite.
 	 *
 	 * @return array<string, bool> Tabellenname => existiert.
