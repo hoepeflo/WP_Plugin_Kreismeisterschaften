@@ -54,20 +54,26 @@ Route `/km-meldung/` nach Anmeldung per Zugangslink: vier Schritte Schützen, Me
 | Seite | Inhalt |
 |---|---|
 | Übersicht | Statusübersicht aller Vereine (Offen/Entwurf/Eingereicht, Einzelmeldungen, Mannschaften, fehlende Ergebnisse, Konflikte, Startgeld, Zugang), Details je Verein, Erinnerung jetzt senden |
-| Verarbeitung | Verarbeitungsstatus je Einzelmeldung (ungeprüft / verarbeitet / nicht startberechtigt mit Grund), Filter nach Verein, Gruppe, Disziplin, Status; Sammelaktion; Referenten nur im Zuständigkeitsbereich |
-| Export | DAVID21-CSV (gesamt / je Disziplin, Format einstellbar) und PDF-Meldelisten (Umfang, Gruppierung), Export-Protokoll |
-| Protokoll | Änderungsprotokoll (wer, wann, was) mit Filtern nach Sportjahr, Verein, Akteur und Text |
-| Sicherung | Verschlüsselte externe Sicherung aller Daten (täglich im Zeitraum, nach Meldungen und Startplan-Freigaben), Schlüsselpaar, Wiederherstellung (`docs/SICHERUNG.md`) |
-| System | Schema-Version, Tabellen, Cron, Migration erneut ausführen |
-| Sportjahre | anlegen (mit Klassensatz nach Konzept 4.1), Meldebeginn/-schluss/Erinnerung, aktivieren, ins Folgejahr kopieren, löschen |
 | Vereine | Name, VN-Nummer, mehrere Adressen, aktiv; Zugangslink senden (einzeln / alle), aktuellen Vereinslink kopieren (Support), Linkstatus, Mailstatus |
-| Stammdaten | je Sportjahr: Klassen, Disziplinen, Regelmatrix je Disziplin, Startgeldtarife |
-| Import / Export | Regeltabelle als JSON (Format siehe `docs/REGELTABELLE-FORMAT.md`) |
-| Einstellungen | Route, offene Punkte aus Konzept 13 (Nicht-Meldung, FITASC, CSV-Format …), Mail-Absender |
-| Referenten | beliebige WordPress-Benutzer mit Rechten und Zuständigkeit (Gruppe/Disziplin) |
-| Schießstände | Stammdaten mit Standgruppen; am Wettkampftag nur noch ankreuzen |
-| Wettkampftage | Einheiten, Durchgänge, Zulassungen, Freigabe, Restverteilung, Startplan-Matrix mit Verschieben per Ziehen oder zwei Klicks, Veröffentlichung, PDF-Startplan |
+| Meldungen prüfen | Verarbeitungsstatus je Einzelmeldung (ungeprüft / verarbeitet / nicht startberechtigt mit Grund), Filter nach Verein, Gruppe, Disziplin, Status; Sammelaktion; Referenten nur im Zuständigkeitsbereich |
+| Meldelisten und Export | DAVID21-CSV (gesamt / je Disziplin, Format einstellbar) und PDF-Meldelisten (Umfang, Gruppierung), Export-Protokoll |
 | Belege | Buchhaltungsbelege je Verein (Startgeldpositionen, PDF) |
+| Wettkampftage | Einheiten, Durchgänge, Zulassungen, Freigabe, Restverteilung, Startplan-Matrix mit Verschieben per Ziehen oder zwei Klicks, Veröffentlichung, PDF-Startplan |
+| Schießstände | Stammdaten mit Standgruppen; am Wettkampftag nur noch ankreuzen |
+| Infos und Downloads | Ausschreibungen, Pläne und Links je Jahr, gruppiert wie auf der öffentlichen KM-Seite |
+| Ergebnisse | Ergebnisse hochladen (je Platz oder viele Dateien), Archiv (`docs/ERGEBNISSE-INTEGRATION.md`) |
+| Sportjahre | anlegen (mit Klassensatz nach Konzept 4.1), Meldebeginn/-schluss/Erinnerung, aktivieren, ins Folgejahr kopieren, löschen |
+| Disziplinen und Regeln | je Sportjahr: Klassen, Disziplinen, Regelmatrix je Disziplin, Startgeldtarife |
+| Disziplinen und Regeln → Import / Export | Regeltabelle als JSON (Format siehe `docs/REGELTABELLE-FORMAT.md`) |
+| Einstellungen | Route, offene Punkte aus Konzept 13 (Nicht-Meldung, FITASC, CSV-Format …), Mail-Absender |
+| Einstellungen → Ergebnisseite | Ergebnisordner, Seite, Adresspräfix, Schalter „Anzeige übernehmen“ |
+| Einstellungen → Referenten | beliebige WordPress-Benutzer mit Rechten und Zuständigkeit (Gruppe/Disziplin) |
+| Protokoll und Sicherung | Änderungsprotokoll (wer, wann, was) mit Filtern nach Sportjahr, Verein, Akteur und Text |
+| Protokoll und Sicherung → Sicherung | Verschlüsselte externe Sicherung aller Daten (täglich im Zeitraum, nach Meldungen und Startplan-Freigaben), Schlüsselpaar, Wiederherstellung (`docs/SICHERUNG.md`) |
+| Protokoll und Sicherung → System | Schema-Version, Tabellen, Cron, Migration erneut ausführen |
+
+Seiten mit „→“ haben keinen eigenen Menüpunkt, sondern sind über die Reiter der genannten
+Seite erreichbar (`Menu::UNTERSEITEN`).
 
 ## App-Schnittstelle
 

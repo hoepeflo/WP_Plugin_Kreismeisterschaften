@@ -62,7 +62,7 @@ Zufallswerte: `php -r 'echo bin2hex(random_bytes(24)), "\n";'`
 
 ### 2. KM-Portal
 
-1. **KM-Portal → Sicherung → Schlüsselpaar erzeugen.** Der private Schlüssel wird genau einmal
+1. **KM-Portal → Protokoll und Sicherung → Sicherung → Schlüsselpaar erzeugen.** Der private Schlüssel wird genau einmal
    angezeigt: in den Passwort-Manager kopieren und für den Notfall-Umschlag ausdrucken.
 2. Briefkasten-Adresse (`https://…/kmm-briefkasten/index.php`) und Zugangsschlüssel
    (`einwurf_token`) eintragen, Zeitraum und Uhrzeit setzen, „Automatisch sichern“ anhaken.
@@ -78,8 +78,8 @@ Für das Vorstandsmitglied ausdrucken und verschlossen hinterlegen:
 
 ## Wiederherstellung
 
-1. Sicherung herunterladen: Download-Seite des Briefkastens oder KM-Portal → Sicherung.
-2. KM-Portal → Sicherung → „Sicherung einspielen“: Datei und privaten Schlüssel angeben, ohne
+1. Sicherung herunterladen: Download-Seite des Briefkastens oder KM-Portal → Protokoll und Sicherung → Sicherung.
+2. KM-Portal → Protokoll und Sicherung → Sicherung → „Sicherung einspielen“: Datei und privaten Schlüssel angeben, ohne
    Haken absenden. Die Vorschau zeigt Stand, Vereine, Meldungen und Schützen.
 3. Datei und Schlüssel erneut angeben, Haken setzen, absenden. Das Plugin sichert zuerst den
    aktuellen Stand (`…-vor-wiederherstellung`), leert dann alle in der Datei enthaltenen

@@ -270,6 +270,19 @@ document.querySelectorAll(".kmm-dis-auswahl").forEach(function(box){
 })();</script>';
 	}
 
+	/**
+	 * Reiterleiste, auch über mehrere Seiten hinweg (z. B. Einstellungen und Referenten).
+	 *
+	 * @param array<int|string, array{0: string, 1: string}> $reiter Schlüssel => [Beschriftung, Adresse]
+	 */
+	protected static function reiterleiste(array $reiter, string $aktiv, string $label, string $klasse = ''): void {
+		echo '<nav class="nav-tab-wrapper ' . esc_attr($klasse) . '" aria-label="' . esc_attr($label) . '">';
+		foreach ($reiter as $k => [$text, $url]) {
+			echo '<a class="nav-tab' . ($k === $aktiv ? ' nav-tab-active' : '') . '"' . ($k === $aktiv ? ' aria-current="page"' : '') . ' href="' . esc_url($url) . '">' . esc_html($text) . '</a>';
+		}
+		echo '</nav>';
+	}
+
 	/** Benutzer-Option: zuletzt gewähltes Sportjahr, gilt seitenübergreifend. */
 	public const USER_META_SPORTJAHR = 'kmm_sportjahr';
 

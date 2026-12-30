@@ -251,7 +251,7 @@ final class UebersichtPage extends AdminPage {
 			}
 		}
 		$phasen = [
-			['Vorbereitung', $aktuell > 0 ? __('erledigt', 'ksv-km-meldeportal') : ($sportjahr['meldung_beginn'] !== null ? sprintf(__('Meldestart %s', 'ksv-km-meldeportal'), Clock::format_local((string) $sportjahr['meldung_beginn'], 'd.m.Y')) : __('Stammdaten und Termine', 'ksv-km-meldeportal')), Menu::url(StammdatenPage::SLUG, ['sportjahr' => $sid])],
+			['Vorbereitung', $aktuell > 0 ? __('erledigt', 'ksv-km-meldeportal') : ($sportjahr['meldung_beginn'] !== null ? sprintf(__('Meldestart %s', 'ksv-km-meldeportal'), Clock::format_local((string) $sportjahr['meldung_beginn'], 'd.m.Y')) : __('Regeln und Termine', 'ksv-km-meldeportal')), Menu::url(StammdatenPage::SLUG, ['sportjahr' => $sid])],
 			['Meldephase', $melde_info, Menu::url(SportjahrePage::SLUG, ['edit' => $sid])],
 			['Verarbeitung', $aktuell >= 2 ? sprintf(__('%1$d von %2$d verarbeitet', 'ksv-km-meldeportal'), $verarbeitet, $eingereicht) : __('nach Meldeschluss', 'ksv-km-meldeportal'), Menu::url(VerarbeitungPage::SLUG, ['sportjahr' => $sid])],
 			['Startplan', $tage === [] ? __('noch keine Wettkampftage', 'ksv-km-meldeportal') : ($freigegeben > 0 ? sprintf(_n('%1$d Wettkampftag, %2$d freigegeben', '%1$d Wettkampftage, %2$d freigegeben', count($tage), 'ksv-km-meldeportal'), count($tage), $freigegeben) : sprintf(_n('%d Wettkampftag', '%d Wettkampftage', count($tage), 'ksv-km-meldeportal'), count($tage))), Menu::url(WettkampftagePage::SLUG, ['sportjahr' => $sid])],
@@ -337,7 +337,7 @@ final class UebersichtPage extends AdminPage {
 			$punkte[] = ['warn', sprintf(_n('%d Meldung ohne Ergebnis', '%d Meldungen ohne Ergebnis', (int) $summe['ohne_ergebnis'], 'ksv-km-meldeportal'), (int) $summe['ohne_ergebnis']), $namen('ohne_ergebnis'), self::link_button($liste, __('Anzeigen', 'ksv-km-meldeportal'))];
 		}
 		if ($meldephase === 'geschlossen' && (int) $summe['eingereicht'] > 0 && !$referent) {
-			$punkte[] = ['info', sprintf(_n('%d Meldung wartet auf Verarbeitung', '%d Meldungen warten auf Verarbeitung', (int) $summe['eingereicht'], 'ksv-km-meldeportal'), (int) $summe['eingereicht']), __('Prüfen und für den Startplan übernehmen', 'ksv-km-meldeportal'), self::link_button(Menu::url(VerarbeitungPage::SLUG, ['sportjahr' => $sid]), __('Zur Verarbeitung', 'ksv-km-meldeportal'), true)];
+			$punkte[] = ['info', sprintf(_n('%d Meldung wartet auf Verarbeitung', '%d Meldungen warten auf Verarbeitung', (int) $summe['eingereicht'], 'ksv-km-meldeportal'), (int) $summe['eingereicht']), __('Prüfen und für den Startplan übernehmen', 'ksv-km-meldeportal'), self::link_button(Menu::url(VerarbeitungPage::SLUG, ['sportjahr' => $sid]), __('Meldungen prüfen', 'ksv-km-meldeportal'), true)];
 		}
 		if (!$referent) {
 			$offen_aend = (new \KSV\KMM\Infrastructure\Repository\AenderungRepository())->offen_je_sportjahr($sid);

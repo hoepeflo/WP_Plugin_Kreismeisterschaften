@@ -53,8 +53,9 @@ final class ReferentenPage extends AdminPage {
 	public static function render(): void {
 		self::require_manage();
 		echo '<div class="wrap kmm-admin">';
-		Menu::page_header(__('Referenten', 'ksv-km-meldeportal'));
+		Menu::page_header(__('Einstellungen', 'ksv-km-meldeportal'));
 		self::show_notices();
+		SettingsPage::reiter(self::SLUG);
 		$service = new ReferentService();
 		$edit = isset($_GET['edit']) ? (int) $_GET['edit'] : 0;
 		$neu = isset($_GET['neu']);

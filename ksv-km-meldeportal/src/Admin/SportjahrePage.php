@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace KSV\KMM\Admin;
 
 use KSV\KMM\Application\Abschluss;
+use KSV\KMM\Application\Ergebnisse\Testjahr;
 use KSV\KMM\Application\SportjahrService;
 use KSV\KMM\Infrastructure\Repository\SportjahrRepository;
 use KSV\KMM\Support\Clock;
@@ -71,8 +72,11 @@ final class SportjahrePage extends AdminPage {
 				case 'oeffnen':
 					(new Abschluss())->oeffnen(self::post_int('id'));
 					self::redirect(__('Sportjahr wieder geöffnet.', 'ksv-km-meldeportal'), 'success', ['abschluss' => self::post_int('id')]);
+				case 'testjahr_entfernen':
+					$r = (new Testjahr())->entfernen(self::post_int('sportjahr_id'), self::post_str('bestaetigung', 10));
+					self::redirect(sprintf(__('Testjahr entfernt. Sicherung: %s', 'ksv-km-meldeportal'), $r['sicherung']));
 			}
-		} catch (\RuntimeException $e) {
+		} catch (\RuntimeException | \InvalidArgumentException $e) {
 			self::redirect($e->getMessage(), 'error');
 		}
 	}
@@ -132,7 +136,7 @@ final class SportjahrePage extends AdminPage {
 				echo '<td>' . implode(' ', $status) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				echo '<td class="kmm-actions">';
 				echo '<a class="button button-small" href="' . esc_url(self::url(['edit' => $id])) . '">' . esc_html__('Bearbeiten', 'ksv-km-meldeportal') . '</a> ';
-				echo '<a class="button button-small" href="' . esc_url(Menu::url(StammdatenPage::SLUG, ['sportjahr' => $id])) . '">' . esc_html__('Stammdaten', 'ksv-km-meldeportal') . '</a> ';
+				echo '<a class="button button-small" href="' . esc_url(Menu::url(StammdatenPage::SLUG, ['sportjahr' => $id])) . '">' . esc_html__('Disziplinen und Regeln', 'ksv-km-meldeportal') . '</a> ';
 				if (!$row['ist_aktiv']) {
 					self::form_open('aktivieren', 'class="kmm-inline-form"');
 					echo '<input type="hidden" name="id" value="' . $id . '">';
@@ -165,7 +169,33 @@ final class SportjahrePage extends AdminPage {
 		echo '</table>';
 		submit_button(__('Sportjahr anlegen', 'ksv-km-meldeportal'));
 		echo '</form>';
+		self::testjahr();
 		echo '</div>';
+	}
+
+	private static function testjahr(): void {
+		$kandidaten = Testjahr::kandidaten();
+		if ($kandidaten === []) {
+			return;
+		}
+		$t = new Testjahr();
+		foreach ($kandidaten as $sj) {
+			$n = $t->zaehlen((int) $sj['id']);
+			echo '<div class="kmm-phase"><h2>' . esc_html(sprintf(__('Testjahr entfernen: %s', 'ksv-km-meldeportal'), (string) $sj['bezeichnung'])) . '</h2>';
+			echo '<p>' . esc_html(sprintf(__('Entfernt das Sportjahr mit allen Meldungen, Wettkampftagen, Buchungen, Belegen, Zugängen und dem Protokoll dieses Jahres sowie Schützen, die nur hier vorkommen. Die Ergebnis-Dateien im Ordner km_%d bleiben unberührt. Vorher wird alles als JSON in den geschützten Archivordner gesichert.', 'ksv-km-meldeportal'), (int) $sj['jahr'])) . '</p>';
+			$teile = [];
+			foreach ($n as $tabelle => $anzahl) {
+				if ($anzahl > 0) {
+					$teile[] = $tabelle . ': ' . $anzahl;
+				}
+			}
+			echo '<p class="description">' . esc_html(implode(' · ', $teile)) . '</p>';
+			self::form_open('testjahr_entfernen');
+			echo '<input type="hidden" name="sportjahr_id" value="' . (int) $sj['id'] . '">';
+			echo '<label>' . esc_html(sprintf(__('Zur Bestätigung das Jahr %d eintippen:', 'ksv-km-meldeportal'), (int) $sj['jahr'])) . ' <input type="text" name="bestaetigung" size="6" autocomplete="off" required></label> ';
+			submit_button(__('Testjahr endgültig entfernen', 'ksv-km-meldeportal'), 'delete', '', false);
+			echo '</form></div>';
+		}
 	}
 
 	/**

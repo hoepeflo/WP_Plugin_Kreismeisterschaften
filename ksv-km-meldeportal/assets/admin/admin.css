@@ -543,6 +543,7 @@
 
 /* ----- Reiter in Formularen (Einstellungen, UX-Review B7) -------------------------------- */
 .kmm-admin .kmm-reiter-nav { margin: 14px 0 6px; }
+.kmm-admin > .kmm-reiter-nav { margin-bottom: 14px; }
 .kmm-admin .kmm-reiter-inhalt > h2 { margin-top: 18px; }
 .kmm-admin .kmm-reiter-aktiv .kmm-reiter-inhalt > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .kmm-admin .kmm-reiter-aktiv .kmm-reiter-inhalt > .description { margin-top: 12px; }

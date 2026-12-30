@@ -1,14 +1,13 @@
 <?php
 /**
- * Backend: Ergebnisse und Ausschreibungen (übernommen aus dem bisherigen Ergebnis-Plugin).
+ * Backend: Ergebnisse (übernommen aus dem bisherigen Ergebnis-Plugin).
  *
  * Reiter:
  *   - Hochladen: Plätze aus dem Disziplinplan des Jahres, je Platz hochladen, oder viele
  *     Dateien (auch ZIP) auf einmal ablegen und nach Dateinamen zuordnen lassen.
- *   - Archiv & Klärung: alte Jahre einlesen (Probelauf zuerst), offene Dateien benennen.
- *   - Ausschreibungen: Unterlagen je Jahr.
- *   - Einstellungen (nur Admin): Ablageort, Seite, Adresse, Schalter „Anzeige übernehmen“.
- *   - Testjahr (nur Admin, nur solange es eins gibt).
+ *   - Archiv: alte Jahre einlesen (Probelauf zuerst), offene Dateien benennen.
+ *
+ * Unterlagen und Links stehen in InfosPage, die Einstellungen in ErgebnisseitePage.
  *
  * Hochladen und Verwalten darf, wer das Recht „Ergebnisse hochladen“ hat (Admin immer).
  *
@@ -19,26 +18,23 @@ declare(strict_types=1);
 
 namespace KSV\KMM\Admin;
 
-use KSV\KMM\Application\Ergebnisse\Dokumente;
 use KSV\KMM\Application\Ergebnisse\ErgebnisArchiv;
 use KSV\KMM\Application\Ergebnisse\ErgebnisService;
-use KSV\KMM\Application\Ergebnisse\Testjahr;
 use KSV\KMM\Auth\Rechte;
 use KSV\KMM\Domain\Ergebnis\Kategorie;
 use KSV\KMM\Domain\Ergebnis\Platz;
 use KSV\KMM\Domain\Ergebnis\UploadZuordnung;
 use KSV\KMM\Infrastructure\Repository\ErgebnisRepository;
-use KSV\KMM\Infrastructure\Repository\SportjahrRepository;
 use KSV\KMM\Support\ErgebnisEinstellungen;
 
-final class ErgebnissePage extends AdminPage {
+final class ErgebnissePage extends KmSeitePage {
 
 	public const SLUG = 'kmm-ergebnisse';
 
 	private const BERICHT_KEY = 'kmm_erg_bericht_';
 
 	/** Aktionen, die nur Administratoren ausführen. */
-	private const NUR_ADMIN = ['archiv_probelauf', 'archiv_einlesen', 'einstellungen', 'testjahr_entfernen'];
+	private const NUR_ADMIN = ['archiv_probelauf', 'archiv_einlesen'];
 
 	protected static function verify(): void {
 		$admin = in_array(self::action(), self::NUR_ADMIN, true);
@@ -46,6 +42,23 @@ final class ErgebnissePage extends AdminPage {
 			wp_die(esc_html__('Keine Berechtigung.', 'ksv-km-meldeportal'));
 		}
 		check_admin_referer('kmm_' . self::SLUG);
+	}
+
+	/** Alte Adressen der Reiter, die eigene Seiten geworden sind (Lesezeichen). */
+	public static function alte_adressen(): void {
+		if (!isset($_GET['page'], $_GET['tab']) || $_GET['page'] !== self::SLUG) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		$jahr = isset($_GET['jahr']) ? (int) $_GET['jahr'] : 0; // phpcs:ignore WordPress.Security.NonceVerification
+		$ziel = match ($_GET['tab']) { // phpcs:ignore WordPress.Security.NonceVerification
+			'dokumente'     => Menu::url(InfosPage::SLUG, $jahr > 0 ? ['jahr' => $jahr] : []),
+			'einstellungen' => Menu::url(ErgebnisseitePage::SLUG),
+			default         => '',
+		};
+		if ($ziel !== '') {
+			wp_safe_redirect($ziel);
+			exit;
+		}
 	}
 
 	public static function handle_post(): void {
@@ -97,93 +110,13 @@ final class ErgebnissePage extends AdminPage {
 					$bericht = (new ErgebnisArchiv())->einlesen($probe);
 					set_transient(self::BERICHT_KEY . get_current_user_id(), $bericht, HOUR_IN_SECONDS);
 					self::redirect($probe ? __('Probelauf fertig – es wurde nichts verändert.', 'ksv-km-meldeportal') : __('Archiv eingelesen.', 'ksv-km-meldeportal'), 'success', ['tab' => 'archiv'], 'bericht');
-				case 'dokument':
-					$dok = new Dokumente();
-					$quelle = self::post_str('quelle', 10);
-					$typ = self::post_str('typ', 20);
-					$kategorie = self::post_int_or_null('kategorie');
-					$titel = self::post_str('titel', 190);
-					$dok_id = self::post_int('id');
-					if ($dok_id > 0) {
-						$hat_datei = isset($_FILES['pdf']['error']) && (int) $_FILES['pdf']['error'] !== UPLOAD_ERR_NO_FILE;
-						if ($quelle === Dokumente::QUELLE_PDF && !$hat_datei) {
-							throw new \InvalidArgumentException(__('Bitte ein PDF auswählen oder „unverändert“ wählen.', 'ksv-km-meldeportal'));
-						}
-						$ziel_jahr = self::post_int('dok_jahr') ?: $jahr;
-						$dok->bearbeiten($dok_id, $ziel_jahr, $typ, $kategorie, $titel, $quelle, $quelle === Dokumente::QUELLE_SEITE ? (string) self::post_int('page_id') : self::post_str('url', 500), $quelle === Dokumente::QUELLE_PDF ? self::datei('pdf') : null);
-						self::redirect(__('Dokument gespeichert.', 'ksv-km-meldeportal'), 'success', ['tab' => 'dokumente', 'jahr' => $ziel_jahr]);
-					}
-					if ($quelle === Dokumente::QUELLE_PDF) {
-						$dok->hochladen($jahr, $typ, $kategorie, $titel, self::datei('pdf'));
-					} else {
-						$dok->anlegen($jahr, $typ, $kategorie, $titel, $quelle, $quelle === Dokumente::QUELLE_SEITE ? (string) self::post_int('page_id') : self::post_str('url', 500));
-					}
-					self::redirect(__('Dokument hinzugefügt.', 'ksv-km-meldeportal'), 'success', $zurueck);
-				case 'dokument_loeschen':
-					(new Dokumente())->loeschen(self::post_int('id'));
-					self::redirect(__('Dokument entfernt (die Datei bleibt in der Mediathek).', 'ksv-km-meldeportal'), 'success', $zurueck);
-				case 'dokument_schieben':
-					(new Dokumente())->verschieben(self::post_int('id'), self::post_int('richtung'));
-					self::redirect(__('Reihenfolge geändert.', 'ksv-km-meldeportal'), 'success', $zurueck);
-				case 'einstellungen':
-					ErgebnisEinstellungen::speichern([
-						'pfad'                => self::post_str('pfad', 500),
-						'url'                 => esc_url_raw(self::post_str('url', 500)),
-						'seite_id'            => self::post_int('seite_id'),
-						'slug'                => self::post_str('slug', 60),
-						'anzeige_uebernehmen' => self::post_bool('anzeige_uebernehmen'),
-					]);
-					update_option('kmm_ergebnisse_rewrite_flush', 1, false);
-					self::redirect(__('Einstellungen gespeichert.', 'ksv-km-meldeportal'), 'success', ['tab' => 'einstellungen']);
-				case 'testjahr_entfernen':
-					$r = (new Testjahr())->entfernen(self::post_int('sportjahr_id'), self::post_str('bestaetigung', 10));
-					self::redirect(sprintf(__('Testjahr entfernt. Sicherung: %s', 'ksv-km-meldeportal'), $r['sicherung']), 'success', ['tab' => 'archiv']);
 			}
 		} catch (\RuntimeException | \InvalidArgumentException $e) {
 			self::redirect($e->getMessage(), 'error', $zurueck);
 		}
 	}
 
-	/**
-	 * @return array{name: string, tmp_name: string, error: int}
-	 */
-	private static function datei(string $feld): array {
-		$f = $_FILES[ $feld ] ?? null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if (!is_array($f) || is_array($f['name'] ?? null)) {
-			throw new \InvalidArgumentException(__('Keine Datei ausgewählt.', 'ksv-km-meldeportal'));
-		}
-		return ['name' => (string) $f['name'], 'tmp_name' => (string) $f['tmp_name'], 'error' => (int) $f['error']];
-	}
-
 	// ----- Ausgabe ----------------------------------------------------------------------------
-
-	/**
-	 * Wählbare Jahre: Ordner im Ergebnisordner und Sportjahre ab 2027, neuestes zuerst.
-	 *
-	 * @return list<int>
-	 */
-	private static function jahre(ErgebnisService $service): array {
-		$jahre = $service->ablage()->jahre();
-		foreach ((new SportjahrRepository())->all() as $sj) {
-			if ((int) $sj['jahr'] >= ErgebnisService::ERSTES_PLANJAHR) {
-				$jahre[] = (int) $sj['jahr'];
-			}
-		}
-		$jahre = array_values(array_unique($jahre));
-		rsort($jahre);
-		return $jahre;
-	}
-
-	/**
-	 * @param list<int> $jahre
-	 */
-	private static function standardjahr(array $jahre): int {
-		$aktiv = (new SportjahrRepository())->aktiv();
-		if ($aktiv !== null && in_array((int) $aktiv['jahr'], $jahre, true)) {
-			return (int) $aktiv['jahr'];
-		}
-		return $jahre[0] ?? (int) gmdate('Y');
-	}
 
 	public static function render(): void {
 		if (!Rechte::darf_lesen()) {
@@ -197,10 +130,7 @@ final class ErgebnissePage extends AdminPage {
 			rsort($jahre);
 		}
 		$tab = isset($_GET['tab']) ? sanitize_key((string) $_GET['tab']) : 'hochladen'; // phpcs:ignore WordPress.Security.NonceVerification
-		$tabs = ['hochladen' => __('Hochladen', 'ksv-km-meldeportal'), 'archiv' => __('Archiv & Klärung', 'ksv-km-meldeportal'), 'dokumente' => __('Ausschreibungen', 'ksv-km-meldeportal')];
-		if (Rechte::ist_admin()) {
-			$tabs['einstellungen'] = __('Einstellungen', 'ksv-km-meldeportal');
-		}
+		$tabs = ['hochladen' => __('Hochladen', 'ksv-km-meldeportal'), 'archiv' => __('Archiv', 'ksv-km-meldeportal')];
 		$tab = isset($tabs[ $tab ]) ? $tab : 'hochladen';
 
 		echo '<div class="wrap kmm-admin kmm-erg">';
@@ -213,10 +143,8 @@ final class ErgebnissePage extends AdminPage {
 		}
 		echo '</nav>';
 		match ($tab) {
-			'archiv'        => self::tab_archiv($service),
-			'dokumente'     => self::tab_dokumente($jahr, $jahre),
-			'einstellungen' => self::tab_einstellungen(),
-			default         => self::tab_hochladen($service, $jahr, $jahre),
+			'archiv' => self::tab_archiv($service),
+			default  => self::tab_hochladen($service, $jahr, $jahre),
 		};
 		echo '</div>';
 	}
@@ -227,21 +155,11 @@ final class ErgebnissePage extends AdminPage {
 		}
 		echo '<div class="notice notice-info inline"><p>';
 		if (ErgebnisEinstellungen::srd_aktiv()) {
-			esc_html_e('Die öffentliche Anzeige läuft noch über das bisherige Ergebnis-Plugin. Hochgeladene Dateien liegen im selben Ordner und sind dort sofort sichtbar, sobald sie im alten Schema benannt sind. Umschalten unter „Einstellungen“.', 'ksv-km-meldeportal');
+			esc_html_e('Die öffentliche Anzeige läuft noch über das bisherige Ergebnis-Plugin. Hochgeladene Dateien liegen im selben Ordner und sind dort sofort sichtbar, sobald sie im alten Schema benannt sind. Umschalten unter „Einstellungen → Ergebnisseite“.', 'ksv-km-meldeportal');
 		} else {
-			esc_html_e('Die Anzeige über [srd_km] und die alten Adressen ist noch aus. Der Shortcode [kmm_ergebnisse] funktioniert bereits. Umschalten unter „Einstellungen“.', 'ksv-km-meldeportal');
+			esc_html_e('Die Anzeige über [srd_km] und die alten Adressen ist noch aus. Der Shortcode [kmm_ergebnisse] funktioniert bereits. Umschalten unter „Einstellungen → Ergebnisseite“.', 'ksv-km-meldeportal');
 		}
 		echo '</p></div>';
-	}
-
-	/**
-	 * @param list<int> $jahre
-	 */
-	private static function jahr_auswahl(int $jahr, array $jahre, string $tab): void {
-		echo '<form method="get" class="kmm-erg-jahr"><input type="hidden" name="page" value="' . esc_attr(self::SLUG) . '"><input type="hidden" name="tab" value="' . esc_attr($tab) . '">';
-		echo '<label>' . esc_html__('Jahr', 'ksv-km-meldeportal') . ' ';
-		echo self::select('jahr', array_combine($jahre, array_map('strval', $jahre)) ?: [], $jahr, 'onchange="this.form.submit()"'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</label> <noscript><button class="button">' . esc_html__('Anzeigen', 'ksv-km-meldeportal') . '</button></noscript></form>';
 	}
 
 	// ----- Reiter Hochladen -------------------------------------------------------------------
@@ -259,7 +177,7 @@ final class ErgebnissePage extends AdminPage {
 		if ($plaetze->alle() === []) {
 			echo '<p>' . esc_html($jahr >= ErgebnisService::ERSTES_PLANJAHR
 				? __('Für dieses Jahr gibt es noch kein Sportjahr mit Disziplinplan.', 'ksv-km-meldeportal')
-				: __('Für dieses Archivjahr gibt es noch keine Plätze. Bitte zuerst unter „Archiv & Klärung“ das Archiv einlesen.', 'ksv-km-meldeportal')) . '</p>';
+				: __('Für dieses Archivjahr gibt es noch keine Plätze. Bitte zuerst unter „Archiv“ das Archiv einlesen.', 'ksv-km-meldeportal')) . '</p>';
 			return;
 		}
 		foreach ($plaetze->warnungen() as $w) {
@@ -450,9 +368,6 @@ final class ErgebnissePage extends AdminPage {
 			self::archiv_einlesen();
 		}
 		self::klaerung($repo);
-		if (Rechte::ist_admin()) {
-			self::testjahr();
-		}
 	}
 
 	private static function archiv_einlesen(): void {
@@ -526,155 +441,6 @@ final class ErgebnissePage extends AdminPage {
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
-	}
-
-	private static function testjahr(): void {
-		$kandidaten = Testjahr::kandidaten();
-		if ($kandidaten === []) {
-			return;
-		}
-		$t = new Testjahr();
-		foreach ($kandidaten as $sj) {
-			$n = $t->zaehlen((int) $sj['id']);
-			echo '<div class="kmm-erg-testjahr"><h2>' . esc_html(sprintf(__('Testjahr entfernen: %s', 'ksv-km-meldeportal'), (string) $sj['bezeichnung'])) . '</h2>';
-			echo '<p>' . esc_html(sprintf(__('Entfernt das Sportjahr mit allen Meldungen, Wettkampftagen, Buchungen, Belegen, Zugängen und dem Protokoll dieses Jahres sowie Schützen, die nur hier vorkommen. Die Ergebnis-Dateien im Ordner km_%d bleiben unberührt. Vorher wird alles als JSON in den geschützten Archivordner gesichert.', 'ksv-km-meldeportal'), (int) $sj['jahr'])) . '</p>';
-			$teile = [];
-			foreach ($n as $tabelle => $anzahl) {
-				if ($anzahl > 0) {
-					$teile[] = $tabelle . ': ' . $anzahl;
-				}
-			}
-			echo '<p class="description">' . esc_html(implode(' · ', $teile)) . '</p>';
-			self::form_open('testjahr_entfernen');
-			echo '<input type="hidden" name="tab" value="archiv"><input type="hidden" name="sportjahr_id" value="' . (int) $sj['id'] . '">';
-			echo '<label>' . esc_html(sprintf(__('Zur Bestätigung das Jahr %d eintippen:', 'ksv-km-meldeportal'), (int) $sj['jahr'])) . ' <input type="text" name="bestaetigung" size="6" autocomplete="off" required></label> ';
-			submit_button(__('Testjahr endgültig entfernen', 'ksv-km-meldeportal'), 'delete', '', false);
-			echo '</form></div>';
-		}
-	}
-
-	// ----- Reiter Ausschreibungen -------------------------------------------------------------
-
-	/**
-	 * @param list<int> $jahre
-	 */
-	private static function tab_dokumente(int $jahr, array $jahre): void {
-		$dok = new Dokumente();
-		$jahre = array_values(array_unique(array_merge($jahre, $dok->jahre(), [(int) gmdate('Y') + 1])));
-		rsort($jahre);
-		self::jahr_auswahl($jahr, $jahre, 'dokumente');
-		$darf = ErgebnisService::darf_hochladen();
-		$liste = array_values($dok->by_jahr($jahr));
-		echo '<h2>' . esc_html(sprintf(__('Unterlagen %d', 'ksv-km-meldeportal'), $jahr)) . '</h2>';
-		if ($liste === []) {
-			echo '<p>' . esc_html__('Noch keine Unterlagen für dieses Jahr.', 'ksv-km-meldeportal') . '</p>';
-		} else {
-			echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Titel', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Art', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Ziel', 'ksv-km-meldeportal') . '</th><th></th></tr></thead><tbody>';
-			foreach ($liste as $i => $d) {
-				$url = Dokumente::aufloesen($d);
-				echo '<tr><td>' . esc_html(Dokumente::titel($d)) . '</td><td>' . esc_html(Dokumente::typen()[ $d['typ'] ] ?? (string) $d['typ']) . '</td>';
-				echo '<td>' . ($url !== '' ? '<a href="' . esc_url($url) . '" target="_blank" rel="noopener">' . esc_html__('öffnen', 'ksv-km-meldeportal') . '</a>' : '<span class="kmm-erg-status is-ungeklaert">' . esc_html__('Ziel fehlt', 'ksv-km-meldeportal') . '</span>') . '</td><td class="kmm-erg-aktion">';
-				if ($darf) {
-					foreach ([-1 => '↑', 1 => '↓'] as $richtung => $pfeil) {
-						if (($richtung < 0 && $i === 0) || ($richtung > 0 && $i === count($liste) - 1)) {
-							continue;
-						}
-						self::form_open('dokument_schieben', 'class="kmm-inline"');
-						echo '<input type="hidden" name="jahr" value="' . (int) $jahr . '"><input type="hidden" name="tab" value="dokumente"><input type="hidden" name="id" value="' . (int) $d['id'] . '"><input type="hidden" name="richtung" value="' . (int) $richtung . '">';
-						echo '<button class="button button-small" aria-label="' . esc_attr($richtung < 0 ? __('nach oben', 'ksv-km-meldeportal') : __('nach unten', 'ksv-km-meldeportal')) . '">' . esc_html($pfeil) . '</button></form> ';
-					}
-					echo '<a class="button button-small" href="' . esc_url(self::url(['tab' => 'dokumente', 'jahr' => $jahr, 'bearbeiten' => (int) $d['id']])) . '#dokform">' . esc_html__('bearbeiten', 'ksv-km-meldeportal') . '</a> ';
-					self::form_open('dokument_loeschen', 'class="kmm-inline" data-kmm-gefahr="1" data-kmm-confirm="' . esc_attr__('Verweis entfernen? Das PDF bleibt in der Mediathek.', 'ksv-km-meldeportal') . '"');
-					echo '<input type="hidden" name="jahr" value="' . (int) $jahr . '"><input type="hidden" name="tab" value="dokumente"><input type="hidden" name="id" value="' . (int) $d['id'] . '">';
-					echo '<button class="button-link kmm-link-danger">' . esc_html__('entfernen', 'ksv-km-meldeportal') . '</button></form>';
-				}
-				echo '</td></tr>';
-			}
-			echo '</tbody></table>';
-		}
-		if (!$darf) {
-			return;
-		}
-		$bearbeiten = isset($_GET['bearbeiten']) ? $dok->finde((int) $_GET['bearbeiten']) : null; // phpcs:ignore WordPress.Security.NonceVerification
-		self::dokument_formular($jahr, $jahre, $bearbeiten);
-	}
-
-	/**
-	 * Formular zum Hinzufügen oder Bearbeiten einer Unterlage.
-	 *
-	 * @param list<int>                 $jahre
-	 * @param array<string, mixed>|null $d     vorhandenes Dokument oder null für neu
-	 */
-	private static function dokument_formular(int $jahr, array $jahre, ?array $d): void {
-		$typen = Dokumente::typen();
-		if ($d === null || $d['typ'] !== Dokumente::TYP_LICHT) {
-			unset($typen[ Dokumente::TYP_LICHT ]);
-		}
-		$sparten = ['' => '—'];
-		foreach (Kategorie::ALLE as $nr => $label) {
-			$sparten[ $nr ] = $nr . ' ' . $label;
-		}
-		$neu = $d === null;
-		echo '<h3 id="dokform">' . esc_html($neu ? __('Unterlage hinzufügen', 'ksv-km-meldeportal') : sprintf(__('Unterlage bearbeiten: %s', 'ksv-km-meldeportal'), Dokumente::titel($d))) . '</h3>';
-		self::form_open('dokument', 'enctype="multipart/form-data" class="kmm-erg-dokform' . ($neu ? '' : ' is-bearbeiten') . '"');
-		echo '<input type="hidden" name="jahr" value="' . (int) $jahr . '"><input type="hidden" name="tab" value="dokumente">';
-		if (!$neu) {
-			echo '<input type="hidden" name="id" value="' . (int) $d['id'] . '">';
-			echo '<p><label>' . esc_html__('Jahr', 'ksv-km-meldeportal') . ' ' . self::select('dok_jahr', array_combine($jahre, array_map('strval', $jahre)) ?: [], (int) $d['jahr']) . '</label></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		}
-		echo '<p><label>' . esc_html__('Art', 'ksv-km-meldeportal') . ' ' . self::select('typ', $typen, $neu ? Dokumente::TYP_AUSSCHREIBUNG : (string) $d['typ']) . '</label> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<label>' . esc_html__('Sparte (bei Art „Sparte“)', 'ksv-km-meldeportal') . ' ' . self::select('kategorie', $sparten, $neu ? '' : (string) ($d['kategorie'] ?? '')) . '</label></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<p><label>' . esc_html__('Titel (optional)', 'ksv-km-meldeportal') . ' ' . self::input('titel', $neu ? '' : (string) $d['titel'], 'text', 'class="regular-text"') . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo ' <span class="description">' . esc_html__('Leer = Name der Art, z. B. „Allgemeine Ausschreibung“.', 'ksv-km-meldeportal') . '</span></p>';
-		$q = $neu ? Dokumente::QUELLE_PDF : '';
-		echo '<fieldset><legend>' . esc_html($neu ? __('Quelle', 'ksv-km-meldeportal') : __('Datei oder Ziel', 'ksv-km-meldeportal')) . '</legend>';
-		if (!$neu) {
-			$url = Dokumente::aufloesen($d);
-			echo '<p><label><input type="radio" name="quelle" value="" checked> ' . esc_html__('unverändert lassen', 'ksv-km-meldeportal') . '</label>';
-			echo $url !== '' ? ' (<a href="' . esc_url($url) . '" target="_blank" rel="noopener">' . esc_html__('aktuelle Datei öffnen', 'ksv-km-meldeportal') . '</a>)' : '';
-			echo '</p>';
-		}
-		echo '<p><label><input type="radio" name="quelle" value="pdf"' . checked($q, Dokumente::QUELLE_PDF, false) . '> ' . esc_html($neu ? __('PDF hochladen', 'ksv-km-meldeportal') : __('neues PDF hochladen (ersetzt die Datei)', 'ksv-km-meldeportal')) . '</label> <input type="file" name="pdf" accept=".pdf"></p>';
-		echo '<p><label><input type="radio" name="quelle" value="page"> ' . esc_html__('Seite', 'ksv-km-meldeportal') . '</label> ';
-		wp_dropdown_pages(['name' => 'page_id', 'show_option_none' => '—', 'option_none_value' => '0', 'selected' => $neu ? 0 : (int) ($d['page_id'] ?? 0)]);
-		$adresse = !$neu && $d['quelle'] === Dokumente::QUELLE_URL ? (string) $d['url'] : '';
-		echo '</p><p><label><input type="radio" name="quelle" value="url"> ' . esc_html__('Adresse', 'ksv-km-meldeportal') . '</label> ' . self::input('url', $adresse, 'url', 'class="regular-text" placeholder="https://"') . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</fieldset>';
-		submit_button($neu ? __('Hinzufügen', 'ksv-km-meldeportal') : __('Speichern', 'ksv-km-meldeportal'), 'primary', '', false);
-		if (!$neu) {
-			echo ' <a class="button" href="' . esc_url(self::url(['tab' => 'dokumente', 'jahr' => $jahr])) . '">' . esc_html__('Abbrechen', 'ksv-km-meldeportal') . '</a>';
-		}
-		echo '</form>';
-	}
-
-	// ----- Reiter Einstellungen ---------------------------------------------------------------
-
-	private static function tab_einstellungen(): void {
-		$e = ErgebnisEinstellungen::all();
-		self::form_open('einstellungen');
-		echo '<input type="hidden" name="tab" value="einstellungen">';
-		echo '<table class="form-table"><tbody>';
-		echo '<tr><th scope="row"><label for="kmm-erg-pfad">' . esc_html__('Ergebnisordner', 'ksv-km-meldeportal') . '</label></th><td>' . self::input('pfad', $e['pfad'], 'text', 'id="kmm-erg-pfad" class="large-text code"'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<p class="description">' . esc_html(sprintf(__('Leer = %s. Der eine Ablageort für alle Ergebnisse, alte wie neue.', 'ksv-km-meldeportal'), ErgebnisEinstellungen::pfad())) . '</p></td></tr>';
-		echo '<tr><th scope="row"><label for="kmm-erg-url">' . esc_html__('Adresse des Ordners', 'ksv-km-meldeportal') . '</label></th><td>' . self::input('url', $e['url'], 'url', 'id="kmm-erg-url" class="large-text code"'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<p class="description">' . esc_html(sprintf(__('Leer = %s', 'ksv-km-meldeportal'), ErgebnisEinstellungen::url())) . '</p></td></tr>';
-		echo '<tr><th scope="row"><label for="seite_id">' . esc_html__('Ergebnisseite', 'ksv-km-meldeportal') . '</label></th><td>';
-		wp_dropdown_pages(['name' => 'seite_id', 'id' => 'seite_id', 'selected' => (int) $e['seite_id'], 'show_option_none' => '—', 'option_none_value' => '0']);
-		echo '<p class="description">' . esc_html__('Seite mit [srd_km] oder [kmm_ergebnisse]; dorthin zeigen die Jahres- und Ergebnisadressen.', 'ksv-km-meldeportal') . '</p></td></tr>';
-		echo '<tr><th scope="row"><label for="kmm-erg-slug">' . esc_html__('Adresspräfix', 'ksv-km-meldeportal') . '</label></th><td>' . self::input('slug', $e['slug'], 'text', 'id="kmm-erg-slug" class="regular-text code"'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<p class="description">' . esc_html(sprintf(__('z. B. %s/2025/e/1_10_10/', 'ksv-km-meldeportal'), home_url('/' . (string) $e['slug']))) . '</p></td></tr>';
-		echo '<tr><th scope="row">' . esc_html__('Anzeige übernehmen', 'ksv-km-meldeportal') . '</th><td>' . self::checkbox('anzeige_uebernehmen', (bool) $e['anzeige_uebernehmen'], __('Das KM-Portal bedient [srd_km] und die alten Adressen', 'ksv-km-meldeportal')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<p class="description">';
-		if (ErgebnisEinstellungen::srd_aktiv()) {
-			echo '<strong>' . esc_html__('Das bisherige Ergebnis-Plugin ist noch aktiv.', 'ksv-km-meldeportal') . '</strong> ';
-			esc_html_e('Solange es läuft, bleibt die Anzeige bei ihm, auch wenn der Schalter an ist. Erst nach dem Deaktivieren übernimmt das KM-Portal.', 'ksv-km-meldeportal');
-		} else {
-			esc_html_e('Das bisherige Ergebnis-Plugin ist nicht aktiv.', 'ksv-km-meldeportal');
-		}
-		echo '</p></td></tr>';
-		echo '</tbody></table>';
-		submit_button(__('Speichern', 'ksv-km-meldeportal'));
-		echo '</form>';
 	}
 
 	private static function script(): void {

@@ -101,6 +101,8 @@ Entscheidungen von Florian Höper vom 22.11.2026:
 | Archiv einlesen (Katalog, Jahre, Licht, Ausschreibungen) | `src/Application/Ergebnisse/ErgebnisArchiv.php` |
 | Infos und Downloads (Ausschreibungen, Pläne, Links) | `src/Application/Ergebnisse/Dokumente.php`, Gruppen und Formate: `src/Domain/Ergebnis/Infobereich.php` |
 | Testjahr entfernen | `src/Application/Ergebnisse/Testjahr.php` |
+| Backend „KM-Portal → Infos und Downloads“ | `src/Admin/InfosPage.php` |
+| Backend „KM-Portal → Einstellungen → Ergebnisseite“ | `src/Admin/ErgebnisseitePage.php` |
 | Backend „KM-Portal → Ergebnisse“ | `src/Admin/ErgebnissePage.php`, `assets/admin/ergebnisse.css` |
 | Öffentliche Anzeige | `src/Http/ErgebnisFrontend.php`, `assets/frontend/ergebnisse.css` |
 | Einstellungen (Option `kmm_ergebnisse`) | `src/Support/ErgebnisEinstellungen.php` |

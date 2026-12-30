@@ -9,7 +9,7 @@ erlaubt, weitere Rechte schaltet der Admin je Person frei.
 
 1. WordPress → Benutzer → Neu: Benutzer mit Rolle **KM-Referent** anlegen (Rolle wird bei
    Aktivierung/Migration angelegt, `Auth\Capabilities::add_to_roles`).
-2. KM-Portal → **Referenten** (nur Admin): Benutzer wählen, Wettbewerbsgruppen
+2. KM-Portal → Einstellungen → **Referenten** (nur Admin): Benutzer wählen, Wettbewerbsgruppen
    (Checkboxen, Zuordnung über den Gruppencode) und/oder einzelne Disziplinen
    (Kennzahlen) zuweisen, Rechte setzen:
    - **Verarbeitungsstatus setzen** (`darf_status`): Startrechtsprüfung, Sammelaktionen
@@ -29,10 +29,10 @@ erlaubt, weitere Rechte schaltet der Admin je Person frei.
 | Seite | Referent |
 |---|---|
 | Übersicht | Zahlen und Details nur aus dem eigenen Bereich; Linkversand, Erinnerung, Sammelmail nur Admin |
-| Verarbeitung | nur eigene Disziplinen; Status setzen nur mit Recht |
+| Meldungen prüfen | nur eigene Disziplinen; Status setzen nur mit Recht |
 | Export | nur „PDF-Meldelisten“ (Umfang auf den eigenen Bereich begrenzt); DAVID-Export, Änderungsliste, Exportprotokoll nur Admin |
 | Protokoll | lesend |
-| Sportjahre, Vereine, Referenten, Stammdaten, Import/Export, Belege, Einstellungen, System | nicht sichtbar (`kmm_manage`) |
+| Sportjahre, Vereine, Disziplinen und Regeln, Belege, Einstellungen (mit Referenten), Sicherung, System | nicht sichtbar (`kmm_manage`) |
 
 ## Serverseitige Prüfung (`Auth\Rechte`)
 

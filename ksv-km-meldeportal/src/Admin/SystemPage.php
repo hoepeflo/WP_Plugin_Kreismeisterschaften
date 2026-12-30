@@ -17,7 +17,9 @@ use KSV\KMM\Infrastructure\Database\Migrator;
 use KSV\KMM\Infrastructure\Database\Schema;
 use KSV\KMM\Support\Clock;
 
-final class SystemPage {
+final class SystemPage extends AdminPage {
+
+	public const SLUG = 'kmm-system';
 
 	public static function render(): void {
 		if (!current_user_can(Capabilities::MANAGE)) {
@@ -37,7 +39,7 @@ final class SystemPage {
 		$next_cron = wp_next_scheduled(Cron::HOURLY_HOOK);
 
 		echo '<div class="wrap kmm-admin">';
-		Menu::page_header(__('KM-Portal – System', 'ksv-km-meldeportal'));
+		ProtokollPage::kopf(self::SLUG);
 
 		if ($notice !== '') {
 			echo '<div class="notice notice-success"><p>' . esc_html($notice) . '</p></div>';

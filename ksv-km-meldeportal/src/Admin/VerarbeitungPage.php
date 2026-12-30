@@ -84,7 +84,7 @@ final class VerarbeitungPage extends AdminPage {
 		}
 		$sportjahr = self::current_sportjahr();
 		echo '<div class="wrap kmm-admin">';
-		Menu::page_header(__('Verarbeitungsstatus', 'ksv-km-meldeportal'));
+		Menu::page_header(__('Meldungen prüfen', 'ksv-km-meldeportal'));
 		self::show_notices();
 		if ($sportjahr === null) {
 			self::no_sportjahr_notice();
