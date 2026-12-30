@@ -485,14 +485,9 @@ final class StammdatenPage extends AdminPage {
 		foreach ($gruppen as $g) {
 			$gruppen_by_id[ (int) $g['id'] ] = $g;
 		}
-		// Zeilen: Klassen der Disziplingruppe + Para-Klassen. Ziele: alle Klassen des Sportjahres.
+		// Zeilen: Klassen der Disziplingruppe + Para-Klassen. Ziele je Zeile: siehe ziel_optionen().
 		$zeilen = array_values(array_filter($alle_klassen, static fn(array $k): bool => (int) $k['gruppe_id'] === (int) $disziplin['gruppe_id'] || (bool) $k['ist_para']));
-		$ziel_options = ['' => '–'];
-		foreach ($alle_klassen as $k) {
-			$g = $gruppen_by_id[ (int) $k['gruppe_id'] ] ?? null;
-			$prefix = $g !== null && (int) $g['id'] !== (int) $disziplin['gruppe_id'] ? $g['code'] . ':' : '';
-			$ziel_options[ (int) $k['id'] ] = $prefix . $k['nummer'] . $k['geschlecht'] . ' ' . $k['bezeichnung'];
-		}
+		$gruppen_codes = array_map(static fn(array $g): string => (string) $g['code'], $gruppen_by_id);
 		$regeln = [];
 		foreach ((new RegelRepository())->by_disziplin($disziplin_id) as $r) {
 			$regeln[ (int) $r['klasse_id'] ] = $r;
@@ -520,9 +515,9 @@ final class StammdatenPage extends AdminPage {
 			echo '<tr class="' . ($aktiv ? 'kmm-rule-active' : 'kmm-rule-none') . '">';
 			echo '<td><strong>' . (int) $k['nummer'] . esc_html((string) $k['geschlecht']) . '</strong> ' . esc_html((string) $k['bezeichnung']) . '</td>';
 			echo '<td>' . self::select($p . '[einzel]', $modus_options, $r['einzel_modus'] ?? RegelModus::KEINE) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo '<td>' . self::select($p . '[einzel_ziel]', $ziel_options, $r['einzel_ziel_klasse_id'] ?? '') . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<td>' . self::select($p . '[einzel_ziel]', self::ziel_optionen($alle_klassen, $gruppen_codes, (int) $disziplin['gruppe_id'], $k, (int) ($r['einzel_ziel_klasse_id'] ?? 0)), $r['einzel_ziel_klasse_id'] ?? '') . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo '<td>' . self::select($p . '[mannschaft]', $modus_options, $r['mannschaft_modus'] ?? RegelModus::KEINE) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo '<td>' . self::select($p . '[mannschaft_ziel]', $ziel_options, $r['mannschaft_ziel_klasse_id'] ?? '') . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<td>' . self::select($p . '[mannschaft_ziel]', self::ziel_optionen($alle_klassen, $gruppen_codes, (int) $disziplin['gruppe_id'], $k, (int) ($r['mannschaft_ziel_klasse_id'] ?? 0)), $r['mannschaft_ziel_klasse_id'] ?? '') . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo '<td>' . self::input($p . '[mindestalter]', $r['mindestalter'] ?? '', 'number', 'min="0" max="99" class="kmm-num"') . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo '<td>' . self::input($p . '[hinweis]', $r['hinweis'] ?? '') . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo '</tr>';
@@ -530,6 +525,34 @@ final class StammdatenPage extends AdminPage {
 		echo '</tbody></table>';
 		submit_button(__('Regeln speichern', 'ksv-km-meldeportal'));
 		echo '</form>';
+	}
+
+	/**
+	 * Wählbare Zielklassen einer Regelzeile: die Klassen der Disziplingruppe, bei
+	 * Para-Zeilen zusätzlich die Para-Klassen (z. B. 93w startet in 92m). Ein bereits
+	 * gespeichertes Ziel aus einer anderen Gruppe bleibt wählbar und wird benannt, sonst
+	 * ginge es beim nächsten Speichern verloren.
+	 *
+	 * @param array<int, array<string, mixed>> $klassen           Klassen des Sportjahres
+	 * @param array<int, string>               $gruppen_codes     Gruppen-ID => Code
+	 * @param array<string, mixed>             $zeile             Klasse, für die die Regel gilt
+	 * @param int                              $gespeichertes_ziel Klassen-ID oder 0
+	 * @return array<int|string, string> Klassen-ID => Bezeichnung
+	 */
+	public static function ziel_optionen(array $klassen, array $gruppen_codes, int $disziplin_gruppe_id, array $zeile, int $gespeichertes_ziel): array {
+		$optionen = ['' => '–'];
+		foreach ($klassen as $k) {
+			$id = (int) $k['id'];
+			$gruppe_id = (int) $k['gruppe_id'];
+			$eigene_gruppe = $gruppe_id === $disziplin_gruppe_id;
+			$para_ziel = (bool) $zeile['ist_para'] && (bool) $k['ist_para'];
+			if (!$eigene_gruppe && !$para_ziel && $id !== $gespeichertes_ziel) {
+				continue;
+			}
+			$prefix = $eigene_gruppe ? '' : ($gruppen_codes[ $gruppe_id ] ?? '?') . ':';
+			$optionen[ $id ] = $prefix . $k['nummer'] . $k['geschlecht'] . ' ' . $k['bezeichnung'];
+		}
+		return $optionen;
 	}
 
 	private static function save_regeln(int $sid, int $disziplin_id): int {
