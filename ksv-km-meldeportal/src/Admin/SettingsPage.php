@@ -56,6 +56,23 @@ final class SettingsPage extends AdminPage {
 		self::redirect(__('Einstellungen gespeichert.', 'ksv-km-meldeportal'), 'success', [], str_starts_with($reiter, 'kmm-einst-') ? $reiter : '');
 	}
 
+	/**
+	 * Reiter der Einstellungen. Die ersten fünf sind Bereiche dieser Seite (Umschalten ohne
+	 * Neuladen), Ergebnisseite und Referenten sind eigene Seiten mit derselben Leiste.
+	 */
+	public static function reiter(string $aktiv = ''): void {
+		$basis = $aktiv === '' ? '' : Menu::url(self::SLUG);
+		self::reiterleiste([
+			'portal'                => [__('Vereinsportal', 'ksv-km-meldeportal'), $basis . '#kmm-einst-portal'],
+			'regeln'                => [__('Regeln & Startgeld', 'ksv-km-meldeportal'), $basis . '#kmm-einst-regeln'],
+			'mails'                 => [__('Mails & Erinnerungen', 'ksv-km-meldeportal'), $basis . '#kmm-einst-mails'],
+			'david'                 => [__('Export für DAVID21', 'ksv-km-meldeportal'), $basis . '#kmm-einst-david'],
+			'technik'               => [__('Technik & Sicherheit', 'ksv-km-meldeportal'), $basis . '#kmm-einst-technik'],
+			ErgebnisseitePage::SLUG => [__('Ergebnisseite', 'ksv-km-meldeportal'), Menu::url(ErgebnisseitePage::SLUG)],
+			ReferentenPage::SLUG    => [__('Referenten', 'ksv-km-meldeportal'), Menu::url(ReferentenPage::SLUG)],
+		], $aktiv, __('Bereiche der Einstellungen', 'ksv-km-meldeportal'), 'kmm-reiter-nav');
+	}
+
 	public static function render(): void {
 		self::require_manage();
 		$s = Settings::all();
@@ -68,13 +85,7 @@ final class SettingsPage extends AdminPage {
 			echo '<tr><th>' . esc_html($label) . '</th><td>' . $field . ($desc !== '' ? '<p class="description">' . esc_html($desc) . '</p>' : '') . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		};
 
-		echo '<nav class="nav-tab-wrapper kmm-reiter-nav" aria-label="' . esc_attr__('Bereiche der Einstellungen', 'ksv-km-meldeportal') . '">';
-		echo '<a class="nav-tab" href="#kmm-einst-portal">' . esc_html__('Vereinsportal', 'ksv-km-meldeportal') . '</a>';
-		echo '<a class="nav-tab" href="#kmm-einst-regeln">' . esc_html__('Regeln & Startgeld', 'ksv-km-meldeportal') . '</a>';
-		echo '<a class="nav-tab" href="#kmm-einst-mails">' . esc_html__('Mails & Erinnerungen', 'ksv-km-meldeportal') . '</a>';
-		echo '<a class="nav-tab" href="#kmm-einst-david">' . esc_html__('Export für DAVID21', 'ksv-km-meldeportal') . '</a>';
-		echo '<a class="nav-tab" href="#kmm-einst-technik">' . esc_html__('Technik & Sicherheit', 'ksv-km-meldeportal') . '</a>';
-		echo '</nav>';
+		self::reiter();
 
 		echo '<section class="kmm-reiter-inhalt" id="kmm-einst-portal"><h2>' . esc_html__('Vereinsportal', 'ksv-km-meldeportal') . '</h2><p class="description">' . esc_html__('So sehen und benutzen die Vereine das Meldeportal.', 'ksv-km-meldeportal') . '</p><table class="form-table">';
 		$row(__('Darstellung', 'ksv-km-meldeportal'), self::checkbox('portal_im_theme', (bool) $s['portal_im_theme'], __('Portal im Rahmen der Website anzeigen (Kopf, Menü und Fuß des Themes)', 'ksv-km-meldeportal')), __('Ohne Haken läuft das Portal als eigene Seite im Erscheinungsbild der Website – dann lädt nur das Plugin selbst Code. Mit Haken stehen Kopf und Fuß der Website darum; dabei laufen auch die Skripte des Themes und anderer Plugins auf der Meldeseite. Nach dem Umschalten die Meldeseite einmal am PC und am Handy ansehen. Adresse, Zugangslinks und Cache-Ausschluss bleiben gleich.', 'ksv-km-meldeportal'));

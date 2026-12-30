@@ -105,7 +105,7 @@ final class BelegePage extends AdminPage {
 
 		echo '<p class="description">' . esc_html__('Der Beleg ist keine Rechnung, sondern die Abrechnungsgrundlage für die Buchhaltung: je Verein Anzahl × Betrag nach Disziplin und Startklasse, danach die Mannschaften, am Ende die Gesamtsumme. Nicht startberechtigte Meldungen fehlen, abgemeldete stehen mit Vermerk und dem festgelegten Betrag. Jeder erzeugte Beleg wird mit Nummer gespeichert und kann unverändert erneut heruntergeladen werden.', 'ksv-km-meldeportal') . '</p>';
 		if ($ungeprueft > 0) {
-			echo '<div class="notice notice-warning inline"><p>' . esc_html(sprintf(__('%d Meldungen sind noch ungeprüft. Belege sollten erst nach der Startrechtsprüfung erzeugt werden (Verarbeitung); erzeugte Belege tragen sonst einen Hinweis.', 'ksv-km-meldeportal'), $ungeprueft)) . ' <a href="' . esc_url(Menu::url(VerarbeitungPage::SLUG, ['sportjahr' => $sid])) . '">' . esc_html__('Zur Verarbeitung', 'ksv-km-meldeportal') . '</a></p></div>';
+			echo '<div class="notice notice-warning inline"><p>' . esc_html(sprintf(__('%d Meldungen sind noch ungeprüft. Belege sollten erst nach der Startrechtsprüfung erzeugt werden (Meldungen prüfen); erzeugte Belege tragen sonst einen Hinweis.', 'ksv-km-meldeportal'), $ungeprueft)) . ' <a href="' . esc_url(Menu::url(VerarbeitungPage::SLUG, ['sportjahr' => $sid])) . '">' . esc_html__('Meldungen prüfen', 'ksv-km-meldeportal') . '</a></p></div>';
 		}
 		if ($abgeschlossen) {
 			echo '<div class="notice notice-info inline"><p>' . esc_html__('Das Sportjahr ist abgeschlossen. Belege können nur noch heruntergeladen werden.', 'ksv-km-meldeportal') . '</p></div>';

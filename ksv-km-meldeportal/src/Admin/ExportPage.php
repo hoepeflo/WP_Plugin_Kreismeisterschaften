@@ -111,7 +111,7 @@ final class ExportPage extends AdminPage {
 		$admin = Rechte::ist_admin();
 		$sportjahr = self::current_sportjahr();
 		echo '<div class="wrap kmm-admin">';
-		Menu::page_header($admin ? __('Export: DAVID21 und Meldelisten', 'ksv-km-meldeportal') : __('PDF-Meldelisten', 'ksv-km-meldeportal'));
+		Menu::page_header($admin ? __('Meldelisten und Export', 'ksv-km-meldeportal') : __('PDF-Meldelisten', 'ksv-km-meldeportal'));
 		self::show_notices();
 		if ($sportjahr === null) {
 			self::no_sportjahr_notice();

@@ -22,33 +22,47 @@ final class Menu {
 	 */
 	private const PAGES = [
 		['Übersicht', UebersichtPage::class, Capabilities::VIEW, ''],
-		['Verarbeitung', VerarbeitungPage::class, Capabilities::VIEW, 'meldungen'],
-		['Export', ExportPage::class, Capabilities::VIEW, 'meldungen'],
+		['Vereine', VereinePage::class, Capabilities::MANAGE, 'meldungen'],
+		['Meldungen prüfen', VerarbeitungPage::class, Capabilities::VIEW, 'meldungen'],
+		['Meldelisten und Export', ExportPage::class, Capabilities::VIEW, 'meldungen'],
 		['Belege', BelegePage::class, Capabilities::MANAGE, 'meldungen'],
 		['Wettkampftage', WettkampftagePage::class, Capabilities::VIEW, 'wettkampf'],
 		['Schießstände', SchiessstaendePage::class, Capabilities::MANAGE, 'wettkampf'],
-		['Ergebnisse', ErgebnissePage::class, Capabilities::VIEW, 'wettkampf'],
-		['Vereine', VereinePage::class, Capabilities::MANAGE, 'vereine'],
+		['Infos und Downloads', InfosPage::class, Capabilities::VIEW, 'kmseite'],
+		['Ergebnisse', ErgebnissePage::class, Capabilities::VIEW, 'kmseite'],
 		['Sportjahre', SportjahrePage::class, Capabilities::MANAGE, 'saison'],
-		['Stammdaten', StammdatenPage::class, Capabilities::MANAGE, 'saison'],
-		['Import / Export', ImportExportPage::class, Capabilities::MANAGE, 'saison'],
-		['Referenten', ReferentenPage::class, Capabilities::MANAGE, 'verwaltung'],
-		['Protokoll', ProtokollPage::class, Capabilities::VIEW, 'verwaltung'],
-		['Sicherung', SicherungPage::class, Capabilities::MANAGE, 'verwaltung'],
+		['Disziplinen und Regeln', StammdatenPage::class, Capabilities::MANAGE, 'saison'],
 		['Einstellungen', SettingsPage::class, Capabilities::MANAGE, 'verwaltung'],
+		['Protokoll und Sicherung', ProtokollPage::class, Capabilities::VIEW, 'verwaltung'],
+	];
+
+	/**
+	 * Seiten ohne eigenen Menüpunkt: erreichbar über die Reiter der genannten Seite. Sie
+	 * behalten ihre Adresse; im Menü ist die übergeordnete Seite markiert.
+	 *
+	 * @var array<int, array{0: string, 1: class-string<AdminPage>, 2: class-string<AdminPage>}> Titel, Klasse, übergeordnete Seite
+	 */
+	private const UNTERSEITEN = [
+		['Import / Export', ImportExportPage::class, StammdatenPage::class],
+		['Ergebnisseite', ErgebnisseitePage::class, SettingsPage::class],
+		['Referenten', ReferentenPage::class, SettingsPage::class],
+		['Sicherung', SicherungPage::class, ProtokollPage::class],
+		['System', SystemPage::class, ProtokollPage::class],
 	];
 
 	/** Überschriften der Menügruppen (per CSS über dem ersten sichtbaren Punkt der Gruppe). */
 	public const GRUPPEN = [
 		'meldungen'  => 'Meldungen',
 		'wettkampf'  => 'Wettkampf',
-		'vereine'    => 'Vereine',
+		'kmseite'    => 'KM-Seite',
 		'saison'     => 'Saison einrichten',
 		'verwaltung' => 'Verwaltung',
 	];
 
 	public static function register(): void {
 		add_action('admin_menu', [self::class, 'add_pages']);
+		add_filter('submenu_file', [self::class, 'markierung']);
+		add_action('admin_init', [ErgebnissePage::class, 'alte_adressen']);
 		add_action('admin_enqueue_scripts', [self::class, 'enqueue_assets']);
 		add_action('admin_init', [self::class, 'handle_posts']);
 		add_filter('admin_footer_text', [self::class, 'footer_text'], 20);
@@ -62,7 +76,7 @@ final class Menu {
 		if (!isset($_POST['kmm_page'])) {
 			return;
 		}
-		foreach (self::PAGES as [, $class]) {
+		foreach (array_merge(self::PAGES, self::UNTERSEITEN) as [, $class]) {
 			$class::handle_post();
 		}
 	}
@@ -80,7 +94,9 @@ final class Menu {
 		foreach (self::PAGES as $i => [$title, $class, $cap]) {
 			add_submenu_page(self::SLUG, __($title, 'ksv-km-meldeportal'), __($title, 'ksv-km-meldeportal'), $cap, $i === 0 ? self::SLUG : $class::SLUG, [$class, 'render']); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
 		}
-		add_submenu_page(self::SLUG, __('System', 'ksv-km-meldeportal'), __('System', 'ksv-km-meldeportal'), Capabilities::MANAGE, 'kmm-system', [SystemPage::class, 'render']);
+		foreach (self::UNTERSEITEN as [$title, $class]) {
+			add_submenu_page(self::SLUG, __($title, 'ksv-km-meldeportal'), __($title, 'ksv-km-meldeportal'), Capabilities::MANAGE, $class::SLUG, [$class, 'render']); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
+		}
 		self::gruppen_markieren();
 	}
 
@@ -93,12 +109,17 @@ final class Menu {
 		if (!isset($submenu[ self::SLUG ]) || !is_array($submenu[ self::SLUG ])) {
 			return;
 		}
-		$gruppe_je_slug = ['kmm-system' => 'verwaltung'];
+		$gruppe_je_slug = [];
+		$versteckt = array_map(static fn(array $u): string => $u[1]::SLUG, self::UNTERSEITEN);
 		foreach (self::PAGES as $i => [, $class, , $gruppe]) {
 			$gruppe_je_slug[ $i === 0 ? self::SLUG : $class::SLUG ] = $gruppe;
 		}
 		$letzte = '';
 		foreach ($submenu[ self::SLUG ] as $k => $item) {
+			if (in_array((string) ($item[2] ?? ''), $versteckt, true)) {
+				$submenu[ self::SLUG ][ $k ][4] = trim(($item[4] ?? '') . ' hidden'); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+				continue;
+			}
 			$gruppe = $gruppe_je_slug[ (string) ($item[2] ?? '') ] ?? '';
 			if (!current_user_can((string) ($item[1] ?? ''))) {
 				continue;
@@ -108,6 +129,17 @@ final class Menu {
 			}
 			$letzte = $gruppe;
 		}
+	}
+
+	/** Auf einer Unterseite den Menüpunkt der übergeordneten Seite markieren. */
+	public static function markierung(mixed $datei): mixed {
+		$seite = isset($_GET['page']) ? sanitize_key((string) wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		foreach (self::UNTERSEITEN as [, $class, $eltern]) {
+			if ($class::SLUG === $seite) {
+				return $eltern::SLUG;
+			}
+		}
+		return $datei;
 	}
 
 	/** Gruppen-Überschriften im Menü; steht auf allen Backend-Seiten, weil das Menü überall sichtbar ist. */
@@ -138,7 +170,7 @@ final class Menu {
 				'eingabe'   => __('Zur Bestätigung bitte %s eintippen:', 'ksv-km-meldeportal'),
 			],
 		]);
-		if (strpos($hook, ErgebnissePage::SLUG) !== false) {
+		if (strpos($hook, ErgebnissePage::SLUG) !== false || strpos($hook, InfosPage::SLUG) !== false) {
 			wp_enqueue_style('kmm-ergebnisse-admin', KMM_PLUGIN_URL . 'assets/admin/ergebnisse.css', ['kmm-admin'], \KSV\KMM\Support\Asset::ver('assets/admin/ergebnisse.css'));
 		}
 		if (strpos($hook, WettkampftagePage::SLUG) !== false) {

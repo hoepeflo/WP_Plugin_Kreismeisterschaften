@@ -21,6 +21,20 @@ final class ProtokollPage extends AdminPage {
 
 	private const PRO_SEITE = 100;
 
+	/** Überschrift und Reiter von „Protokoll und Sicherung“; Referenten sehen nur das Protokoll. */
+	public static function kopf(string $aktiv): void {
+		if (!current_user_can(Capabilities::MANAGE)) {
+			Menu::page_header(__('Protokoll', 'ksv-km-meldeportal'));
+			return;
+		}
+		Menu::page_header(__('Protokoll und Sicherung', 'ksv-km-meldeportal'));
+		self::reiterleiste([
+			self::SLUG          => [__('Protokoll', 'ksv-km-meldeportal'), Menu::url(self::SLUG)],
+			SicherungPage::SLUG => [__('Sicherung', 'ksv-km-meldeportal'), Menu::url(SicherungPage::SLUG)],
+			SystemPage::SLUG    => [__('System', 'ksv-km-meldeportal'), Menu::url(SystemPage::SLUG)],
+		], $aktiv, __('Bereiche', 'ksv-km-meldeportal'));
+	}
+
 	public static function render(): void {
 		if (!current_user_can(Capabilities::VIEW)) {
 			wp_die(esc_html__('Keine Berechtigung.', 'ksv-km-meldeportal'));
@@ -32,7 +46,7 @@ final class ProtokollPage extends AdminPage {
 		$seite = max(1, isset($_GET['seite']) ? (int) $_GET['seite'] : 1);
 
 		echo '<div class="wrap kmm-admin">';
-		Menu::page_header(__('Änderungsprotokoll', 'ksv-km-meldeportal'));
+		self::kopf(self::SLUG);
 
 		$sportjahre = [0 => __('alle Sportjahre', 'ksv-km-meldeportal')];
 		foreach ((new SportjahrRepository())->all() as $s) {

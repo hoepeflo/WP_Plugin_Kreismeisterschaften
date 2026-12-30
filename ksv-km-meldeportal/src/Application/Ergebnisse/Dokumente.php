@@ -279,24 +279,18 @@ final class Dokumente {
 		Protokoll::admin('dokument_entfernt', sprintf('%d: %s', (int) $d['jahr'], self::titel($d)), null, null, 'dokument', $id);
 	}
 
-	/** Verschiebt ein Dokument innerhalb seines Jahres um eine Stelle (-1 hoch, +1 runter). */
-	public function verschieben(int $id, int $richtung): void {
+	/** Tauscht die Plätze zweier Dokumente desselben Jahres (Nachbarn in ihrer Gruppe). */
+	public function tauschen(int $id, int $mit): void {
 		$d = $this->repo->find($id);
 		if ($d === null) {
 			return;
 		}
 		$liste = array_values($this->repo->by_jahr((int) $d['jahr']));
-		$pos = null;
-		foreach ($liste as $i => $zeile) {
-			if ((int) $zeile['id'] === $id) {
-				$pos = $i;
-			}
-		}
-		$ziel = $pos === null ? null : $pos + ($richtung < 0 ? -1 : 1);
-		if ($ziel === null || !isset($liste[ $ziel ])) {
+		$stelle = array_flip(array_map(static fn(array $zeile): int => (int) $zeile['id'], $liste));
+		if (!isset($stelle[ $id ], $stelle[ $mit ])) {
 			return;
 		}
-		[$liste[ $pos ], $liste[ $ziel ]] = [$liste[ $ziel ], $liste[ $pos ]];
+		[$liste[ $stelle[ $id ] ], $liste[ $stelle[ $mit ] ]] = [$liste[ $stelle[ $mit ] ], $liste[ $stelle[ $id ] ]];
 		foreach ($liste as $i => $zeile) {
 			if ((int) $zeile['sortierung'] !== $i + 1) {
 				$this->repo->update((int) $zeile['id'], ['sortierung' => $i + 1]);

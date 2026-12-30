@@ -92,7 +92,7 @@ final class ImportExportPage extends AdminPage {
 		self::require_manage();
 		$sportjahr = self::current_sportjahr();
 		echo '<div class="wrap kmm-admin">';
-		Menu::page_header(__('Regeltabelle: Import / Export', 'ksv-km-meldeportal'));
+		Menu::page_header(__('Disziplinen und Regeln', 'ksv-km-meldeportal'));
 		self::show_notices();
 		if ($sportjahr === null) {
 			self::no_sportjahr_notice();
@@ -101,6 +101,7 @@ final class ImportExportPage extends AdminPage {
 		}
 		$sid = (int) $sportjahr['id'];
 		self::sportjahr_selector($sportjahr);
+		StammdatenPage::reiter(self::SLUG, $sid);
 
 		echo '<h2>' . esc_html__('Import', 'ksv-km-meldeportal') . '</h2>';
 		echo '<p class="description">' . esc_html__('Format „kmm-regeltabelle“ Version 1, wie es das Konvertierungsskript (tools/) erzeugt. Gruppen und Klassen werden angelegt oder aktualisiert, nie gelöscht. Regeln importierter Disziplinen werden ersetzt. Nach dem Import werden bestehende Meldungen neu geprüft.', 'ksv-km-meldeportal') . '</p>';

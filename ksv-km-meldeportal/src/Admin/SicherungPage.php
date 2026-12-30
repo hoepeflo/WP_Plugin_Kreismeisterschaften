@@ -95,7 +95,7 @@ final class SicherungPage extends AdminPage {
 	public static function render(): void {
 		self::require_manage();
 		echo '<div class="wrap kmm-admin">';
-		Menu::page_header(__('Sicherung', 'ksv-km-meldeportal'));
+		ProtokollPage::kopf(self::SLUG);
 		self::show_notices();
 		$privat_neu = self::render_post();
 

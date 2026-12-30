@@ -70,13 +70,29 @@ final class StammdatenPage extends AdminPage {
 		}
 	}
 
+	/** Reiter der Stammdaten; Import / Export ist eine eigene Seite mit derselben Leiste. */
+	public static function reiter(string $aktiv, int $sid): void {
+		$reiter = [];
+		foreach (self::TABS as $t) {
+			$label = match ($t) {
+				'klassen' => __('Klassen', 'ksv-km-meldeportal'),
+				'disziplinen' => __('Disziplinen', 'ksv-km-meldeportal'),
+				'regeln' => __('Regeln', 'ksv-km-meldeportal'),
+				default => __('Startgeldtarife', 'ksv-km-meldeportal'),
+			};
+			$reiter[ $t ] = [$label, Menu::url(self::SLUG, ['sportjahr' => $sid, 'tab' => $t])];
+		}
+		$reiter[ ImportExportPage::SLUG ] = [__('Import / Export', 'ksv-km-meldeportal'), Menu::url(ImportExportPage::SLUG, ['sportjahr' => $sid])];
+		self::reiterleiste($reiter, $aktiv, __('Bereiche', 'ksv-km-meldeportal'));
+	}
+
 	public static function render(): void {
 		self::require_manage();
 		$sportjahr = self::current_sportjahr();
 		$tab = isset($_GET['tab']) && in_array($_GET['tab'], self::TABS, true) ? (string) $_GET['tab'] : 'disziplinen';
 
 		echo '<div class="wrap kmm-admin">';
-		Menu::page_header(__('Stammdaten', 'ksv-km-meldeportal'));
+		Menu::page_header(__('Disziplinen und Regeln', 'ksv-km-meldeportal'));
 		self::show_notices();
 		if ($sportjahr === null) {
 			self::no_sportjahr_notice();
@@ -86,17 +102,7 @@ final class StammdatenPage extends AdminPage {
 		$sid = (int) $sportjahr['id'];
 		self::sportjahr_selector($sportjahr, ['tab' => $tab]);
 
-		echo '<nav class="nav-tab-wrapper">';
-		foreach (self::TABS as $t) {
-			$label = match ($t) {
-				'klassen' => __('Klassen', 'ksv-km-meldeportal'),
-				'disziplinen' => __('Disziplinen', 'ksv-km-meldeportal'),
-				'regeln' => __('Regeln', 'ksv-km-meldeportal'),
-				default => __('Startgeldtarife', 'ksv-km-meldeportal'),
-			};
-			echo '<a class="nav-tab' . ($t === $tab ? ' nav-tab-active' : '') . '" href="' . esc_url(self::url(['sportjahr' => $sid, 'tab' => $t])) . '">' . esc_html($label) . '</a>';
-		}
-		echo '</nav>';
+		self::reiter($tab, $sid);
 
 		match ($tab) {
 			'klassen' => self::render_klassen($sid),
