@@ -142,6 +142,8 @@ final class ExportService {
 		foreach (preg_split('/[.\s]+/', $kennzahl) ?: [] as $t) {
 			$out[] = preg_match('/^(\d+)(.*)$/', $t, $m) ? [(int) $m[1], $m[2]] : [9999, $t];
 		}
+		// Gleiche Länge, sonst vergleicht PHP zuerst die Anzahl und 1.58 O käme hinter 12.10.
+		$out = array_pad($out, 4, [0, '']);
 		return $out;
 	}
 
