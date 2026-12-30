@@ -26,7 +26,7 @@ final class Meldungsuebersicht {
 	/**
 	 * @return array{
 	 *   kategorien: array<string, string>,
-	 *   vereine: list<array{name: string, status: string, datum: string|null, wieder_geoeffnet: bool, kategorien: list<string>}>
+	 *   vereine: list<array{id: int, name: string, status: string, datum: string|null, wieder_geoeffnet: bool, kategorien: list<string>}>
 	 * } datum in UTC; kategorien enthält nur Spalten, die gemeldet werden können oder wurden
 	 */
 	public static function daten(int $sportjahr_id): array {
@@ -58,7 +58,7 @@ final class Meldungsuebersicht {
 			foreach ($zeile['kategorien'] as $k) {
 				$spalten[ $k ] = true;
 			}
-			$zeilen[] = ['name' => (string) $v['name']] + $zeile;
+			$zeilen[] = ['id' => (int) $v['id'], 'name' => (string) $v['name']] + $zeile;
 		}
 		return ['kategorien' => array_intersect_key(Meldekategorie::ALLE, $spalten), 'vereine' => $zeilen];
 	}

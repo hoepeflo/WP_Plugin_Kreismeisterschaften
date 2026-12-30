@@ -1,0 +1,27 @@
+/* KM-Portal: Widget „KM-Meldungen“ auf dem WordPress-Dashboard. */
+.kmm-dash-kopf { margin: 0 0 12px; }
+.kmm-dash-kopf strong { display: block; font-size: 15px; }
+.kmm-dash-zahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.kmm-dash-zahlen li { margin: 0; }
+.kmm-dash-zahlen a { display: block; height: 100%; padding: 10px; border-radius: 6px; box-sizing: border-box; text-decoration: none; }
+.kmm-dash-zahlen a:hover, .kmm-dash-zahlen a:focus { box-shadow: 0 0 0 2px #2271b1; }
+.kmm-dash-zahlen b { display: block; font-size: 28px; line-height: 1.1; }
+.kmm-dash-zahlen span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.25; }
+.kmm-dash-zahlen .is-offen a { background: #eceeea; color: #3d463a; }
+.kmm-dash-zahlen .is-entwurf a { background: #ffe08a; color: #5c4300; }
+.kmm-dash-zahlen .is-eingereicht a { background: #2f6806; color: #fff; }
+.kmm-dash-zahlen .is-verarbeitet a { background: #1f5f99; color: #fff; }
+.kmm-dash .kmm-dash-summe { margin: 0 0 12px; }
+.kmm-dash .kmm-dash-warnung { margin: 0 0 12px; padding: 8px 10px; background: #fcf0f1; }
+.kmm-dash .kmm-dash-warnung a { color: #8a2424; font-weight: 600; }
+#dashboard-widgets .kmm-dash h3 { margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
+.kmm-dash-liste { margin: 0; }
+.kmm-dash-liste li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 0; padding: 7px 0; border-top: 1px solid #f0f0f1; }
+.kmm-dash-liste a { font-weight: 600; }
+.kmm-dash-liste span, .kmm-dash .kmm-dash-leise, .kmm-dash-fuss span { color: #50575e; }
+.kmm-dash .kmm-dash-leise { margin: 6px 0 12px; }
+.kmm-dash details { padding: 7px 0; border-top: 1px solid #f0f0f1; }
+.kmm-dash summary { cursor: pointer; font-weight: 600; }
+.kmm-dash details p { margin: 6px 0 0; }
+.kmm-dash .kmm-dash-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
+@media (max-width: 480px) { .kmm-dash-zahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

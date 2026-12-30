@@ -125,6 +125,10 @@ Anzahlen; Kategorien erst nach dem Absenden. Die Seite wird vom Seitencache ausg
   Wiederöffnen eine verarbeitete Einzelmeldung (Ergebnis, Klasse, Mannschaft), steht sie
   wieder auf „ungeprüft“; Änderungen im Backend und „nicht startberechtigt“ bleiben stehen.
 
+Das Widget „KM-Meldungen“ auf dem WordPress-Dashboard (`src/Admin/DashboardWidget.php`, nur
+für Administratoren des Portals) zählt dieselben Vereine mit demselben Status und listet,
+was noch zu verarbeiten ist. Die Kacheln der Seite „Übersicht“ zählen Testvereine dagegen mit.
+
 Konvertierungsskript und Bogen-Vorlage: `tools/README.md`. Ergebnis für 2026: `docs/regeltabelle-2026.json`, `docs/pruefbericht-2026.md`, `docs/regeltabelle-2026-uebersicht.md`.
 
 Installation, Caching-Ausschluss und Server-Cronjob: `docs/INSTALLATION.md`.

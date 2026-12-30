@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KSV\KMM\Tests\Integration;
 
+use KSV\KMM\Admin\DashboardWidget;
 use KSV\KMM\Application\Meldungsuebersicht;
 use KSV\KMM\Application\MeldungService;
 use KSV\KMM\Application\RegeltabelleImporter;
@@ -184,6 +185,25 @@ final class MeldungsuebersichtTest extends IntegrationTestCase {
 		(new DisziplinRepository())->update($this->disziplin('12.10'), ['angeboten' => false]);
 		RegelwerkLader::cache_leeren();
 		$this->assertArrayNotHasKey('blasrohr', Meldungsuebersicht::daten($this->sid)['kategorien']);
+	}
+
+	public function test_dashboard_widget(): void {
+		$this->verein_anlegen('SV Musterhausen', '20001', true, true);
+		$this->verein_anlegen('SV Offen', '20003');
+		$anzahl = fn(): array => array_map('count', DashboardWidget::daten($this->sid)['vereine']);
+		$this->assertSame(['offen' => 1, 'entwurf' => 1, 'eingereicht' => 0, 'verarbeitet' => 0], $anzahl());
+		$this->ms()->einreichen();
+		$d = DashboardWidget::daten($this->sid);
+		$this->assertSame([2, 2, 2, 0], [$d['gesamt'], $d['einzel'], $d['ungeprueft'], $d['konflikte']]);
+		$this->assertSame(2, $d['vereine']['eingereicht'][0]['ungeprueft']);
+		ob_start();
+		DashboardWidget::render();
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString('1 von 2 Vereinen haben abgesendet', $html);
+		$this->assertStringContainsString('2 ungeprüft', $html);
+		$this->assertStringNotContainsString('Musterhausen', $html);
+		(new VerarbeitungService($this->sid))->sammel_verarbeitet([]);
+		$this->assertSame(['offen' => 1, 'entwurf' => 0, 'eingereicht' => 0, 'verarbeitet' => 1], $anzahl());
 	}
 
 	public function test_shortcode_ohne_personendaten(): void {
