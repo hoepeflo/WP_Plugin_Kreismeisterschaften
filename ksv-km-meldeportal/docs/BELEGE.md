@@ -36,10 +36,18 @@ der Beleg trägt einen Hinweiskasten (`kmm_beleg.ungeprueft_hinweis`).
 
 Rendering: `templates/pdf/beleg.php` über mPDF (`Application\Pdf`).
 
+## Testvereine
+
+Vereine mit dem Häkchen „Testverein“ (Backend → Vereine) fehlen in der Liste und in den
+Kacheln, „Belege für alle Vereine“ überspringt sie, und ein Einzelbeleg wird abgelehnt. Sie
+zählen auch nicht zum Startgeld auf der Seite „Übersicht“, und der Jahresabschluss meldet für
+sie keinen fehlenden Beleg. Früher erzeugte Belege bleiben mit ihrer Nummer unter „Bisherige
+Belege“ stehen, gekennzeichnet als „Testverein“.
+
 ## Tests
 
 `tests/Integration/BelegTest.php`: Gruppierung nach Disziplin/Startklasse, Mannschaft
 mit 0,00 €, nicht startberechtigt fällt heraus und Mannschaft wird unvollständig,
 Abmeldung mit 0,00 € bzw. nach Schalter mit Betrag, Snapshot mit fortlaufender Nummer
 und Hinweis bleibt nach Änderungen unverändert, Sammel-PDF nur eingereichte Vereine,
-abgeschlossenes Sportjahr sperrt.
+abgeschlossenes Sportjahr sperrt, Testvereine bleiben überall außen vor.

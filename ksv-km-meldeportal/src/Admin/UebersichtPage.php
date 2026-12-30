@@ -146,8 +146,12 @@ final class UebersichtPage extends AdminPage {
 			if ($v['ist_aktiv']) {
 				$summe[ $status ] = ($summe[ $status ] ?? 0) + 1;
 			}
-			foreach (['einzel', 'ohne_ergebnis', 'konflikte', 'mannschaften', 'startgeld'] as $k) {
+			foreach (['einzel', 'ohne_ergebnis', 'konflikte', 'mannschaften'] as $k) {
 				$summe[ $k ] += $z[ $k ];
+			}
+			// Testvereine werden nicht abgerechnet (kein Beleg), also auch nicht zum Startgeld gezählt.
+			if (empty($v['ist_test'])) {
+				$summe['startgeld'] += $z['startgeld'];
 			}
 			$zeilen[] = ['verein' => $v, 'meldung' => $m, 'status' => $status, 'zahlen' => $z, 'link' => $links[ $vid ] ?? null, 'mail' => $mails[ $vid ] ?? null];
 		}

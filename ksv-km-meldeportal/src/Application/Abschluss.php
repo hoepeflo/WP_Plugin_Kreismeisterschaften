@@ -88,8 +88,10 @@ final class Abschluss {
 		$eingereicht = 0;
 		$entwurf = [];
 		$vereine = [];
+		$ist_test = [];
 		foreach ((new VereinRepository())->all() as $v) {
 			$vereine[ (int) $v['id'] ] = (string) $v['name'];
+			$ist_test[ (int) $v['id'] ] = !empty($v['ist_test']);
 		}
 		foreach ($meldungen->by_sportjahr($sportjahr_id) as $vid => $m) {
 			if (in_array((string) $m['status'], [MeldungRepository::STATUS_ENTWURF, MeldungRepository::STATUS_OFFEN], true)) {
@@ -107,7 +109,7 @@ final class Abschluss {
 		}
 		$ohne_beleg = [];
 		foreach ($meldungen->by_sportjahr($sportjahr_id) as $vid => $m) {
-			if (!in_array((string) $m['status'], [MeldungRepository::STATUS_ENTWURF, MeldungRepository::STATUS_OFFEN], true) && !isset($belege[ $vid ])) {
+			if (!in_array((string) $m['status'], [MeldungRepository::STATUS_ENTWURF, MeldungRepository::STATUS_OFFEN], true) && !isset($belege[ $vid ]) && empty($ist_test[ $vid ])) {
 				$ohne_beleg[] = $vereine[ $vid ] ?? ('#' . $vid);
 			}
 		}

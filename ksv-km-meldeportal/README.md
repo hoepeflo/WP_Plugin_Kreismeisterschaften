@@ -133,7 +133,8 @@ Anzahlen; Kategorien erst nach dem Absenden. Die Seite wird vom Seitencache ausg
 
 Das Widget „KM-Meldungen“ auf dem WordPress-Dashboard (`src/Admin/DashboardWidget.php`, nur
 für Administratoren des Portals) zählt dieselben Vereine mit demselben Status und listet,
-was noch zu verarbeiten ist. Die Kacheln der Seite „Übersicht“ zählen Testvereine dagegen mit.
+was noch zu verarbeiten ist. Die Kacheln der Seite „Übersicht“ zählen Testvereine
+dagegen mit, außer beim Startgeld: Testvereine bekommen keinen Beleg (`docs/BELEGE.md`).
 
 Konvertierungsskript und Bogen-Vorlage: `tools/README.md`. Ergebnis für 2026: `docs/regeltabelle-2026.json`, `docs/pruefbericht-2026.md`, `docs/regeltabelle-2026-uebersicht.md`.
 

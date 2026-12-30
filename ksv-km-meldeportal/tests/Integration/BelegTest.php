@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace KSV\KMM\Tests\Integration;
 
+use KSV\KMM\Admin\BelegePage;
+use KSV\KMM\Admin\UebersichtPage;
+use KSV\KMM\Application\Abschluss;
 use KSV\KMM\Application\BelegService;
 use KSV\KMM\Application\MeldungService;
 use KSV\KMM\Application\RegeltabelleImporter;
@@ -156,5 +159,51 @@ final class BelegTest extends IntegrationTestCase {
 		} catch (\RuntimeException $e) {
 			$this->assertStringContainsString('abgeschlossen', $e->getMessage());
 		}
+	}
+
+	private static function seite(callable $render): string {
+		ob_start();
+		$render();
+		return (string) ob_get_clean();
+	}
+
+	private function kachel(string $html, string $label): string {
+		$this->assertSame(1, preg_match('~kmm-kachel-wert">([^<]*)</div><div class="kmm-kachel-label">' . preg_quote($label, '~') . '~u', $html, $m), 'Kachel ' . $label);
+		return $m[1];
+	}
+
+	public function test_testverein_ohne_beleg_und_nicht_im_startgeld(): void {
+		$service = new BelegService();
+		$vid = (int) $this->verein['id'];
+		$this->assertSame(['SV Test'], (new Abschluss())->pruefen($this->sid)['vereine_ohne_beleg']);
+		$this->assertSame('28,00 €', $this->kachel(self::seite([BelegePage::class, 'render']), 'Startgeld aktuell'));
+		$this->assertSame('28,00 €', $this->kachel(self::seite([UebersichtPage::class, 'render']), 'Startgeld (vorläufig)'));
+		$service->erzeugen($this->sid, $vid);
+
+		(new VereinRepository())->update($vid, ['ist_test' => true]);
+
+		foreach ([fn() => $service->erzeugen($this->sid, $vid), fn() => $service->alle($this->sid, false)] as $i => $aufruf) {
+			try {
+				$aufruf();
+				$this->fail('Testverein darf keinen Beleg bekommen');
+			} catch (\RuntimeException $e) {
+				$this->assertStringContainsString($i === 0 ? 'Testverein' : 'Kein Verein', $e->getMessage());
+			}
+		}
+		$this->assertCount(1, (new BelegRepository())->where(['verein_id' => $vid]), 'früherer Beleg bleibt, kein neuer');
+
+		$html = self::seite([BelegePage::class, 'render']);
+		$this->assertSame('0', $this->kachel($html, 'Vereine mit Meldungen'));
+		$this->assertSame('0,00 €', $this->kachel($html, 'Startgeld aktuell'));
+		$this->assertStringContainsString('Testvereine sind ausgenommen', $html);
+		$this->assertStringNotContainsString('Neu erzeugen', $html);
+		$this->assertStringContainsString('2027-12345-01', $html, 'früherer Beleg bleibt abrufbar');
+
+		$html = self::seite([UebersichtPage::class, 'render']);
+		$this->assertSame('0,00 €', $this->kachel($html, 'Startgeld (vorläufig)'));
+		$this->assertSame('4', $this->kachel($html, 'Einzelmeldungen'), 'übrige Kacheln unverändert');
+
+		(new BelegRepository())->delete((int) (new BelegRepository())->where(['verein_id' => $vid])[0]['id']);
+		$this->assertSame([], (new Abschluss())->pruefen($this->sid)['vereine_ohne_beleg'], 'kein fehlender Beleg gemeldet');
 	}
 }
