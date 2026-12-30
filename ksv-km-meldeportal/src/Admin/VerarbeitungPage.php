@@ -45,9 +45,18 @@ final class VerarbeitungPage extends AdminPage {
 					$status = self::post_str('status');
 					$grund = self::post_str('grund');
 					$n = 0;
+					$fehler = [];
 					foreach ($ids as $id) {
-						$service->setzen($id, $status, $grund);
-						$n++;
+						try {
+							$service->setzen($id, $status, $grund);
+							$n++;
+						} catch (\RuntimeException $e) {
+							// Z. B. vom Verein inzwischen wieder geöffnet: die übrigen trotzdem setzen.
+							$fehler[] = $e->getMessage();
+						}
+					}
+					if ($fehler !== []) {
+						self::redirect(sprintf(__('%1$d Meldungen auf „%2$s“ gesetzt, %3$d nicht geändert: %4$s', 'ksv-km-meldeportal'), $n, Verarbeitungsstatus::label($status), count($fehler), implode(' ', array_unique($fehler))), 'error', $args);
 					}
 					self::redirect(sprintf(__('%d Meldungen auf „%s“ gesetzt.', 'ksv-km-meldeportal'), $n, Verarbeitungsstatus::label($status)), 'success', $args);
 				case 'sammel':
@@ -116,6 +125,9 @@ final class VerarbeitungPage extends AdminPage {
 		foreach (Verarbeitungsstatus::ALLE as $st) {
 			$status_optionen[ $st ] = Verarbeitungsstatus::label($st);
 		}
+		$status_optionen[ VerarbeitungService::FILTER_ENTWURF ] = __('nur Entwürfe', 'ksv-km-meldeportal');
+		$entwuerfe = $filter['status'] === VerarbeitungService::FILTER_ENTWURF;
+		$darf = $darf && !$entwuerfe; // Entwürfe nur ansehen
 
 		echo '<form method="get" action="' . esc_url(admin_url('admin.php')) . '" class="kmm-filter"><input type="hidden" name="page" value="' . esc_attr(self::SLUG) . '"><input type="hidden" name="sportjahr" value="' . $sid . '">';
 		echo self::select('verein_id', $vereine, $filter['verein_id']) . ' ' . self::select('gruppe', $gruppen, $filter['gruppe']) . ' ' . self::select('disziplin_id', $disziplinen, $filter['disziplin_id']) . ' ' . self::select('status', $status_optionen, $filter['status']) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -123,8 +135,14 @@ final class VerarbeitungPage extends AdminPage {
 		echo '</form>';
 
 		$zeilen = $service->liste($filter);
+		if ($entwuerfe) {
+			$anzahl_vereine = count(array_unique(array_map(static fn(array $z): int => (int) $z['verein_id'], $zeilen)));
+			echo '<div class="notice notice-warning inline"><p><strong>' . esc_html__('Entwürfe, noch nicht abgesendet.', 'ksv-km-meldeportal') . '</strong> ' . esc_html(sprintf(__('Einzelmeldungen: %1$d, Vereine: %2$d. Die Vereine können daran noch alles ändern. Der Status lässt sich erst nach dem Absenden setzen.', 'ksv-km-meldeportal'), count($zeilen), $anzahl_vereine)) . '</p></div>';
+		}
 		$ungeprueft = count(array_filter($zeilen, static fn(array $z): bool => $z['verarbeitungsstatus'] === Verarbeitungsstatus::UNGEPRUEFT));
-		echo '<p class="description">' . esc_html(sprintf(__('%d Meldungen in der Auswahl, davon %d ungeprüft. Nur eingereichte Vereinsmeldungen.', 'ksv-km-meldeportal'), count($zeilen), $ungeprueft)) . '</p>';
+		if (!$entwuerfe) {
+			echo '<p class="description">' . esc_html(sprintf(__('%d Meldungen in der Auswahl, davon %d ungeprüft. Nur eingereichte Vereinsmeldungen; noch nicht abgesendete zeigt der Status „nur Entwürfe“.', 'ksv-km-meldeportal'), count($zeilen), $ungeprueft)) . '</p>';
+		}
 
 		if ($darf && $ungeprueft > 0) {
 			self::form_open('sammel', 'class="kmm-inline-form" data-kmm-confirm="' . esc_attr(sprintf(__('%d ungeprüfte Meldungen der aktuellen Auswahl als verarbeitet markieren? Bereits als nicht startberechtigt markierte bleiben unberührt.', 'ksv-km-meldeportal'), $ungeprueft)) . '"');
@@ -144,7 +162,7 @@ final class VerarbeitungPage extends AdminPage {
 		if ($darf) {
 			echo '<td class="check-column"><input type="checkbox" onclick="document.querySelectorAll(\'#kmm-status-mehrere input[name=\\\'ids[]\\\']\').forEach(c=>c.checked=this.checked)"></td>';
 		}
-		echo '<th>Kennzahl</th><th>' . esc_html__('Verein', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Name', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Klasse → Start', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Ergebnis', 'ksv-km-meldeportal') . '</th><th>M.</th><th>' . esc_html__('Status', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Grund', 'ksv-km-meldeportal') . '</th></tr></thead><tbody>';
+		echo '<th>Kennzahl</th><th>' . esc_html__('Verein', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Name', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Klasse → Start', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Ergebnis', 'ksv-km-meldeportal') . '</th><th>M.</th><th>' . esc_html__('Status', 'ksv-km-meldeportal') . '</th><th>' . ($entwuerfe ? esc_html__('Hinweis', 'ksv-km-meldeportal') : esc_html__('Grund', 'ksv-km-meldeportal')) . '</th></tr></thead><tbody>';
 		$aktuell = '';
 		foreach ($zeilen as $z) {
 			$d = $z['disziplin'];
@@ -153,7 +171,7 @@ final class VerarbeitungPage extends AdminPage {
 				echo '<tr class="kmm-group-row"><th colspan="9">' . esc_html($d->kennzahl . ' ' . $d->bezeichnung) . '</th></tr>';
 			}
 			$st = (string) $z['verarbeitungsstatus'];
-			$zeilen_klasse = match ($st) {
+			$zeilen_klasse = $entwuerfe ? '' : match ($st) {
 				Verarbeitungsstatus::NICHT_STARTBERECHTIGT => 'kmm-zeile-konflikt',
 				Verarbeitungsstatus::VERARBEITET => 'kmm-zeile-ok',
 				default => '',
@@ -168,6 +186,11 @@ final class VerarbeitungPage extends AdminPage {
 			echo '<td>' . esc_html(($z['klasse']?->bezeichnung ?? '') . ' → ' . ($z['startklasse']?->bezeichnung ?? '')) . '</td>';
 			echo '<td>' . esc_html(Meldeergebnis::format($z['meldeergebnis'] !== null ? (float) $z['meldeergebnis'] : null, $d->ergebnis_format) ?: '–') . '</td>';
 			echo '<td>' . ($z['mannschaft'] !== null ? 'M' . (int) $z['mannschaft']['nummer'] . ($z['mannschaft']['unvollstaendig'] ? ' <span class="kmm-fail" title="unvollständig">!</span>' : '') : '') . '</td>';
+			if ($entwuerfe) {
+				echo '<td><span class="kmm-badge kmm-badge-entwurf">' . esc_html__('Entwurf', 'ksv-km-meldeportal') . '</span></td>';
+				echo '<td>' . esc_html((string) $z['konflikt_text']) . '</td></tr>';
+				continue;
+			}
 			echo '<td><span class="kmm-badge kmm-status-' . esc_attr($st) . '">' . esc_html(Verarbeitungsstatus::label($st)) . '</span>' . ($z['verarbeitet_am'] ? '<br><small>' . esc_html(Clock::format_local($z['verarbeitet_am'], 'd.m. H:i')) . '</small>' : '') . '</td>';
 			echo '<td>' . esc_html((string) $z['verarbeitungsgrund']);
 			if ($darf) {

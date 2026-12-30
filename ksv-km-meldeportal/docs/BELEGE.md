@@ -23,6 +23,9 @@ der Beleg trägt einen Hinweiskasten (`kmm_beleg.ungeprueft_hinweis`).
 ## Erzeugen und Aufbewahren
 
 - **Einzeln**: Button „Beleg erzeugen“ je Verein → PDF-Download.
+- **Vorschau** je Verein, auch solange die Meldung ein Entwurf ist: PDF im neuen Tab mit
+  Wasserzeichen „ENTWURF“ bzw. „VORSCHAU“, ohne Nummer; nichts wird gespeichert
+  (`BelegService::vorschau`).
 - **Alle**: „Belege für alle Vereine erzeugen (ein PDF)“ – ein PDF, je Verein eine
   Seite; standardmäßig nur eingereichte/verarbeitete Meldungen, Entwürfe per Schalter.
 - Jeder Beleg erhält eine Nummer `<Jahr>-<VN>-<lfd. Nr.>` (z. B. `2027-12345-02`) und wird

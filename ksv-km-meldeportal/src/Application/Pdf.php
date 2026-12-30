@@ -18,9 +18,10 @@ final class Pdf {
 	/**
 	 * @param string             $format  mPDF-Format, z. B. „A4“ oder „A4-L“ (Querformat)
 	 * @param array<string, int> $raender Optionale Ränder in mm (left, right, top, bottom)
+	 * @param string             $wasserzeichen Text quer über jeder Seite, leer = keiner
 	 * @throws \RuntimeException wenn mPDF fehlt.
 	 */
-	public static function aus_html(string $html, string $format = 'A4', array $raender = []): string {
+	public static function aus_html(string $html, string $format = 'A4', array $raender = [], string $wasserzeichen = ''): string {
 		if (!self::verfuegbar()) {
 			throw new \RuntimeException('Die PDF-Bibliothek (mPDF) ist nicht installiert. Bitte das Plugin mit vendor/ ausliefern (tools/build-zip.sh).');
 		}
@@ -42,6 +43,10 @@ final class Pdf {
 		]);
 		$mpdf->SetTitle('KM-Portal');
 		$mpdf->SetCreator('KSV KM-Portal');
+		if ($wasserzeichen !== '') {
+			$mpdf->SetWatermarkText($wasserzeichen, 0.12);
+			$mpdf->showWatermarkText = true;
+		}
 		$mpdf->WriteHTML($html);
 		return $mpdf->Output('', \Mpdf\Output\Destination::STRING_RETURN);
 	}

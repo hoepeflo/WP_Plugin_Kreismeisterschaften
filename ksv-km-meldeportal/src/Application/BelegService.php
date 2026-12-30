@@ -110,11 +110,29 @@ final class BelegService {
 	}
 
 	/**
-	 * Beleg für einen Verein erzeugen und speichern.
+	 * Vorschau auf den Beleg eines Vereins, auch für Entwürfe: Wasserzeichen statt Nummer,
+	 * nichts wird gespeichert, protokolliert oder verschickt.
 	 *
-	 * @return array{beleg: array<string, mixed>, pdf: string, positionen: array<string, mixed>}
+	 * @return array{pdf: string, dateiname: string, positionen: array<string, mixed>}
 	 */
-	public function erzeugen(int $sportjahr_id, int $verein_id): array {
+	public function vorschau(int $sportjahr_id, int $verein_id): array {
+		[$sportjahr, $verein, $p] = $this->abrechenbar($sportjahr_id, $verein_id);
+		$p['vorschau'] = true;
+		$p['erstellt_am'] = Clock::now_utc();
+		$entwurf = in_array($p['meldung_status'], [MeldungRepository::STATUS_ENTWURF, MeldungRepository::STATUS_OFFEN], true);
+		return [
+			'pdf'        => Pdf::aus_html($this->html($p), 'A4', [], $entwurf ? 'ENTWURF' : 'VORSCHAU'),
+			'dateiname'  => sanitize_file_name(sprintf('Vorschau-Beleg-%d-%s.pdf', (int) $sportjahr['jahr'], (string) $verein['vn_nummer'])),
+			'positionen' => $p,
+		];
+	}
+
+	/**
+	 * Verein, Sportjahr und Positionen laden und prüfen, ob abgerechnet werden kann.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, mixed>} Sportjahr, Verein, Positionen
+	 */
+	private function abrechenbar(int $sportjahr_id, int $verein_id): array {
 		$sportjahr = (new SportjahrRepository())->find($sportjahr_id);
 		$verein = (new VereinRepository())->find($verein_id);
 		if ($sportjahr === null || $verein === null) {
@@ -130,6 +148,16 @@ final class BelegService {
 		if ($p['einzel'] === [] && $p['mannschaften'] === []) {
 			throw new \RuntimeException(sprintf('%s hat keine abrechenbaren Meldungen.', (string) $verein['name']));
 		}
+		return [$sportjahr, $verein, $p];
+	}
+
+	/**
+	 * Beleg für einen Verein erzeugen und speichern.
+	 *
+	 * @return array{beleg: array<string, mixed>, pdf: string, positionen: array<string, mixed>}
+	 */
+	public function erzeugen(int $sportjahr_id, int $verein_id): array {
+		[$sportjahr, $verein, $p] = $this->abrechenbar($sportjahr_id, $verein_id);
 		$nummer = $this->belege->count(['sportjahr_id' => $sportjahr_id, 'verein_id' => $verein_id]) + 1;
 		$p['belegnummer'] = sprintf('%d-%s-%02d', (int) $sportjahr['jahr'], (string) $verein['vn_nummer'], $nummer);
 		$p['erstellt_am'] = Clock::now_utc();
