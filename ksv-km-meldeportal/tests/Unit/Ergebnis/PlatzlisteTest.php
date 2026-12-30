@@ -125,6 +125,34 @@ final class PlatzlisteTest extends TestCase {
 		}
 	}
 
+	public function test_stand_zaehlt_sammelergebnis_fuer_alle_klassen(): void {
+		$daten = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/docs/regeltabelle-2027-entwurf.json'), true);
+		$bogen = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/docs/bogen-teil6-2027.json'), true);
+		$daten['disziplinen'] = array_merge($daten['disziplinen'], $bogen['disziplinen']);
+		$liste = Platzliste::aus_regelwerk(RegelwerkFabrik::aus_dokument(Klassensatz::gruppen(), Dokument::fromJson((string) json_encode($daten)), 2027, '2027-01-10'));
+		$halle = $liste->nach_disziplin()['6_20'];
+
+		$this->assertSame(['belegt' => 0, 'gesamt' => 16], Platzliste::stand($halle, []));
+		$this->assertSame(['belegt' => 16, 'gesamt' => 16], Platzliste::stand($halle, ['e:6_20' => []]));
+		$this->assertSame(['belegt' => 16, 'gesamt' => $liste->anzahl()], Platzliste::stand($liste->alle(), ['e:6_20' => []]));
+		// Zusätzliches Klassenergebnis zählt nicht doppelt.
+		$this->assertSame(['belegt' => 16, 'gesamt' => 16], Platzliste::stand($halle, ['e:6_20' => [], 'e:6_20_10' => []]));
+		// Mannschaft außer Plan: Klassenergebnis kommt dazu, das Sammelergebnis ändert nichts.
+		$this->assertSame(['belegt' => 1, 'gesamt' => 17], Platzliste::stand($halle, ['m:6_20_10' => []]));
+		$this->assertSame(['belegt' => 0, 'gesamt' => 16], Platzliste::stand($halle, ['m:6_20' => []]));
+
+		// Einzel und Mannschaft getrennt: e1_10.pdf deckt nur die Einzelplätze ab.
+		$lg = $liste->nach_disziplin()['1_10'];
+		$einzel = count(array_filter($lg, static fn($p): bool => $p->art === 'e' && !$p->ist_sammel()));
+		$mannschaft = count(array_filter($lg, static fn($p): bool => $p->art === 'm' && !$p->ist_sammel() && !$p->ausserplan));
+		$this->assertGreaterThan(0, $mannschaft);
+		$this->assertSame(['belegt' => $einzel, 'gesamt' => $einzel + $mannschaft], Platzliste::stand($lg, ['e:1_10' => []]));
+		$this->assertSame(['belegt' => $einzel + $mannschaft, 'gesamt' => $einzel + $mannschaft], Platzliste::stand($lg, ['e:1_10' => [], 'm:1_10' => []]));
+
+		$this->assertSame('e:6_20', Platzliste::abgedeckt_durch($liste->finde('e', '6_20_10'), ['e:6_20' => []]));
+		$this->assertNull(Platzliste::abgedeckt_durch($liste->finde('m', '6_20_10'), ['m:6_20' => []]));
+	}
+
 	public function test_bogen_ohne_regeln_hat_sammelplatz(): void {
 		$daten = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/docs/regeltabelle-2027-entwurf.json'), true);
 		$daten['disziplinen'][] = [

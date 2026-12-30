@@ -169,6 +169,46 @@ final class Platzliste {
 	}
 
 	/**
+	 * Sammelergebnis „alle Klassen“, das einen leeren Klassenplatz mit abdeckt: e6_20.pdf
+	 * steht für alle Einzelplätze von 6.20, m1_10.pdf für alle Mannschaftsplätze von 1.10.
+	 * Mannschaftsplätze „außer Plan“ fehlen nie und gelten daher auch nicht als abgedeckt.
+	 *
+	 * @param array<string, mixed> $vorhanden Platz-ID => Ergebnis
+	 * @return string|null ID des Sammelplatzes
+	 */
+	public static function abgedeckt_durch(Platz $p, array $vorhanden): ?string {
+		if ($p->ist_sammel() || $p->ausserplan || isset($vorhanden[ $p->id() ])) {
+			return null;
+		}
+		$sammel = $p->art . ':' . $p->disziplin_schluessel();
+		return isset($vorhanden[ $sammel ]) ? $sammel : null;
+	}
+
+	/**
+	 * Fortschritt über Klassenplätze: belegt ist ein Platz mit eigenem Ergebnis oder mit
+	 * Sammelergebnis seiner Disziplin. „Außer Plan“ zählt nur mit, wenn ein Ergebnis da ist.
+	 *
+	 * @param iterable<Platz>      $plaetze
+	 * @param array<string, mixed> $vorhanden Platz-ID => Ergebnis
+	 * @return array{belegt: int, gesamt: int}
+	 */
+	public static function stand(iterable $plaetze, array $vorhanden): array {
+		$belegt = 0;
+		$gesamt = 0;
+		foreach ($plaetze as $p) {
+			$eigenes = isset($vorhanden[ $p->id() ]);
+			if ($p->ist_sammel() || ($p->ausserplan && !$eigenes)) {
+				continue;
+			}
+			$gesamt++;
+			if ($eigenes || self::abgedeckt_durch($p, $vorhanden) !== null) {
+				$belegt++;
+			}
+		}
+		return ['belegt' => $belegt, 'gesamt' => $gesamt];
+	}
+
+	/**
 	 * @return list<string>
 	 */
 	public function warnungen(): array {

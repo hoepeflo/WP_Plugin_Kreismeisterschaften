@@ -81,6 +81,8 @@ Entscheidungen von Florian Höper vom 22.11.2026:
   hängt nie an einem Sportjahr (auch nicht am Testjahr 2026).
 - Dateinamen: `e1_10_10.pdf` (Einzel), `m1_10_10.pdf` (Mannschaft), Sammel-PDF ohne Klasse
   `e6_20.pdf`. Erkannt werden auch `E1-10-10.pdf` und `E6-20.pdf`. Ab 2027 nur PDF.
+- Fortschritt: Ein Sammelergebnis „alle Klassen“ zählt für alle Klassenplätze seiner Art in der
+  Disziplin (`e6_20.pdf` = alle Einzelplätze, `m1_10.pdf` = alle Mannschaftsplätze laut Plan).
 - Geteilte Klassen 2008/2016 (`e1_10_10a`) erscheinen als „… Gruppe A/B/C“.
 - Lichtschießen nur als PDF-Links je Jahr (`km-licht/JJJJ/`, `km_JJJJ/licht/`, `*licht*`).
 - Uploads sind sofort öffentlich; „Entwurf“ ist optional.
