@@ -25,8 +25,9 @@ final class SchuetzeService {
 
 	/**
 	 * @param array<string, mixed> $verein Verein der Sitzung (mit sportjahr_id)
+	 * @param bool $admin Admin-Modus: Änderungen setzen verarbeitete Meldungen nicht zurück
 	 */
-	public function __construct(private readonly array $verein, private readonly int $sportjahr_id) {
+	public function __construct(private readonly array $verein, private readonly int $sportjahr_id, private readonly bool $admin = false) {
 		$this->schuetzen = new SchuetzeRepository();
 		$this->hoeher = new HoehermeldungRepository();
 	}
@@ -179,6 +180,9 @@ final class SchuetzeService {
 				$felder['konflikt'] = true;
 				$felder['konflikt_text'] = $b->startrecht ? 'Schützendaten geändert: Klasse oder Mannschaftspool haben sich geändert, bitte Meldung und Mannschaft prüfen.' : 'Schützendaten geändert: kein Startrecht mehr. ' . $b->grund;
 				$konflikte++;
+				if (!$this->admin) {
+					$felder = array_merge($felder, VerarbeitungService::ruecksetzen($em));
+				}
 			}
 			$einzel->update((int) $em['id'], $felder);
 		}

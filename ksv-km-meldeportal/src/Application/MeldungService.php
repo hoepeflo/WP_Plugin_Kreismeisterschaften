@@ -172,6 +172,17 @@ final class MeldungService {
 		}
 	}
 
+	/**
+	 * Ändert der Verein eine schon verarbeitete Einzelmeldung, muss der KSV sie erneut prüfen.
+	 * Änderungen im Backend und „nicht startberechtigt“ (Entscheidung des KSV) bleiben stehen.
+	 *
+	 * @param array<string, mixed> $em
+	 * @return array<string, mixed> zusätzliche Felder für das Update
+	 */
+	private function wieder_ungeprueft(array $em): array {
+		return $this->admin ? [] : VerarbeitungService::ruecksetzen($em);
+	}
+
 	// ----- Angebot ------------------------------------------------------------------------
 
 	/**
@@ -301,7 +312,8 @@ final class MeldungService {
 			}
 		}
 		if ($update !== []) {
-			$this->einzel->update($id, $update);
+			$anders = array_filter(array_keys($update), static fn(string $f): bool => (string) $em[ $f ] !== (string) $update[ $f ]);
+			$this->einzel->update($id, $anders !== [] ? array_merge($update, $this->wieder_ungeprueft($em)) : $update);
 			if ($this->nach_meldeschluss()) {
 				$ansicht = $this->einzel_ansicht((array) $this->einzel->find($id));
 				$was = [];
@@ -563,13 +575,14 @@ final class MeldungService {
 			$this->mannschaften->update($mannschaft_id, ['klasse_id' => $pool?->id, 'startgeld' => $d->mannschaft_startgeld, 'unvollstaendig' => !$vollstaendig]);
 			foreach ($this->einzel->where(['mannschaft_id' => $mannschaft_id]) as $alt) {
 				if (!in_array((int) $alt['id'], $einzelmeldung_ids, true)) {
-					$this->einzel->update((int) $alt['id'], ['mannschaft_id' => null]);
+					$this->einzel->update((int) $alt['id'], array_merge(['mannschaft_id' => null], $this->wieder_ungeprueft($alt)));
 				}
 			}
 			$aktion = 'meldung.mannschaft.aendern';
 		}
 		foreach ($rows as $em) {
-			$this->einzel->update((int) $em['id'], ['mannschaft_id' => $mannschaft_id]);
+			$neu_im_team = $em['mannschaft_id'] === null;
+			$this->einzel->update((int) $em['id'], array_merge(['mannschaft_id' => $mannschaft_id], $neu_im_team ? $this->wieder_ungeprueft($em) : []));
 		}
 		$this->status_entwurf((int) $m['id']);
 		$text = sprintf('%s Mannschaft %d (%d Mitglieder)', $d->kennzahl, (int) ($this->mannschaften->find((int) $mannschaft_id)['nummer'] ?? 0), count($rows));
@@ -584,7 +597,7 @@ final class MeldungService {
 		$mannschaft = $this->eigene_mannschaft($mannschaft_id);
 		$this->zustaendig_pruefen((int) $mannschaft['disziplin_id']);
 		foreach ($this->einzel->where(['mannschaft_id' => $mannschaft_id]) as $em) {
-			$this->einzel->update((int) $em['id'], ['mannschaft_id' => null]);
+			$this->einzel->update((int) $em['id'], array_merge(['mannschaft_id' => null], $this->wieder_ungeprueft($em)));
 		}
 		$this->mannschaften->delete($mannschaft_id);
 		$d = $this->engine->regelwerk()->disziplin((int) $mannschaft['disziplin_id']);

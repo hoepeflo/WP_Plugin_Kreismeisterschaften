@@ -24,10 +24,11 @@ final class VereinService {
 	}
 
 	/**
-	 * @param string[] $adressen
+	 * @param string[]  $adressen
+	 * @param bool|null $test Testverein (nicht in der öffentlichen Meldungsübersicht); null = unverändert
 	 * @throws \RuntimeException
 	 */
-	public function speichern(int $id, string $name, string $vn_nummer, array $adressen, bool $aktiv, string $notiz = ''): int {
+	public function speichern(int $id, string $name, string $vn_nummer, array $adressen, bool $aktiv, string $notiz = '', ?bool $test = null): int {
 		$name = trim($name);
 		$vn_nummer = trim($vn_nummer);
 		if ($name === '') {
@@ -52,6 +53,9 @@ final class VereinService {
 			$gueltig[] = $a;
 		}
 		$daten = ['name' => mb_substr($name, 0, 150), 'vn_nummer' => $vn_nummer, 'ist_aktiv' => $aktiv, 'notiz' => $notiz];
+		if ($test !== null) {
+			$daten['ist_test'] = $test;
+		}
 		if ($id > 0) {
 			if ($this->vereine->find($id) === null) {
 				throw new \RuntimeException('Verein nicht gefunden.');

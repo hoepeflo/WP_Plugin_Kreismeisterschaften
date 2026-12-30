@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace KSV\KMM;
 
+use KSV\KMM\Admin\DashboardWidget;
 use KSV\KMM\Admin\Menu;
 use KSV\KMM\Application\App\KmApp;
 use KSV\KMM\Application\Erinnerung;
@@ -21,6 +22,7 @@ use KSV\KMM\Http\AppApi;
 use KSV\KMM\Http\RestApi;
 use KSV\KMM\Http\Router;
 use KSV\KMM\Http\ErgebnisFrontend;
+use KSV\KMM\Http\MeldungsuebersichtFrontend;
 use KSV\KMM\Http\Shortcode;
 use KSV\KMM\Infrastructure\Database\Migrator;
 
@@ -60,11 +62,13 @@ final class Plugin {
 		KmApp::register();
 		Sicherung::register();
 		Shortcode::register();
+		MeldungsuebersichtFrontend::register();
 		ErgebnisFrontend::register();
 
 		if (is_admin()) {
 			Migrator::maybe_migrate();
 			Menu::register();
+			DashboardWidget::register();
 			add_filter('plugin_row_meta', [self::class, 'plugin_row_meta'], 10, 2);
 		} elseif (defined('WP_CLI') && WP_CLI) {
 			Migrator::maybe_migrate();

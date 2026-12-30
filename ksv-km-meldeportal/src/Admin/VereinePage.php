@@ -69,7 +69,7 @@ final class VereinePage extends AdminPage {
 			switch (self::action()) {
 				case 'speichern':
 					$adressen = preg_split('/[\s,;]+/', self::post_text('adressen')) ?: [];
-					$id = $service->speichern(self::post_int('id'), self::post_str('name', 150), self::post_str('vn_nummer', 5), $adressen, self::post_bool('ist_aktiv'), self::post_text('notiz'));
+					$id = $service->speichern(self::post_int('id'), self::post_str('name', 150), self::post_str('vn_nummer', 5), $adressen, self::post_bool('ist_aktiv'), self::post_text('notiz'), self::post_bool('ist_test'));
 					self::redirect(__('Verein gespeichert.', 'ksv-km-meldeportal'), 'success', ['edit' => $id]);
 				case 'loeschen':
 					$service->loeschen(self::post_int('id'));
@@ -178,7 +178,7 @@ final class VereinePage extends AdminPage {
 				$zeile = $status !== null ? self::LINK_STATUS[ $status ][1] : '';
 			}
 			echo '<tr' . ($zeile !== '' ? ' class="' . esc_attr($zeile) . '"' : '') . '>';
-			echo '<td><strong>' . esc_html((string) $v['name']) . '</strong></td>';
+			echo '<td><strong>' . esc_html((string) $v['name']) . '</strong>' . (!empty($v['ist_test']) ? ' <span class="kmm-badge">' . esc_html__('Testverein', 'ksv-km-meldeportal') . '</span>' : '') . '</td>';
 			echo '<td>' . esc_html((string) $v['vn_nummer']) . '</td>';
 			echo '<td>' . esc_html(implode(', ', $adressen[ $id ] ?? [])) . '</td>';
 			echo '<td>' . ($v['ist_aktiv'] ? '✔' : '–') . '</td>';
@@ -236,6 +236,7 @@ final class VereinePage extends AdminPage {
 		echo '<tr><th>' . esc_html__('VN-Nummer', 'ksv-km-meldeportal') . '</th><td>' . self::input('vn_nummer', $v['vn_nummer'] ?? '', 'text', 'class="kmm-short" pattern="[0-9]{5}" required') . '<p class="description">' . esc_html__('5-stellig. Mitgliedsnummern der Schützen sollten damit beginnen.', 'ksv-km-meldeportal') . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<tr><th>' . esc_html__('E-Mail-Adressen', 'ksv-km-meldeportal') . '</th><td><textarea name="adressen" rows="3" class="regular-text">' . esc_textarea(implode("\n", $adressen)) . '</textarea><p class="description">' . esc_html__('Eine Adresse je Zeile. Alle Adressen erhalten den Zugangslink und die Bestätigungsmails.', 'ksv-km-meldeportal') . '</p></td></tr>';
 		echo '<tr><th>' . esc_html__('Aktiv', 'ksv-km-meldeportal') . '</th><td>' . self::checkbox('ist_aktiv', $v === null ? true : (bool) $v['ist_aktiv'], __('nimmt an der Meldung teil', 'ksv-km-meldeportal')) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<tr><th>' . esc_html__('Testverein', 'ksv-km-meldeportal') . '</th><td>' . self::checkbox('ist_test', $v !== null && !empty($v['ist_test']), __('nicht öffentlich anzeigen', 'ksv-km-meldeportal')) . '<p class="description">' . esc_html__('Der Verein erscheint nicht in der öffentlichen Meldungsübersicht. Melden und testen geht weiter wie gewohnt.', 'ksv-km-meldeportal') . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<tr><th>' . esc_html__('Notiz', 'ksv-km-meldeportal') . '</th><td><textarea name="notiz" rows="2" class="regular-text">' . esc_textarea((string) ($v['notiz'] ?? '')) . '</textarea></td></tr>';
 		echo '</table>';
 		submit_button(__('Speichern', 'ksv-km-meldeportal'), 'primary', 'submit', false);

@@ -12,7 +12,7 @@ namespace KSV\KMM\Infrastructure\Repository;
 final class VereinRepository extends Repository {
 
 	protected const TABLE = 'verein';
-	protected const BOOL_COLUMNS = ['ist_aktiv'];
+	protected const BOOL_COLUMNS = ['ist_aktiv', 'ist_test'];
 	protected const NULLABLE_COLUMNS = ['notiz'];
 
 	/**
