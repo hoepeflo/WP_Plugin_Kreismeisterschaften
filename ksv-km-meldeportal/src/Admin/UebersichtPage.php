@@ -143,21 +143,23 @@ final class UebersichtPage extends AdminPage {
 			$m = $meldungen[ $vid ] ?? null;
 			$status = \KSV\KMM\Application\VerarbeitungService::vereinsstatus($m !== null ? (string) $m['status'] : MeldungRepository::STATUS_OFFEN, array_values(array_filter($einzel, static fn(array $e): bool => (int) $e['verein_id'] === $vid)));
 			$z = $je_verein[ $vid ] ?? ['einzel' => 0, 'ohne_ergebnis' => 0, 'konflikte' => 0, 'ohne_startrecht' => 0, 'mannschaften' => 0, 'unvollstaendig' => 0, 'startgeld' => 0.0];
-			if ($v['ist_aktiv']) {
+			// Testvereine stehen in der Liste, zählen aber in keiner Summe mit.
+			$zaehlt = empty($v['ist_test']);
+			if ($v['ist_aktiv'] && $zaehlt) {
 				$summe[ $status ] = ($summe[ $status ] ?? 0) + 1;
 			}
-			foreach (['einzel', 'ohne_ergebnis', 'konflikte', 'mannschaften', 'startgeld'] as $k) {
+			foreach ($zaehlt ? ['einzel', 'ohne_ergebnis', 'konflikte', 'mannschaften', 'startgeld'] : [] as $k) {
 				$summe[ $k ] += $z[ $k ];
 			}
 			$zeilen[] = ['verein' => $v, 'meldung' => $m, 'status' => $status, 'zahlen' => $z, 'link' => $links[ $vid ] ?? null, 'mail' => $mails[ $vid ] ?? null];
 		}
 
 		$tage = (new WettkampftagRepository())->by_sportjahr($sid);
-		$aktive = count(array_filter($vereine, static fn(array $v): bool => (bool) $v['ist_aktiv']));
+		$aktive = count(array_filter($vereine, static fn(array $v): bool => $v['ist_aktiv'] && empty($v['ist_test'])));
 		self::render_phasen($sportjahr, $tage, $summe['eingereicht'] + $summe['verarbeitet'], $summe['verarbeitet']);
 		self::render_kennzahlen($summe, $aktive);
 		echo '<div class="kmm-cockpit-raster">';
-		self::render_naechstes($sportjahr, $summe, $zeilen, $referent);
+		self::render_naechstes($sportjahr, $summe, array_values(array_filter($zeilen, static fn(array $z): bool => empty($z['verein']['ist_test']))), $referent);
 		self::render_tage($tage, $sid);
 		echo '</div>';
 

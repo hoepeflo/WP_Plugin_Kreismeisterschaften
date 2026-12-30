@@ -120,6 +120,9 @@ final class BelegService {
 		if ($sportjahr === null || $verein === null) {
 			throw new \RuntimeException('Verein oder Sportjahr nicht gefunden.');
 		}
+		if (!empty($verein['ist_test'])) {
+			throw new \RuntimeException(sprintf('%s ist ein Testverein; für Testvereine wird kein Beleg erzeugt.', (string) $verein['name']));
+		}
 		if ($sportjahr['abgeschlossen_am'] !== null) {
 			throw new \RuntimeException('Das Sportjahr ist abgeschlossen; Belege können nur noch heruntergeladen werden.');
 		}
@@ -148,7 +151,8 @@ final class BelegService {
 	}
 
 	/**
-	 * Belege für alle Vereine mit abrechenbaren Meldungen erzeugen; ein gemeinsames PDF.
+	 * Belege für alle Vereine mit abrechenbaren Meldungen erzeugen (ohne Testvereine);
+	 * ein gemeinsames PDF.
 	 *
 	 * @param bool $nur_eingereicht nur Vereine mit eingereichter/verarbeiteter Meldung
 	 * @return array{pdf: string, anzahl: int, ungeprueft: int, dateiname: string, uebersprungen: string[]}
@@ -163,6 +167,9 @@ final class BelegService {
 		$ungeprueft = 0;
 		$uebersprungen = [];
 		foreach ((new VereinRepository())->all() as $verein) {
+			if (!empty($verein['ist_test'])) {
+				continue;
+			}
 			$vid = (int) $verein['id'];
 			$m = $meldungen[ $vid ] ?? null;
 			if ($m === null || ($nur_eingereicht && (string) $m['status'] !== MeldungRepository::STATUS_EINGEREICHT)) {

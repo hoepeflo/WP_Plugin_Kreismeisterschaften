@@ -210,9 +210,10 @@ final class BuchungService {
 		$offen_sichtbar = (string) $tag['status'] === WettkampftagStatus::VEROEFFENTLICHT;
 		$vereine = [];
 		$belegung = [];
+		$test = (new VereinRepository())->test_ids();
 		foreach ($this->buchungen->by_wettkampftag($tag_id) as $b) {
 			$eigen = (int) $b['verein_id'] === $this->verein_id();
-			$zeige_name = $eigen || $offen_sichtbar || $this->admin;
+			$zeige_name = $eigen || (($offen_sichtbar || $this->admin) && !isset($test[ (int) $b['verein_id'] ]));
 			if (!$eigen && $zeige_name && !isset($vereine[ (int) $b['verein_id'] ])) {
 				$v = (new VereinRepository())->find((int) $b['verein_id']);
 				$vereine[ (int) $b['verein_id'] ] = $v !== null ? (string) $v['name'] : '';

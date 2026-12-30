@@ -31,7 +31,8 @@ final class VerarbeitungService {
 	}
 
 	/**
-	 * Gefilterte Einzelmeldungen (kombinierbar), nur im Zuständigkeitsbereich des Benutzers.
+	 * Gefilterte Einzelmeldungen (kombinierbar), nur im Zuständigkeitsbereich des Benutzers,
+	 * ohne Testvereine.
 	 *
 	 * @param array{verein_id?: int, disziplin_id?: int, gruppe?: string, status?: string} $filter
 	 * @return list<array<string, mixed>> Zeilen mit Zusatzfeldern (verein, schuetze, disziplin, klassen)
@@ -53,6 +54,9 @@ final class VerarbeitungService {
 		}
 		$out = [];
 		foreach ($this->einzel->by_sportjahr($this->sportjahr_id) as $em) {
+			if (!empty($vereine[ (int) $em['verein_id'] ]['ist_test'])) {
+				continue;
+			}
 			$d = $rw->disziplin((int) $em['disziplin_id']);
 			if ($d === null || !Rechte::zustaendig($d)) {
 				continue;

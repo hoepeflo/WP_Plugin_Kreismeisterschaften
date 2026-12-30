@@ -84,7 +84,11 @@ final class StartplanAnsicht {
 			$einheiten[ (int) $e['id'] ] = $e;
 		}
 		$buchungen = [];
+		$test = (new VereinRepository())->test_ids();
 		foreach ((new BuchungRepository())->by_wettkampftag($tag_id) as $b) {
+			if (isset($test[ (int) $b['verein_id'] ])) {
+				continue; // Testvereine erscheinen weder öffentlich noch im PDF
+			}
 			$buchungen[ (int) $b['durchgang_id'] ][] = $b;
 		}
 		$filter = trim($disziplin);

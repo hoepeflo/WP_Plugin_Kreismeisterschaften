@@ -100,7 +100,9 @@ final class VerarbeitungPage extends AdminPage {
 
 		$vereine = [0 => __('alle Vereine', 'ksv-km-meldeportal')];
 		foreach ((new VereinRepository())->all() as $v) {
-			$vereine[ (int) $v['id'] ] = (string) $v['name'];
+			if (empty($v['ist_test'])) {
+				$vereine[ (int) $v['id'] ] = (string) $v['name'];
+			}
 		}
 		$gruppen = ['' => __('alle Gruppen', 'ksv-km-meldeportal')];
 		foreach ((new GruppeRepository())->by_sportjahr($sid) as $g) {

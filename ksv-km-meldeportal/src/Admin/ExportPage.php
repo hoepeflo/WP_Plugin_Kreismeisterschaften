@@ -138,14 +138,18 @@ final class ExportPage extends AdminPage {
 				$gruppen[ (string) $g['code'] ] = (string) $g['bezeichnung'];
 			}
 		}
-		$meldungen = (new MeldungRepository())->by_sportjahr($sid);
+		$test = (new VereinRepository())->test_ids();
+		$meldungen = array_diff_key((new MeldungRepository())->by_sportjahr($sid), $test);
 		$eingereicht = count(array_filter($meldungen, static fn(array $m): bool => $m['status'] === MeldungRepository::STATUS_EINGEREICHT));
 		$entwuerfe = count($meldungen) - $eingereicht;
 
-		echo '<p class="description">' . esc_html(sprintf(__('%d Vereine eingereicht, %d im Entwurf. Exportiert werden Meldungen mit Startrecht und ohne offenen Konflikt.', 'ksv-km-meldeportal'), $eingereicht, $entwuerfe)) . ($admin ? '' : ' ' . esc_html__('Als Referent sehen Sie nur Ihren Zuständigkeitsbereich.', 'ksv-km-meldeportal')) . '</p>';
+		echo '<p class="description">' . esc_html(sprintf(__('%d Vereine eingereicht, %d im Entwurf. Exportiert werden Meldungen mit Startrecht und ohne offenen Konflikt, Testvereine nicht.', 'ksv-km-meldeportal'), $eingereicht, $entwuerfe)) . ($admin ? '' : ' ' . esc_html__('Als Referent sehen Sie nur Ihren Zuständigkeitsbereich.', 'ksv-km-meldeportal')) . '</p>';
 
 		$vereine = ['' => __('– Verein wählen –', 'ksv-km-meldeportal')];
 		foreach ((new VereinRepository())->all_nach_vn() as $v) {
+			if (isset($test[ (int) $v['id'] ])) {
+				continue;
+			}
 			$vereine[ (string) $v['vn_nummer'] ] = $v['vn_nummer'] . ' ' . $v['name'];
 		}
 
@@ -240,6 +244,8 @@ final class ExportPage extends AdminPage {
 		} else {
 			echo '<p class="description">' . esc_html(sprintf(__('Letzter DAVID21-Export: %s (%s).', 'ksv-km-meldeportal'), Clock::format_local($letzter['erstellt_am'], 'd.m.Y H:i:s'), (string) $letzter['dateiname'])) . '</p>';
 		}
+		$test = (new VereinRepository())->test_ids();
+		$aenderungen = array_values(array_filter($aenderungen, static fn(array $a): bool => !isset($test[ (int) $a['verein_id'] ])));
 		if ($aenderungen === []) {
 			echo '<p>' . esc_html__('Keine Änderungen.', 'ksv-km-meldeportal') . '</p>';
 			return;
