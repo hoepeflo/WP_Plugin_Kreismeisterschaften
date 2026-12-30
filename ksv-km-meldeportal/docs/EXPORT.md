@@ -59,6 +59,19 @@ Bogen wird nicht exportiert. Umfang: gesamt oder eine Disziplin. Dateiname
 Kennzahlen mit Buchstaben (1.56S, 1.58 O, 2.03 F) werden unverändert übernommen
 (1.56S.10); ob DAVID sie so erwartet, klärt der Testimport.
 
+## Kontrolle „Nicht zur LM melden“
+
+Vor dem Export soll der KSV einmal prüfen, ob der Haken überall richtig gesetzt ist
+(`Application\LmKontrolle`, Abschnitt oben auf „Meldelisten und Export“, nur für Admins).
+
+- Liste je Verein: Zahl der Meldungen, Zahl der Haken, Starter mit Haken, „Bearbeiten“
+  (Admin-Modus). Grundlage sind dieselben Meldungen wie im DAVID21-Export.
+- „Kontrolliert, alles richtig gesetzt“ speichert Zeitpunkt, Benutzer und eine Prüfsumme des
+  Standes (Option `kmm_lm_kontrolle`) und schreibt einen Protokolleintrag. Kommen danach
+  Meldungen dazu, fallen welche weg oder ändert sich ein Haken, ist die Kontrolle wieder offen.
+- Solange sie offen ist, steht nach Meldeschluss ein Punkt unter „Als Nächstes“ in der
+  Übersicht und ein Hinweis am Download-Knopf. Der Export wird nicht gesperrt.
+
 ## PDF-Meldelisten
 
 `Application\PdfMeldelisten` (mPDF, A4 quer, `templates/pdf/meldelisten.php`), auch für Bogen.

@@ -10,9 +10,12 @@ declare(strict_types=1);
 namespace KSV\KMM\Admin;
 
 use KSV\KMM\Application\ExportService;
+use KSV\KMM\Application\LmKontrolle;
+use KSV\KMM\Application\Meldephase;
 use KSV\KMM\Auth\Rechte;
 use KSV\KMM\Application\Pdf;
 use KSV\KMM\Application\PdfMeldelisten;
+use KSV\KMM\Http\Router;
 use KSV\KMM\Infrastructure\RegelwerkLader;
 use KSV\KMM\Infrastructure\Repository\AenderungRepository;
 use KSV\KMM\Infrastructure\Repository\ExportRepository;
@@ -25,6 +28,8 @@ use KSV\KMM\Support\Settings;
 final class ExportPage extends AdminPage {
 
 	public const SLUG = 'kmm-export';
+	/** Sprungziel der Kontrolle „Nicht zur LM melden“. */
+	public const ANKER_LM = 'kmm-lm-kontrolle';
 
 	public static function handle_post(): void {
 		if (!self::is_own_post()) {
@@ -45,6 +50,16 @@ final class ExportPage extends AdminPage {
 				$vn = self::post_str('vn_nummer', 20);
 				$r = (new ExportService())->david($sid, self::post_id_liste('disziplin_ids'), $nur_eingereicht, $format, $aufteilung, $vn !== '' ? $vn : null, self::post_bool('nur_unverarbeitet'));
 				self::download($r['inhalt'], $r['dateiname'], $r['content_type']);
+			}
+			if (self::action() === 'lm_abhaken') {
+				Rechte::nur_admin();
+				LmKontrolle::abhaken($sid, self::post_str('stand', 64));
+				self::redirect(__('Kontrolle „Nicht zur LM melden“ abgehakt.', 'ksv-km-meldeportal'), 'success', ['sportjahr' => $sid]);
+			}
+			if (self::action() === 'lm_oeffnen') {
+				Rechte::nur_admin();
+				LmKontrolle::zuruecknehmen($sid);
+				self::redirect(__('Kontrolle „Nicht zur LM melden“ wieder geöffnet.', 'ksv-km-meldeportal'), 'success', ['sportjahr' => $sid]);
 			}
 			if (self::action() === 'pdf') {
 				$umfang = self::post_str('umfang');
@@ -153,6 +168,7 @@ final class ExportPage extends AdminPage {
 		}
 
 		if ($admin) {
+		$lm_offen = self::render_lm_kontrolle($sportjahr);
 		echo '<h2>' . esc_html__('Meldungen für die Auswertung (DAVID21)', 'ksv-km-meldeportal') . '</h2>';
 		echo '<p class="description">' . esc_html__('Laut Anleitung zur KM-Durchführung: je Verein eine Datei „Meldungen-VN-XXX.txt“, Tab-getrennt (ANSI), Mannschaftsschützen mit Mannschaftsnummer gekennzeichnet. Ohne Bogen. Jeder Export wird mit Zeitstempel protokolliert.', 'ksv-km-meldeportal') . '</p>';
 		self::form_open('david');
@@ -175,6 +191,9 @@ final class ExportPage extends AdminPage {
 		echo '<tr><th></th><td>' . self::checkbox('entwuerfe', false, __('Entwürfe (nicht eingereichte Meldungen) einbeziehen', 'ksv-km-meldeportal')) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<tr><th></th><td>' . self::checkbox('nur_unverarbeitet', false, __('nur noch nicht verarbeitete Meldungen (Status „ungeprüft“)', 'ksv-km-meldeportal')) . '<p class="description">' . esc_html__('Für Nachträge: Bereits verarbeitete Meldungen fehlen dann in der Datei. Wird ein Mannschaftsschütze nachgemeldet, steht nur er drin; die Mannschaft in DAVID zusammenführen.', 'ksv-km-meldeportal') . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</table>';
+		if ($lm_offen) {
+			echo '<p class="kmm-warn">' . esc_html__('„Nicht zur LM melden“ ist noch nicht kontrolliert. Der Export geht trotzdem.', 'ksv-km-meldeportal') . ' <a href="#' . esc_attr(self::ANKER_LM) . '">' . esc_html__('Zur Kontrolle', 'ksv-km-meldeportal') . '</a></p>';
+		}
 		submit_button(__('Meldungen herunterladen', 'ksv-km-meldeportal'), 'primary', 'submit', false);
 		echo '</form>';
 		}
@@ -230,6 +249,64 @@ final class ExportPage extends AdminPage {
 			echo '</tbody></table>';
 		}
 		echo '</div>';
+	}
+
+	/**
+	 * Kontrolle des Hakens „Nicht zur LM melden“ vor dem Export: je Verein, wer nicht zur
+	 * Landesmeisterschaft weitergemeldet wird, und der Vermerk „kontrolliert“. Sperrt nichts.
+	 *
+	 * @param array<string, mixed> $sportjahr
+	 * @return bool Kontrolle steht noch aus
+	 */
+	private static function render_lm_kontrolle(array $sportjahr): bool {
+		$sid = (int) $sportjahr['id'];
+		$k = LmKontrolle::pruefen($sid);
+		echo '<h2 id="' . esc_attr(self::ANKER_LM) . '">' . esc_html__('Vor dem Export: „Nicht zur Landesmeisterschaft melden“ kontrollieren', 'ksv-km-meldeportal') . '</h2>';
+		if ($k['gesamt'] === 0) {
+			echo '<p class="description">' . esc_html__('Noch keine eingereichten Meldungen.', 'ksv-km-meldeportal') . '</p>';
+			return false;
+		}
+		$status = Meldephase::pruefen($sportjahr)['status'];
+		$abgeschlossen = $status === 'abgeschlossen';
+		$vermerk = $k['vermerk'] !== null ? sprintf(__('am %1$s durch %2$s', 'ksv-km-meldeportal'), Clock::format_local($k['vermerk']['am']), $k['vermerk']['von']) : '';
+		if ($k['erledigt']) {
+			$text = sprintf(__('Kontrolliert %s. Seitdem hat sich nichts geändert.', 'ksv-km-meldeportal'), $vermerk);
+		} elseif ($k['vermerk'] !== null) {
+			$text = sprintf(__('Zuletzt kontrolliert %s. Seitdem haben sich Meldungen oder Haken geändert, bitte noch einmal ansehen.', 'ksv-km-meldeportal'), $vermerk);
+		} else {
+			$text = __('Noch nicht kontrolliert. Bitte prüfen, ob der Haken überall richtig gesetzt ist.', 'ksv-km-meldeportal');
+		}
+		if (!$k['erledigt'] && $status !== 'geschlossen' && !$abgeschlossen) {
+			$text .= ' ' . __('Sinnvoll ist das erst nach Meldeschluss, wenn alle Teilnehmer erfasst sind.', 'ksv-km-meldeportal');
+		}
+		echo '<div class="notice notice-' . ($k['erledigt'] ? 'success' : 'warning') . ' inline"><p>' . esc_html($text) . '</p></div>';
+		if (!(bool) \KSV\KMM\Support\Settings::get('nicht_meldung_sichtbar')) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__('Das Feld „Nicht zur LM melden“ ist zurzeit ausgeblendet. Weder die Vereine noch Sie können es unter „Bearbeiten“ setzen.', 'ksv-km-meldeportal') . ' <a href="' . esc_url(Menu::url(SettingsPage::SLUG)) . '">' . esc_html__('In den Einstellungen einblenden', 'ksv-km-meldeportal') . '</a></p></div>';
+		}
+
+		$ids = [];
+		foreach ((new VereinRepository())->all() as $v) {
+			$ids[ (string) $v['vn_nummer'] ] = (int) $v['id'];
+		}
+		echo '<details' . ($k['erledigt'] ? '' : ' open') . '><summary>' . esc_html(sprintf(__('%1$d von %2$d Meldungen haben den Haken und werden nicht weitergemeldet', 'ksv-km-meldeportal'), $k['markiert'], $k['gesamt'])) . '</summary>';
+		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Verein', 'ksv-km-meldeportal') . '</th><th class="r">' . esc_html__('Meldungen', 'ksv-km-meldeportal') . '</th><th class="r">' . esc_html__('Nicht zur LM', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Starter mit Haken', 'ksv-km-meldeportal') . '</th><th></th></tr></thead><tbody>';
+		foreach ($k['vereine'] as $v) {
+			$starter = array_map(static fn(\KSV\KMM\Domain\Export\Meldezeile $z): string => esc_html($z->nachname . ', ' . $z->vorname) . ' <small>' . esc_html($z->kennzahl . ' ' . $z->disziplin) . '</small>', $v['markiert']);
+			echo '<tr><td>' . esc_html($v['vn'] . ' ' . $v['name']) . '</td><td class="r">' . (int) $v['gesamt'] . '</td><td class="r">' . count($v['markiert']) . '</td><td>' . ($starter !== [] ? implode('<br>', $starter) : esc_html__('kein Haken gesetzt', 'ksv-km-meldeportal')) . '</td><td class="kmm-nowrap">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			if (!$abgeschlossen && isset($ids[ $v['vn'] ])) {
+				echo '<a class="button button-small" href="' . esc_url(add_query_arg('sportjahr', $sid, Router::url('admin/' . $ids[ $v['vn'] ]))) . '">' . esc_html__('Bearbeiten', 'ksv-km-meldeportal') . '</a>';
+			}
+			echo '</td></tr>';
+		}
+		echo '</tbody></table></details>';
+
+		if (!$abgeschlossen) {
+			self::form_open($k['erledigt'] ? 'lm_oeffnen' : 'lm_abhaken');
+			echo '<input type="hidden" name="sportjahr_id" value="' . $sid . '"><input type="hidden" name="stand" value="' . esc_attr($k['stand']) . '"><p>';
+			submit_button($k['erledigt'] ? __('Kontrolle wieder öffnen', 'ksv-km-meldeportal') : __('Kontrolliert, alles richtig gesetzt', 'ksv-km-meldeportal'), 'secondary', 'submit', false);
+			echo '</p></form>';
+		}
+		return !$k['erledigt'] && !$abgeschlossen;
 	}
 
 	/**
