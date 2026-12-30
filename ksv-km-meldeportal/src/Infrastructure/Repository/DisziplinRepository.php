@@ -30,4 +30,21 @@ final class DisziplinRepository extends Repository {
 	public function by_kennzahl(int $sportjahr_id, string $kennzahl): ?array {
 		return $this->first(['sportjahr_id' => $sportjahr_id, 'kennzahl' => $kennzahl]);
 	}
+
+	/**
+	 * Reihenfolge der Kennzahl statt des gepflegten Sortierfelds, numerisch je
+	 * Segment: 1.10 vor 1.11, 2.x vor 11.x, 1.58 vor 1.58 OS vor 1.60.
+	 *
+	 * @param array<int, array<string, mixed>> $disziplinen
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function nach_kennzahl(array $disziplinen): array {
+		usort($disziplinen, static fn(array $a, array $b): int => strcmp(self::kennzahl_schluessel((string) $a['kennzahl']), self::kennzahl_schluessel((string) $b['kennzahl'])));
+		return $disziplinen;
+	}
+
+	private static function kennzahl_schluessel(string $kennzahl): string {
+		$teile = preg_split('/[.\s]+/', trim($kennzahl)) ?: [];
+		return implode('.', array_map(static fn(string $t): string => preg_match('/^(\d+)(.*)$/', $t, $m) === 1 ? sprintf('%05d%s', (int) $m[1], $m[2]) : $t, $teile));
+	}
 }
