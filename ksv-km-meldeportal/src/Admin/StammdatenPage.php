@@ -268,7 +268,7 @@ final class StammdatenPage extends AdminPage {
 
 		echo '<p><a class="button button-primary" href="' . esc_url(self::url(['sportjahr' => $sid, 'tab' => 'disziplinen', 'disziplin' => 'neu'])) . '">' . esc_html__('Neue Disziplin', 'ksv-km-meldeportal') . '</a> ';
 		echo '<a class="button" href="' . esc_url(Menu::url(ImportExportPage::SLUG, ['sportjahr' => $sid])) . '">' . esc_html__('Import aus JSON', 'ksv-km-meldeportal') . '</a></p>';
-		$list = $repo->by_sportjahr($sid);
+		$list = DisziplinRepository::nach_kennzahl($repo->by_sportjahr($sid));
 		if ($list === []) {
 			echo '<p>' . esc_html__('Noch keine Disziplinen. Am schnellsten geht der Import des Konvertierungsergebnisses (JSON).', 'ksv-km-meldeportal') . '</p>';
 			return;
@@ -462,7 +462,7 @@ final class StammdatenPage extends AdminPage {
 	// ----- Regeln ----------------------------------------------------------------
 
 	private static function render_regeln(int $sid): void {
-		$disziplinen = (new DisziplinRepository())->by_sportjahr($sid);
+		$disziplinen = DisziplinRepository::nach_kennzahl((new DisziplinRepository())->by_sportjahr($sid));
 		if ($disziplinen === []) {
 			echo '<p>' . esc_html__('Noch keine Disziplinen vorhanden.', 'ksv-km-meldeportal') . '</p>';
 			return;
