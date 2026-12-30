@@ -50,7 +50,7 @@ final class Erinnerung {
 	}
 
 	/**
-	 * Vereine, die eine Erinnerung bekommen: aktiv, mit Adresse, Status offen oder entwurf.
+	 * Vereine, die eine Erinnerung bekommen: aktiv, kein Testverein, mit Adresse, Status offen oder entwurf.
 	 *
 	 * @return list<array<string, mixed>> Verein mit Feldern status, adressen
 	 */
@@ -59,6 +59,9 @@ final class Erinnerung {
 		$adressen = (new VereinEmailRepository())->alle();
 		$out = [];
 		foreach ((new VereinRepository())->all(true) as $verein) {
+			if (!empty($verein['ist_test'])) {
+				continue;
+			}
 			$vid = (int) $verein['id'];
 			$status = isset($meldungen[ $vid ]) ? (string) $meldungen[ $vid ]['status'] : MeldungRepository::STATUS_OFFEN;
 			if ($status === MeldungRepository::STATUS_EINGEREICHT || ($adressen[ $vid ] ?? []) === []) {

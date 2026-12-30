@@ -29,11 +29,13 @@ $geld = static fn(float $b): string => number_format($b, 2, ',', '.') . ' €';
 <h1>Buchhaltungsbeleg Kreisverbandsmeisterschaft <?php echo (int) $p['sportjahr']['jahr']; ?></h1>
 <div class="klein">Startgelder – Abrechnungsgrundlage für die Buchhaltung des KSV Fallingbostel (keine Rechnung)</div>
 <table class="kopf" style="margin-top:8pt">
-	<tr><td><strong><?php echo esc_html($p['verein']['name']); ?></strong> (VN <?php echo esc_html($p['verein']['vn_nummer']); ?>)</td><td class="r">Beleg-Nr. <strong><?php echo esc_html((string) ($p['belegnummer'] ?? '')); ?></strong></td></tr>
+	<tr><td><strong><?php echo esc_html($p['verein']['name']); ?></strong> (VN <?php echo esc_html($p['verein']['vn_nummer']); ?>)</td><td class="r"><?php if (!empty($p['vorschau'])) : ?><strong>Vorschau ohne Beleg-Nr.</strong><?php else : ?>Beleg-Nr. <strong><?php echo esc_html((string) ($p['belegnummer'] ?? '')); ?></strong><?php endif; ?></td></tr>
 	<tr><td class="klein">Meldung: <?php echo esc_html(match ((string) $p['meldung_status']) { 'verarbeitet' => 'verarbeitet', 'eingereicht' => 'eingereicht', 'entwurf' => 'Entwurf (nicht eingereicht)', default => 'offen' }); ?><?php echo $p['ansprechpartner']['name'] !== '' ? ' · Ansprechpartner: ' . esc_html($p['ansprechpartner']['name']) : ''; ?></td><td class="r klein">Erstellt: <?php echo esc_html(\KSV\KMM\Support\Clock::format_local($p['erstellt_am'] ?? null)); ?> Uhr<?php echo !empty($p['erstellt_von']) ? ' von ' . esc_html((string) $p['erstellt_von']) : ''; ?></td></tr>
 </table>
 
-<?php if ((int) $p['ungeprueft'] > 0) : ?>
+<?php if (!empty($p['vorschau'])) : ?>
+<div class="hinweis"><strong><?php echo in_array((string) $p['meldung_status'], ['entwurf', 'offen'], true) ? 'Entwurf: Der Verein hat diese Meldung noch nicht abgesendet.' : 'Vorschau.'; ?></strong> Kein gültiger Beleg, nicht für die Buchhaltung. Angaben und Beträge können sich noch ändern.</div>
+<?php elseif ((int) $p['ungeprueft'] > 0) : ?>
 <div class="hinweis">Hinweis: <?php echo (int) $p['ungeprueft']; ?> Meldung(en) waren beim Erzeugen noch ungeprüft (Startrechtsprüfung offen). Der Beleg kann sich noch ändern.</div>
 <?php endif; ?>
 

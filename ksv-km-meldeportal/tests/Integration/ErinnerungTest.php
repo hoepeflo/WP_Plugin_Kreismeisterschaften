@@ -38,6 +38,7 @@ final class ErinnerungTest extends IntegrationTestCase {
 		$fertig = (new VereinService())->speichern(0, 'SV Fertig', '10003', ['fertig@example.org'], true);
 		(new VereinService())->speichern(0, 'SV Ohne Mail', '10004', [], true);
 		(new VereinService())->speichern(0, 'SV Inaktiv', '10005', ['inaktiv@example.org'], false);
+		(new VereinService())->speichern(0, 'SV Musterhausen', '10006', ['test@example.org'], true, '', true);
 		$m = new MeldungRepository();
 		$m->insert(['verein_id' => $entwurf, 'sportjahr_id' => $sid, 'status' => 'entwurf']);
 		$m->insert(['verein_id' => $fertig, 'sportjahr_id' => $sid, 'status' => 'eingereicht', 'eingereicht_am' => Clock::now_utc()]);

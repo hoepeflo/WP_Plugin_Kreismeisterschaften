@@ -289,4 +289,82 @@ final class RestverteilungTest extends IntegrationTestCase {
 		}
 		$this->assertSame(WettkampftagStatus::FREIGEGEBEN, (string) ((array) (new WettkampftagRepository())->find($this->tag))['status']);
 	}
+
+	/** Testvereine fehlen überall; ihr Platz bleibt gehalten und kommt mit dem Häkchen zurück. */
+	public function test_testverein_fehlt_im_startplan_und_in_den_auswertungen(): void {
+		$a = (int) $this->vereine['A']['id'];
+		(new BuchungService($this->vereine['A'], $this->sid))->buchen($this->tag, $this->dg1, $this->staende[0], 1, $this->em['A1_1.10']);
+		$stand = function (): array {
+			$pruefung = (new \KSV\KMM\Application\Abschluss())->pruefen($this->sid);
+			$vergabe = new Startplatzvergabe($this->sid);
+			$u = (new StartplanService($this->sid))->uebersicht($this->tag);
+			$vn = static fn(array $z): array => array_values(array_unique(array_map(static fn($x): string => $x->vn_name, $z)));
+			return [
+				'pruefliste' => array_values(array_unique(array_map(static fn(array $e): string => (string) $e['verein']['name'], (new \KSV\KMM\Application\VerarbeitungService($this->sid))->liste()))),
+				'export'     => $vn((new \KSV\KMM\Application\ExportService())->zeilen($this->sid)),
+				'ohne_platz' => array_column($vergabe->ohne_platz($this->tag), 'name'),
+				'gebucht'    => [$u['buchungen'], $u['test_buchungen'], $vergabe->matrix($this->tag)['gebucht']],
+				'starter'    => StartplanAnsicht::plan($this->tag, '', true)['starter'] ?? 0,
+				'mail'       => array_map(static fn(array $b): string => (string) $b['verein']['name'], BuchungService::betroffene_vereine($this->sid, $this->tag)),
+				'abschluss'  => [$pruefung['meldungen'], $pruefung['starter'], $pruefung['vereine_ohne_beleg']],
+			];
+		};
+		$vorher = $stand();
+		$this->assertSame([1, 0, 1], $vorher['gebucht']);
+		$this->assertSame(1, $vorher['starter']);
+		$this->assertSame(['SV A', 'SV B'], $vorher['mail']);
+		$this->assertSame([2, 5, ['SV A', 'SV B']], $vorher['abschluss']);
+
+		(new VereinRepository())->update($a, ['ist_test' => true]);
+		$this->assertSame([
+			'pruefliste' => ['SV B'],
+			'export'     => ['SV B'],
+			'ohne_platz' => ['B1, X', 'B2, X'],
+			'gebucht'    => [0, 1, 0],
+			'starter'    => 0,
+			'mail'       => ['SV B'],
+			'abschluss'  => [1, 2, ['SV B']],
+		], $stand());
+		$this->assertSame([], (new BuchungService((array) (new VereinRepository())->find($a), $this->sid))->tage(), 'Testverein kann nicht buchen');
+		try {
+			(new StartplanService($this->sid))->veroeffentlichen($this->tag, false, false);
+			$this->fail('nur Testbuchungen: leerer Plan');
+		} catch (\RuntimeException $e) {
+			$this->assertStringContainsString('noch keine Buchung', $e->getMessage());
+		}
+
+		$_GET = ['sportjahr' => $this->sid, 'tag' => $this->tag, 'tab' => 'startplan'];
+		$seiten = [];
+		foreach ([\KSV\KMM\Admin\WettkampftagePage::class, \KSV\KMM\Admin\ExportPage::class, \KSV\KMM\Admin\VerarbeitungPage::class] as $seite) {
+			ob_start();
+			$seite::render();
+			$seiten[] = (string) ob_get_clean();
+		}
+		$_GET = [];
+		$this->assertStringContainsString('Von Testvereinen gehalten: 1.', $seiten[0]);
+		$this->assertStringNotContainsString('A1, X', $seiten[0]);
+		$this->assertStringContainsString('1 Vereine eingereicht', $seiten[1]);
+		$this->assertStringNotContainsString('SV A', $seiten[1] . $seiten[2]);
+
+		// Der gehaltene Platz wird nicht überbucht: von zwei Plätzen in 1.10 bleibt einer.
+		$zelle = (new Startplatzvergabe($this->sid))->matrix($this->tag)['durchgaenge'][0]['zellen'][ $this->staende[0] . '-1' ];
+		$this->assertSame(['Testverein', 'Platz gehalten'], [$zelle['verein'], $zelle['name']]);
+		$this->frist_beenden();
+		$r = (new Startplatzvergabe($this->sid))->restverteilung($this->tag);
+		$this->assertSame([1, 1], [$r['verteilt'], count($r['offen'])]);
+
+		// Nach der Veröffentlichung sieht ein anderer Verein nur „belegt“, keinen Namen.
+		(new StartplanService($this->sid))->veroeffentlichen($this->tag, false, false);
+		$this->assertSame(1, StartplanAnsicht::plan($this->tag)['starter'] ?? 0);
+		$belegt = (new BuchungService($this->vereine['B'], $this->sid))->raster($this->tag)['durchgaenge'][0]['belegung'][ $this->staende[0] ][1];
+		$this->assertSame(['', ''], [$belegt['name'], $belegt['verein']]);
+
+		(new VereinRepository())->update($a, ['ist_test' => false]);
+		$nachher = $stand();
+		$this->assertSame([2, 0, 2], $nachher['gebucht'], 'alte Buchung ist wieder da');
+		$this->assertSame(2, $nachher['starter']);
+		$this->assertSame($vorher['pruefliste'], $nachher['pruefliste']);
+		$this->assertSame($vorher['export'], $nachher['export']);
+		$this->assertSame($vorher['abschluss'], $nachher['abschluss']);
+	}
 }

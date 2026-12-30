@@ -40,12 +40,6 @@ final class Settings {
 			// Rate-Limit „Link anfordern": Versuche pro Stunde je IP bzw. Adresse.
 			'link_anfordern_limit'           => 5,
 			// DAVID21-CSV (bis der Testimport das Format klärt).
-			'csv_trennzeichen'               => ';',
-			'csv_zeichensatz'                => 'windows-1252',
-			'csv_ganze_ringe_format'         => 'ganz',
-			'csv_verband_modus'              => 'vn_nummer',
-			'csv_verband_fest'               => '',
-			'csv_kopfzeile'                  => true,
 			// Absender für Mails (leer = WordPress-Standard).
 			'mail_absender_name'             => '',
 			'mail_absender_adresse'          => '',

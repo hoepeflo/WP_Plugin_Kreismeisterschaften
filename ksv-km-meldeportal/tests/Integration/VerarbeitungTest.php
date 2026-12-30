@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KSV\KMM\Tests\Integration;
 
+use KSV\KMM\Admin\VerarbeitungPage;
 use KSV\KMM\Application\ExportService;
 use KSV\KMM\Application\MeldungService;
 use KSV\KMM\Application\RegeltabelleImporter;
@@ -120,6 +121,43 @@ final class VerarbeitungTest extends IntegrationTestCase {
 		// Zurück auf verarbeitet: Mannschaft wieder vollständig.
 		$service->setzen($this->em['B'], Verarbeitungsstatus::VERARBEITET);
 		$this->assertFalse((new MannschaftRepository())->find((int) $b['mannschaft_id'])['unvollstaendig']);
+	}
+
+	public function test_entwuerfe_nur_ansehen(): void {
+		$service = new VerarbeitungService($this->sid);
+		$entwurf = ['status' => VerarbeitungService::FILTER_ENTWURF];
+		$this->assertCount(0, $service->liste($entwurf), 'eingereichte Meldung ist kein Entwurf');
+		$service->setzen($this->em['B'], Verarbeitungsstatus::VERARBEITET);
+
+		(new MeldungService($this->verein, $this->sid))->wieder_oeffnen();
+		$this->assertCount(0, $service->liste(), 'Entwürfe nicht in der normalen Liste');
+		$this->assertCount(0, $service->liste(['status' => Verarbeitungsstatus::UNGEPRUEFT]));
+		$this->assertCount(5, $service->liste($entwurf), 'alle Zeilen, unabhängig vom Verarbeitungsstatus');
+		$this->assertCount(3, $service->liste($entwurf + ['disziplin_id' => RegelwerkLader::engine($this->sid)->regelwerk()->disziplin_nach_kennzahl('1.10')->id]));
+
+		$vorher = (new EinzelmeldungRepository())->by_sportjahr($this->sid);
+		foreach ([fn() => $service->setzen($this->em['A'], Verarbeitungsstatus::VERARBEITET), fn() => $service->sammel_verarbeitet($entwurf)] as $aufruf) {
+			try {
+				$aufruf();
+				$this->fail('Entwurf darf nicht verarbeitet werden');
+			} catch (\RuntimeException $e) {
+				$this->assertStringContainsString('Entw', $e->getMessage());
+			}
+		}
+		$this->assertSame(0, $service->sammel_verarbeitet([]));
+
+		$_GET['status'] = VerarbeitungService::FILTER_ENTWURF;
+		ob_start();
+		VerarbeitungPage::render();
+		$html = (string) ob_get_clean();
+		unset($_GET['status']);
+		$this->assertSame(5, substr_count($html, 'kmm-badge-entwurf'));
+		$this->assertStringNotContainsString('name="ids[]"', $html);
+		$this->assertStringNotContainsString('als verarbeitet markieren', $html);
+		$this->assertEquals($vorher, (new EinzelmeldungRepository())->by_sportjahr($this->sid), 'Ansehen ändert nichts');
+
+		(new VereinRepository())->update((int) $this->verein['id'], ['ist_test' => true]);
+		$this->assertCount(0, $service->liste($entwurf), 'Entwürfe von Testvereinen fehlen');
 	}
 
 	public function test_referent_rechte_serverseitig(): void {

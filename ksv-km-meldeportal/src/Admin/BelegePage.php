@@ -33,6 +33,10 @@ final class BelegePage extends AdminPage {
 				$r = $service->erzeugen($sid, self::post_int('verein_id'));
 				self::download($r['pdf'], (string) $r['beleg']['dateiname']);
 			}
+			if (self::action() === 'vorschau') {
+				$r = $service->vorschau($sid, self::post_int('verein_id'));
+				self::download($r['pdf'], $r['dateiname'], true);
+			}
 			if (self::action() === 'alle') {
 				$r = $service->alle($sid, !self::post_bool('entwuerfe'));
 				self::download($r['pdf'], $r['dateiname']);
@@ -49,10 +53,10 @@ final class BelegePage extends AdminPage {
 		}
 	}
 
-	private static function download(string $inhalt, string $dateiname): never {
+	private static function download(string $inhalt, string $dateiname, bool $anzeigen = false): never {
 		nocache_headers();
 		header('Content-Type: application/pdf');
-		header('Content-Disposition: attachment; filename="' . $dateiname . '"');
+		header('Content-Disposition: ' . ($anzeigen ? 'inline' : 'attachment') . '; filename="' . $dateiname . '"');
 		header('Content-Length: ' . strlen($inhalt));
 		echo $inhalt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit;
@@ -80,12 +84,17 @@ final class BelegePage extends AdminPage {
 		$meldungen = (new MeldungRepository())->by_sportjahr($sid);
 		$letzte = (new BelegRepository())->letzte_je_verein($sid);
 		$zeilen = [];
+		$testvereine = [];
 		$summe = 0.0;
 		$ungeprueft = 0;
 		$ohne_beleg = 0;
 		foreach ((new VereinRepository())->all() as $v) {
 			$vid = (int) $v['id'];
 			if (!isset($meldungen[ $vid ])) {
+				continue;
+			}
+			if (!empty($v['ist_test'])) {
+				$testvereine[] = (string) $v['name'];
 				continue;
 			}
 			$p = $abgeschlossen ? null : $service->positionen($sid, $v);
@@ -103,7 +112,10 @@ final class BelegePage extends AdminPage {
 			}
 		}
 
-		echo '<p class="description">' . esc_html__('Der Beleg ist keine Rechnung, sondern die Abrechnungsgrundlage für die Buchhaltung: je Verein Anzahl × Betrag nach Disziplin und Startklasse, danach die Mannschaften, am Ende die Gesamtsumme. Nicht startberechtigte Meldungen fehlen, abgemeldete stehen mit Vermerk und dem festgelegten Betrag. Jeder erzeugte Beleg wird mit Nummer gespeichert und kann unverändert erneut heruntergeladen werden.', 'ksv-km-meldeportal') . '</p>';
+		echo '<p class="description">' . esc_html__('Der Beleg ist keine Rechnung, sondern die Abrechnungsgrundlage für die Buchhaltung: je Verein Anzahl × Betrag nach Disziplin und Startklasse, danach die Mannschaften, am Ende die Gesamtsumme. Nicht startberechtigte Meldungen fehlen, abgemeldete stehen mit Vermerk und dem festgelegten Betrag. Jeder erzeugte Beleg wird mit Nummer gespeichert und kann unverändert erneut heruntergeladen werden. „Vorschau“ zeigt den Beleg vorab, auch bei Entwürfen, ohne Nummer und ohne ihn zu speichern.', 'ksv-km-meldeportal') . '</p>';
+		if ($testvereine !== []) {
+			echo '<p class="description">' . esc_html(sprintf(__('Testvereine sind ausgenommen, sie bekommen keinen Beleg und zählen nicht zum Startgeld: %s.', 'ksv-km-meldeportal'), implode(', ', $testvereine))) . '</p>';
+		}
 		if ($ungeprueft > 0) {
 			echo '<div class="notice notice-warning inline"><p>' . esc_html(sprintf(__('%d Meldungen sind noch ungeprüft. Belege sollten erst nach der Startrechtsprüfung erzeugt werden (Meldungen prüfen); erzeugte Belege tragen sonst einen Hinweis.', 'ksv-km-meldeportal'), $ungeprueft)) . ' <a href="' . esc_url(Menu::url(VerarbeitungPage::SLUG, ['sportjahr' => $sid])) . '">' . esc_html__('Meldungen prüfen', 'ksv-km-meldeportal') . '</a></p></div>';
 		}
@@ -174,6 +186,10 @@ final class BelegePage extends AdminPage {
 				echo '</form> ';
 			}
 			if (!$abgeschlossen) {
+				self::form_open('vorschau', 'class="kmm-inline-form" target="_blank"');
+				echo '<input type="hidden" name="sportjahr_id" value="' . $sid . '"><input type="hidden" name="verein_id" value="' . (int) $v['id'] . '">';
+				submit_button(__('Vorschau', 'ksv-km-meldeportal'), 'secondary small', 'submit', false);
+				echo '</form> ';
 				self::form_open('erzeugen', 'class="kmm-inline-form"');
 				echo '<input type="hidden" name="sportjahr_id" value="' . $sid . '"><input type="hidden" name="verein_id" value="' . (int) $v['id'] . '">';
 				submit_button($b !== null ? __('Neu erzeugen', 'ksv-km-meldeportal') : __('Beleg erzeugen', 'ksv-km-meldeportal'), 'primary small', 'submit', false);
@@ -189,15 +205,17 @@ final class BelegePage extends AdminPage {
 		$alle = (new BelegRepository())->where(['sportjahr_id' => $sid], 'id DESC');
 		if ($alle !== []) {
 			$vereine = [];
+			$ist_test = [];
 			foreach ((new VereinRepository())->all() as $v) {
 				$vereine[ (int) $v['id'] ] = (string) $v['name'];
+				$ist_test[ (int) $v['id'] ] = !empty($v['ist_test']);
 			}
 			echo '<h2>' . esc_html__('Bisherige Belege', 'ksv-km-meldeportal') . '</h2>';
 			echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Beleg-Nr.', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Verein', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Erstellt', 'ksv-km-meldeportal') . '</th><th class="r">' . esc_html__('Summe', 'ksv-km-meldeportal') . '</th><th>' . esc_html__('Hinweis', 'ksv-km-meldeportal') . '</th><th></th></tr></thead><tbody>';
 			foreach ($alle as $b) {
 				$pos = json_decode((string) $b['positionen'], true);
 				$user = $b['erstellt_von'] !== null ? get_userdata((int) $b['erstellt_von']) : null;
-				echo '<tr><td><code>' . esc_html((string) (is_array($pos) ? ($pos['belegnummer'] ?? '') : '')) . '</code></td><td>' . esc_html($vereine[ (int) $b['verein_id'] ] ?? ('#' . (int) $b['verein_id'])) . '</td><td>' . esc_html(Clock::format_local($b['erstellt_am'], 'd.m.Y H:i:s')) . ($user instanceof \WP_User ? ' · ' . esc_html($user->display_name) : '') . '</td><td class="r">' . esc_html(self::geld((float) $b['summe'])) . '</td><td>' . ($b['ungeprueft_hinweis'] ? esc_html__('ungeprüfte Meldungen', 'ksv-km-meldeportal') : '') . '</td><td>';
+				echo '<tr><td><code>' . esc_html((string) (is_array($pos) ? ($pos['belegnummer'] ?? '') : '')) . '</code></td><td>' . esc_html($vereine[ (int) $b['verein_id'] ] ?? ('#' . (int) $b['verein_id'])) . (!empty($ist_test[ (int) $b['verein_id'] ]) ? ' <span class="kmm-badge">' . esc_html__('Testverein', 'ksv-km-meldeportal') . '</span>' : '') . '</td><td>' . esc_html(Clock::format_local($b['erstellt_am'], 'd.m.Y H:i:s')) . ($user instanceof \WP_User ? ' · ' . esc_html($user->display_name) : '') . '</td><td class="r">' . esc_html(self::geld((float) $b['summe'])) . '</td><td>' . ($b['ungeprueft_hinweis'] ? esc_html__('ungeprüfte Meldungen', 'ksv-km-meldeportal') : '') . '</td><td>';
 				self::form_open('download', 'class="kmm-inline-form"');
 				echo '<input type="hidden" name="sportjahr_id" value="' . $sid . '"><input type="hidden" name="beleg_id" value="' . (int) $b['id'] . '">';
 				submit_button(__('PDF', 'ksv-km-meldeportal'), 'secondary small', 'submit', false);
