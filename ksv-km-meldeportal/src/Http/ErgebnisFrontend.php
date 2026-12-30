@@ -18,6 +18,7 @@ namespace KSV\KMM\Http;
 use KSV\KMM\Application\Ergebnisse\Dokumente;
 use KSV\KMM\Application\Ergebnisse\Testjahr;
 use KSV\KMM\Application\StartplanAnsicht;
+use KSV\KMM\Domain\Ergebnis\Infobereich;
 use KSV\KMM\Domain\Ergebnis\Kategorie;
 use KSV\KMM\Domain\Ergebnis\Schluessel;
 use KSV\KMM\Infrastructure\Ergebnisablage;
@@ -264,7 +265,7 @@ final class ErgebnisFrontend {
 	// ----- Ausgabe ---------------------------------------------------------------------------
 
 	/**
-	 * Jahre mit Inhalt (Ergebnisse, Unterlagen, Startpläne), neuestes zuerst.
+	 * Jahre mit Inhalt (Ergebnisse, Infos und Downloads, Startpläne), neuestes zuerst.
 	 *
 	 * @return list<int>
 	 */
@@ -370,7 +371,7 @@ final class ErgebnisFrontend {
 			'sparten'    => $sparten,
 			'alle_url'   => self::url($jahr),
 			'anzahl'     => $anzahl,
-			'unterlagen' => self::unterlagen($jahr),
+			'infos'      => self::infos($jahr),
 			'portal'     => self::portal(),
 			'gruppen'    => $gruppen,
 		];
@@ -429,43 +430,27 @@ final class ErgebnisFrontend {
 	}
 
 	/**
-	 * Unterlagen eines Jahres als Kacheln: Ausschreibungen, Pläne, Startpläne, Lichtschießen.
+	 * Infos und Downloads eines Jahres, gruppiert (nur Gruppen mit Einträgen).
 	 *
-	 * @return list<array{titel: string, url: string, icon: string, hinweis: string, extern: bool}>
+	 * @return list<array{schluessel: string, label: string, eintraege: list<array{titel: string, url: string, format: string, zusatz: string, extern: bool}>}>
 	 */
-	private static function unterlagen(int $jahr): array {
-		$icons = [
-			Dokumente::TYP_DISZIPLINENPLAN  => 'tabelle',
-			Dokumente::TYP_JAHRGANGSTABELLE => 'tabelle',
-			Dokumente::TYP_TERMINPLAN       => 'kalender',
-			Dokumente::TYP_LICHT            => 'licht',
-		];
-		$typen = Dokumente::typen();
-		$vorne = [];
-		$licht = [];
+	private static function infos(int $jahr): array {
+		$gruppen = array_fill_keys(array_keys(Infobereich::gruppen()), []);
+		$host = (string) wp_parse_url(home_url(), PHP_URL_HOST);
 		foreach ((new Dokumente())->oeffentlich($jahr) as $d) {
 			$typ = (string) $d['typ'];
+			$format = Infobereich::format((string) $d['link'], $typ, $host);
 			if ($typ === Dokumente::TYP_LICHT) {
 				$titel = trim((string) $d['titel']) !== '' ? (string) $d['titel'] : (string) preg_replace('/\.[a-z0-9]+$/i', '', basename((string) $d['url']));
-				$hinweis = $typen[ $typ ];
 			} else {
-				$titel = (string) $d['anzeige'];
-				$hinweis = $typ === Dokumente::TYP_KATEGORIE && !empty($d['kategorie']) ? Kategorie::label((int) $d['kategorie']) : ($typen[ $typ ] ?? '');
-				if ($hinweis === $titel) {
-					$hinweis = __('PDF', 'ksv-km-meldeportal');
-				}
+				$titel = Infobereich::kurztitel((string) $d['anzeige'], $typ, $format, $jahr);
 			}
-			$kachel = ['titel' => $titel, 'url' => (string) $d['link'], 'icon' => $icons[ $typ ] ?? 'dokument', 'hinweis' => $hinweis, 'extern' => true];
-			if ($typ === Dokumente::TYP_LICHT) {
-				$licht[] = $kachel;
-			} else {
-				$vorne[] = $kachel;
-			}
+			$gruppen[ Infobereich::gruppe($typ) ][] = ['titel' => $titel, 'url' => (string) $d['link'], 'format' => $format, 'zusatz' => '', 'extern' => true];
 		}
 		$sj = (new SportjahrRepository())->by_jahr($jahr);
 		if ($sj !== null && !Testjahr::ist_testjahr($sj)) {
 			foreach (StartplanAnsicht::tage((int) $sj['id']) as $tag) {
-				// Je veröffentlichtem Termin eine Kachel; bei mehreren nennt der Hinweis den Termin.
+				// Je veröffentlichtem Termin ein Eintrag; bei mehreren nennt der Zusatz den Termin.
 				$links = [];
 				foreach (WettkampftagRepository::beitrag_ids($tag) as $beitrag) {
 					$url = get_post_status($beitrag) === 'publish' ? get_permalink($beitrag) : false;
@@ -474,16 +459,22 @@ final class ErgebnisFrontend {
 					}
 				}
 				foreach ($links as $beitrag => $url) {
-					$vorne[] = [
-						'titel'   => trim((string) wp_date('d.m.Y', (int) strtotime((string) $tag['datum'] . ' 12:00 UTC')) . ' ' . (string) $tag['bezeichnung']),
-						'url'     => $url,
-						'icon'    => 'kalender',
-						'hinweis' => count($links) > 1 ? __('Startplan', 'ksv-km-meldeportal') . ' · ' . wp_strip_all_tags(get_the_title($beitrag)) : __('Startplan', 'ksv-km-meldeportal'),
-						'extern'  => false,
+					$gruppen[ Infobereich::GRUPPE_STARTPLAN ][] = [
+						'titel'  => trim((string) wp_date('d.m.Y', (int) strtotime((string) $tag['datum'] . ' 12:00 UTC')) . ' ' . (string) $tag['bezeichnung']),
+						'url'    => $url,
+						'format' => Infobereich::FORMAT_KALENDER,
+						'zusatz' => count($links) > 1 ? html_entity_decode(wp_strip_all_tags(get_the_title($beitrag)), ENT_QUOTES, 'UTF-8') : '',
+						'extern' => false,
 					];
 				}
 			}
 		}
-		return array_merge($vorne, $licht);
+		$out = [];
+		foreach (Infobereich::gruppen() as $schluessel => $label) {
+			if ($gruppen[ $schluessel ] !== []) {
+				$out[] = ['schluessel' => $schluessel, 'label' => $label, 'eintraege' => $gruppen[ $schluessel ]];
+			}
+		}
+		return $out;
 	}
 }

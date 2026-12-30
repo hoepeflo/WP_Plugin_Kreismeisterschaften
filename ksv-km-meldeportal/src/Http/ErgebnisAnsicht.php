@@ -5,7 +5,7 @@
  * sich die Darstellung auch ohne WordPress-Seite prüfen.
  *
  * Aufbau wie im bisherigen Ergebnis-Plugin: Karte mit grünem Kopf und Jahreswahl,
- * Unterlagen als Kacheln, Sparten-Filter, Tabelle Disziplin/Klasse/SpO/Stand/Einzel/
+ * Infos und Downloads in Gruppen, Sparten-Filter, Tabelle Disziplin/Klasse/SpO/Stand/Einzel/
  * Mannschaft (auf dem Handy als Karten).
  *
  * @package KSV\KMM
@@ -14,6 +14,8 @@
 declare(strict_types=1);
 
 namespace KSV\KMM\Http;
+
+use KSV\KMM\Domain\Ergebnis\Infobereich;
 
 final class ErgebnisAnsicht {
 
@@ -29,12 +31,22 @@ final class ErgebnisAnsicht {
 		'suche'     => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
 		'zurueck'   => '<path d="M15 18l-6-6 6-6"/>',
 		'post'      => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+		'seite'     => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
 		'extern'    => '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
 	];
 
 	public static function icon(string $name, string $klasse = 'kmm-erg-icon'): string {
 		return '<svg class="' . esc_attr($klasse) . '" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . (self::ICONS[ $name ] ?? '') . '</svg>';
 	}
+
+	private const FORMAT_ICONS = [
+		Infobereich::FORMAT_PDF      => 'dokument',
+		Infobereich::FORMAT_WORD     => 'dokument',
+		Infobereich::FORMAT_EXCEL    => 'tabelle',
+		Infobereich::FORMAT_KALENDER => 'kalender',
+		Infobereich::FORMAT_SEITE    => 'seite',
+		Infobereich::FORMAT_WEBSITE  => 'extern',
+	];
 
 	/**
 	 * Jahresseite.
@@ -45,7 +57,7 @@ final class ErgebnisAnsicht {
 	 *   sparte: int,
 	 *   sparten: array<int, array{label: string, url: string, anzahl: int}>,
 	 *   alle_url: string,
-	 *   unterlagen: list<array{titel: string, url: string, icon: string, hinweis: string, extern: bool}>,
+	 *   infos: list<array{schluessel: string, label: string, eintraege: list<array{titel: string, url: string, format: string, zusatz: string, extern: bool}>}>,
 	 *   gruppen: list<array{sparte: int, sparte_label: string, kennzahl: string, text: string, klassen: list<array{klasse: string, spo: string, stand: string, e: ?array{url: string, format: string}, m: ?array{url: string, format: string}, gesamt?: bool}>}>,
 	 *   anzahl: int
 	 * } $m
@@ -57,7 +69,7 @@ final class ErgebnisAnsicht {
 		if (isset($m['portal'])) {
 			$h .= self::portal($m['portal']);
 		}
-		$h .= self::unterlagen($m['unterlagen'], (int) $m['jahr']);
+		$h .= self::infos($m['infos'], (int) $m['jahr']);
 		if ($m['gruppen'] === []) {
 			$h .= '<p class="kmm-erg-leer">' . esc_html__('Für dieses Jahr sind noch keine Ergebnisse veröffentlicht.', 'ksv-km-meldeportal') . '</p>';
 		} else {
@@ -111,23 +123,31 @@ final class ErgebnisAnsicht {
 	}
 
 	/**
-	 * @param list<array{titel: string, url: string, icon: string, hinweis: string, extern: bool}> $liste
+	 * Infos und Downloads: je Gruppe eine Liste, rechts steht, was sich öffnet.
+	 *
+	 * @param list<array{schluessel: string, label: string, eintraege: list<array{titel: string, url: string, format: string, zusatz: string, extern: bool}>}> $gruppen
 	 */
-	private static function unterlagen(array $liste, int $jahr): string {
-		if ($liste === []) {
+	private static function infos(array $gruppen, int $jahr): string {
+		if ($gruppen === []) {
 			return '';
 		}
-		$h = '<div class="kmm-erg-unterlagen"><h3>' . esc_html(sprintf(__('Unterlagen %d', 'ksv-km-meldeportal'), $jahr)) . '</h3><ul class="kmm-erg-kacheln">';
-		foreach ($liste as $u) {
-			$h .= '<li><a class="kmm-erg-kachel" href="' . esc_url($u['url']) . '"' . ($u['extern'] ? ' target="_blank" rel="noopener"' : '') . '>';
-			$h .= '<span class="kmm-erg-kachel-icon">' . self::icon($u['icon']) . '</span>';
-			$h .= '<span class="kmm-erg-kachel-text"><strong>' . esc_html($u['titel']) . '</strong>';
-			if ($u['hinweis'] !== '') {
-				$h .= '<small>' . esc_html($u['hinweis']) . '</small>';
+		$h = '<div class="kmm-erg-infos"><h3>' . esc_html(sprintf(__('Infos und Downloads %d', 'ksv-km-meldeportal'), $jahr)) . '</h3><div class="kmm-erg-spalten">';
+		foreach ($gruppen as $g) {
+			// Startpläne und Lichtschießen können viele Einträge haben und nutzen die volle Breite.
+			$breit = in_array($g['schluessel'], [Infobereich::GRUPPE_STARTPLAN, Infobereich::GRUPPE_LICHT], true);
+			$h .= '<section class="kmm-erg-infogruppe' . ($breit ? ' is-breit' : '') . '"><h4>' . esc_html($g['label']) . '</h4><ul>';
+			foreach ($g['eintraege'] as $e) {
+				$h .= '<li><a href="' . esc_url($e['url']) . '"' . ($e['extern'] ? ' target="_blank" rel="noopener"' : '') . '>';
+				$h .= self::icon(self::FORMAT_ICONS[ $e['format'] ] ?? 'dokument');
+				$h .= '<span class="kmm-erg-info-titel">' . esc_html($e['titel']);
+				if ($e['zusatz'] !== '') {
+					$h .= '<small>' . esc_html($e['zusatz']) . '</small>';
+				}
+				$h .= '</span><span class="kmm-erg-info-format">' . esc_html(Infobereich::format_label($e['format'])) . '</span></a></li>';
 			}
-			$h .= '</span></a></li>';
+			$h .= '</ul></section>';
 		}
-		return $h . '</ul></div>';
+		return $h . '</div></div>';
 	}
 
 	/**
