@@ -91,7 +91,8 @@ final class MeldungsuebersichtTest extends IntegrationTestCase {
 		$this->verein_anlegen('SV Musterhausen', '20001', true, true);
 		$this->verein_anlegen('SV Inaktiv', '20002', false);
 		$offen = $this->verein_anlegen('SV Offen', '20003');
-		$this->assertSame(['SV Offen', 'SV Test'], array_column(Meldungsuebersicht::daten($this->sid)['vereine'], 'name'));
+		// Nach Vereinsnummer (12345 vor 20003), nicht nach Name.
+		$this->assertSame(['SV Test', 'SV Offen'], array_column(Meldungsuebersicht::daten($this->sid)['vereine'], 'name'));
 
 		// Speichern ohne Angabe lässt das Kennzeichen unverändert.
 		$service = new VereinService();
@@ -212,9 +213,10 @@ final class MeldungsuebersichtTest extends IntegrationTestCase {
 		$html = MeldungsuebersichtFrontend::shortcode();
 		$this->assertStringContainsString('Kreismeisterschaften 2027', $html);
 		$this->assertStringContainsString('Abgesendet', $html);
+		$this->assertStringContainsString('SV Test<small>VN 12345</small>', $html);
 		$this->assertSame(2, substr_count($html, 'aria-label="gemeldet"'));
 		$this->assertStringNotContainsString('<b>Fett', $html);
-		foreach (['Geheime Person', 'example.org', '12345'] as $privat) {
+		foreach (['Geheime Person', 'example.org', '123450001'] as $privat) {
 			$this->assertStringNotContainsString($privat, $html);
 		}
 		(new SportjahrRepository())->update($this->sid, ['ist_aktiv' => false]);

@@ -112,8 +112,8 @@ PDF im Querformat für den Aushang. Beschreibung: `docs/STARTPLAN.md`.
 
 ## Öffentliche Meldungsübersicht
 
-Shortcode `[kmm_meldungen]` auf einer beliebigen Seite: Tabelle aller aktiven Vereine mit
-Status (noch keine Meldung, Entwurf, abgesendet, verarbeitet), Datum und Haken je
+Shortcode `[kmm_meldungen]` auf einer beliebigen Seite: Tabelle aller aktiven Vereine
+(mit Vereinsnummer, danach sortiert) mit Status (noch keine Meldung, Entwurf, abgesendet, verarbeitet), Datum und Haken je
 gemeldeter Kategorie, im aktiven Sportjahr (oder `sportjahr="ID"`). Keine Namen, keine
 Anzahlen; Kategorien erst nach dem Absenden. Die Seite wird vom Seitencache ausgenommen.
 
