@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace KSV\KMM\Application;
 
-use KSV\KMM\Domain\Export\ExporterInterface;
 use KSV\KMM\Domain\Export\Meldezeile;
 use KSV\KMM\Domain\MixteamKennzahlModus;
 use KSV\KMM\Infrastructure\Export\David21Exporter;
@@ -23,7 +22,6 @@ use KSV\KMM\Infrastructure\Repository\SchuetzeRepository;
 use KSV\KMM\Infrastructure\Repository\SportjahrRepository;
 use KSV\KMM\Infrastructure\Repository\VereinRepository;
 use KSV\KMM\Support\Clock;
-use KSV\KMM\Support\Settings;
 
 final class ExportService {
 
@@ -33,9 +31,6 @@ final class ExportService {
 	public const TYP_DAVID_VEREIN = 'david_verein';
 	/** Export nur noch nicht verarbeiteter Meldungen (Nachtrag); zählt nicht als Gesamtexport. */
 	public const TYP_DAVID_NACHTRAG = 'david_nachtrag';
-
-	public const FORMAT_TXT = 'txt';
-	public const FORMAT_CSV = 'csv';
 
 	public const AUFTEILUNG_GESAMT = 'gesamt';
 	public const AUFTEILUNG_ZIP    = 'zip';
@@ -150,34 +145,21 @@ final class ExportService {
 		return $out;
 	}
 
-	/** DAVID-Exporter mit den Einstellungen. */
-	public static function david_exporter(): ExporterInterface {
-		$s = Settings::all();
-		return new David21Exporter(
-			(string) $s['csv_trennzeichen'],
-			(string) $s['csv_zeichensatz'],
-			(string) $s['csv_ganze_ringe_format'],
-			(string) $s['csv_verband_modus'],
-			(string) ($s['csv_verband_fest'] ?? ''),
-			(bool) ($s['csv_kopfzeile'] ?? true)
-		);
-	}
-
 	/**
 	 * DAVID-/Auswertungs-Export erzeugen und protokollieren.
 	 *
-	 * @param string      $format     txt (Auswertung: TAB, ANSI, wie „Meldungen-VN-XXX“) | csv (laut Einstellungen)
 	 * @param string      $aufteilung gesamt (eine Datei) | zip (je Verein eine Datei) | verein (nur $vn_nummer)
 	 * @param list<int>   $disziplin_ids    nur diese Disziplinen (leer = alle)
 	 * @param bool        $nur_unverarbeitet nur Meldungen, die in der Verarbeitung noch „ungeprüft“ sind
 	 * @return array{inhalt: string, dateiname: string, content_type: string, zeilen: int}
 	 */
-	public function david(int $sportjahr_id, array $disziplin_ids, bool $nur_eingereicht = true, string $format = self::FORMAT_CSV, string $aufteilung = self::AUFTEILUNG_GESAMT, ?string $vn_nummer = null, bool $nur_unverarbeitet = false): array {
+	public function david(int $sportjahr_id, array $disziplin_ids, bool $nur_eingereicht = true, string $aufteilung = self::AUFTEILUNG_GESAMT, ?string $vn_nummer = null, bool $nur_unverarbeitet = false): array {
 		$sportjahr = (new SportjahrRepository())->find($sportjahr_id);
 		if ($sportjahr === null) {
 			throw new \RuntimeException('Sportjahr nicht gefunden.');
 		}
-		$exporter = $format === self::FORMAT_TXT ? David21Exporter::auswertung() : self::david_exporter();
+		// Format laut NSSV-Anleitung (Beispieldatei „Meldungen-VN-XXX“): TAB, ANSI, CRLF.
+		$exporter = David21Exporter::auswertung();
 		$zeilen = $this->zeilen($sportjahr_id, null, null, $nur_eingereicht, true, $nur_unverarbeitet, $disziplin_ids);
 		$rw = RegelwerkLader::laden($sportjahr_id);
 		$disziplin_id = count($disziplin_ids) === 1 ? $disziplin_ids[0] : null;
@@ -185,7 +167,7 @@ final class ExportService {
 		$zusatz = ($teil !== 'alle' ? '-' . $teil : '') . ($nur_unverarbeitet ? '-nachtrag' : '');
 		$jahr = (int) $sportjahr['jahr'];
 		$typ = $nur_unverarbeitet ? self::TYP_DAVID_NACHTRAG : self::TYP_DAVID;
-		$parameter = ['disziplin_ids' => $disziplin_ids, 'nur_eingereicht' => $nur_eingereicht, 'nur_unverarbeitet' => $nur_unverarbeitet, 'exporter' => $exporter->name(), 'format' => $format, 'aufteilung' => $aufteilung];
+		$parameter = ['disziplin_ids' => $disziplin_ids, 'nur_eingereicht' => $nur_eingereicht, 'nur_unverarbeitet' => $nur_unverarbeitet, 'exporter' => $exporter->name(), 'aufteilung' => $aufteilung];
 
 		if ($aufteilung === self::AUFTEILUNG_VEREIN) {
 			$vn = (string) $vn_nummer;
@@ -215,9 +197,7 @@ final class ExportService {
 			$parameter['dateien'] = count($dateien);
 		} else {
 			$inhalt = $exporter->exportieren($zeilen);
-			$dateiname = $format === self::FORMAT_TXT
-				? sprintf('Meldungen-alle-km%d%s.%s', $jahr, $zusatz, $exporter->dateiendung())
-				: sprintf('david21-km%d-%s.%s', $jahr, $teil . ($nur_unverarbeitet ? '-nachtrag' : ''), $exporter->dateiendung());
+			$dateiname = sprintf('Meldungen-alle-km%d%s.%s', $jahr, $zusatz, $exporter->dateiendung());
 			$content_type = $exporter->content_type();
 		}
 		$this->protokollieren($sportjahr_id, $typ, $disziplin_id, null, $dateiname, count($zeilen), $parameter);

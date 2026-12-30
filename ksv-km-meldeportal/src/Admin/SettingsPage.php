@@ -35,12 +35,6 @@ final class SettingsPage extends AdminPage {
 			'erinnerung_tage_vor_schluss'       => max(0, min(60, self::post_int('erinnerung_tage_vor_schluss'))),
 			'sitzung_dauer_tage'                => max(1, min(365, self::post_int('sitzung_dauer_tage'))),
 			'link_anfordern_limit'              => max(1, min(100, self::post_int('link_anfordern_limit'))),
-			'csv_trennzeichen'                  => in_array(self::post_str('csv_trennzeichen'), [';', ',', 'tab'], true) ? self::post_str('csv_trennzeichen') : ';',
-			'csv_zeichensatz'                   => in_array(self::post_str('csv_zeichensatz'), ['windows-1252', 'utf-8', 'utf-8-bom'], true) ? self::post_str('csv_zeichensatz') : 'windows-1252',
-			'csv_ganze_ringe_format'            => self::post_str('csv_ganze_ringe_format') === 'komma_null' ? 'komma_null' : 'ganz',
-			'csv_verband_modus'                 => in_array(self::post_str('csv_verband_modus'), ['vn_nummer', 'leer', 'fest'], true) ? self::post_str('csv_verband_modus') : 'vn_nummer',
-			'csv_verband_fest'                  => self::post_str('csv_verband_fest', 20),
-			'csv_kopfzeile'                     => self::post_bool('csv_kopfzeile'),
 			'mail_absender_name'                => self::post_str('mail_absender_name', 100),
 			'mail_absender_adresse'             => sanitize_email(self::post_str('mail_absender_adresse', 190)),
 			'anleitung_vereine_url'             => esc_url_raw(self::post_str('anleitung_vereine_url', 500), ['https', 'http']),
@@ -57,7 +51,7 @@ final class SettingsPage extends AdminPage {
 	}
 
 	/**
-	 * Reiter der Einstellungen. Die ersten fünf sind Bereiche dieser Seite (Umschalten ohne
+	 * Reiter der Einstellungen. Die ersten vier sind Bereiche dieser Seite (Umschalten ohne
 	 * Neuladen), Ergebnisseite und Referenten sind eigene Seiten mit derselben Leiste.
 	 */
 	public static function reiter(string $aktiv = ''): void {
@@ -66,7 +60,6 @@ final class SettingsPage extends AdminPage {
 			'portal'                => [__('Vereinsportal', 'ksv-km-meldeportal'), $basis . '#kmm-einst-portal'],
 			'regeln'                => [__('Regeln & Startgeld', 'ksv-km-meldeportal'), $basis . '#kmm-einst-regeln'],
 			'mails'                 => [__('Mails & Erinnerungen', 'ksv-km-meldeportal'), $basis . '#kmm-einst-mails'],
-			'david'                 => [__('Export für DAVID21', 'ksv-km-meldeportal'), $basis . '#kmm-einst-david'],
 			'technik'               => [__('Technik & Sicherheit', 'ksv-km-meldeportal'), $basis . '#kmm-einst-technik'],
 			ErgebnisseitePage::SLUG => [__('Ergebnisseite', 'ksv-km-meldeportal'), Menu::url(ErgebnisseitePage::SLUG)],
 			ReferentenPage::SLUG    => [__('Referenten', 'ksv-km-meldeportal'), Menu::url(ReferentenPage::SLUG)],
@@ -112,14 +105,6 @@ final class SettingsPage extends AdminPage {
 		$row(__('Sammelmail: Uhrzeit', 'ksv-km-meldeportal'), self::input('sammelmail_uhrzeit', $s['sammelmail_uhrzeit'] ?? '18:00', 'time', 'class="kmm-short"'), __('Ortszeit der WordPress-Einstellungen. Versand über WP-Cron; auf dem Server sollte ein echter Cronjob wp-cron.php anstoßen (docs/INSTALLATION.md).', 'ksv-km-meldeportal'));
 		$row(__('Sammelmail: Kopie an', 'ksv-km-meldeportal'), self::input('sammelmail_kopie', $s['sammelmail_kopie'] ?? '', 'email', 'class="regular-text"'), __('Jede Sammelmail geht zusätzlich in Kopie (CC) an diese Adresse. Leer = keine Kopie.', 'ksv-km-meldeportal'));
 		$row(__('Erinnerung: Tage vor Meldeschluss', 'ksv-km-meldeportal'), self::input('erinnerung_tage_vor_schluss', $s['erinnerung_tage_vor_schluss'], 'number', 'min="0" max="60" class="kmm-num"'), __('Wird beim Speichern eines Sportjahres als Erinnerungszeitpunkt vorgeschlagen, solange dort keiner eingetragen ist (0 = kein Vorschlag).', 'ksv-km-meldeportal'));
-		echo '</table></section>';
-
-		echo '<section class="kmm-reiter-inhalt" id="kmm-einst-david"><h2>' . esc_html__('Export für DAVID21', 'ksv-km-meldeportal') . '</h2><p class="description">' . esc_html__('Format der CSV-Datei für den Import in DAVID21. Nur ändern, wenn der Import in DAVID21 nicht klappt.', 'ksv-km-meldeportal') . '</p><table class="form-table">';
-		$row(__('Trennzeichen', 'ksv-km-meldeportal'), self::select('csv_trennzeichen', [';' => __('Semikolon (;)', 'ksv-km-meldeportal'), ',' => __('Komma (,)', 'ksv-km-meldeportal'), 'tab' => __('Tabulator', 'ksv-km-meldeportal')], $s['csv_trennzeichen']));
-		$row(__('Zeichensatz', 'ksv-km-meldeportal'), self::select('csv_zeichensatz', ['windows-1252' => 'Windows-1252', 'utf-8' => 'UTF-8 ohne BOM', 'utf-8-bom' => 'UTF-8 mit BOM'], $s['csv_zeichensatz']));
-		$row(__('Ganze Ringe schreiben als', 'ksv-km-meldeportal'), self::select('csv_ganze_ringe_format', ['ganz' => '375', 'komma_null' => '375,0'], $s['csv_ganze_ringe_format']));
-		$row(__('Kopfzeile', 'ksv-km-meldeportal'), self::checkbox('csv_kopfzeile', (bool) ($s['csv_kopfzeile'] ?? true), __('erste Zeile mit Spaltennamen (wie im DAVID-Muster)', 'ksv-km-meldeportal')));
-		$row(__('Spalte „Verband“', 'ksv-km-meldeportal'), self::select('csv_verband_modus', ['vn_nummer' => __('= VN-Nummer (laut Muster)', 'ksv-km-meldeportal'), 'leer' => __('leer', 'ksv-km-meldeportal'), 'fest' => __('fester Wert:', 'ksv-km-meldeportal')], $s['csv_verband_modus']) . ' ' . self::input('csv_verband_fest', $s['csv_verband_fest'] ?? '', 'text', 'class="kmm-short"'));
 		echo '</table></section>';
 
 		echo '<section class="kmm-reiter-inhalt" id="kmm-einst-technik"><h2>' . esc_html__('Technik & Sicherheit', 'ksv-km-meldeportal') . '</h2><p class="description">' . esc_html__('Adresse des Portals, Anmeldung per Link und Verhalten beim Deinstallieren.', 'ksv-km-meldeportal') . '</p><table class="form-table">';
