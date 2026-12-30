@@ -1,6 +1,6 @@
 <?php
 /**
- * Daten der öffentlichen Meldungsübersicht: je Verein Status, Datum und gemeldete
+ * Daten der öffentlichen Meldungsübersicht: je Verein Vereinsnummer, Status, Datum und gemeldete
  * Kategorien. Gibt bewusst keine Namen, Ansprechpartner, Anzahlen oder Startgelder heraus.
  *
  * Nicht enthalten sind inaktive Vereine und Testvereine. Kategorien erscheinen erst nach dem
@@ -26,8 +26,8 @@ final class Meldungsuebersicht {
 	/**
 	 * @return array{
 	 *   kategorien: array<string, string>,
-	 *   vereine: list<array{id: int, name: string, status: string, datum: string|null, wieder_geoeffnet: bool, kategorien: list<string>}>
-	 * } datum in UTC; kategorien enthält nur Spalten, die gemeldet werden können oder wurden
+	 *   vereine: list<array{id: int, name: string, vn_nummer: string, status: string, datum: string|null, wieder_geoeffnet: bool, kategorien: list<string>}>
+	 * } Vereine nach Vereinsnummer sortiert; datum in UTC; kategorien enthält nur Spalten, die gemeldet werden können oder wurden
 	 */
 	public static function daten(int $sportjahr_id): array {
 		$je_disziplin = [];
@@ -49,7 +49,7 @@ final class Meldungsuebersicht {
 		$meldungen = (new MeldungRepository())->by_sportjahr($sportjahr_id);
 
 		$zeilen = [];
-		foreach ((new VereinRepository())->all(true) as $v) {
+		foreach ((new VereinRepository())->all_nach_vn(true) as $v) {
 			// Fehlt die Spalte noch (Plugin aktualisiert, Migration steht aus), lieber nichts zeigen.
 			if ($v['ist_test'] ?? true) {
 				continue;
@@ -58,7 +58,7 @@ final class Meldungsuebersicht {
 			foreach ($zeile['kategorien'] as $k) {
 				$spalten[ $k ] = true;
 			}
-			$zeilen[] = ['id' => (int) $v['id'], 'name' => (string) $v['name']] + $zeile;
+			$zeilen[] = ['id' => (int) $v['id'], 'name' => (string) $v['name'], 'vn_nummer' => (string) $v['vn_nummer']] + $zeile;
 		}
 		return ['kategorien' => array_intersect_key(Meldekategorie::ALLE, $spalten), 'vereine' => $zeilen];
 	}

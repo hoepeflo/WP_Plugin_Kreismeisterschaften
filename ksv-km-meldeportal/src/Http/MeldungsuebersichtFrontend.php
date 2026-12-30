@@ -84,7 +84,7 @@ final class MeldungsuebersichtFrontend {
 			return $html . '<p class="kmm-mue-leer">' . esc_html__('Es sind noch keine Vereine hinterlegt.', 'ksv-km-meldeportal') . '</p></div>';
 		}
 		$html .= self::filter($daten['vereine']) . self::tabelle($daten['kategorien'], $daten['vereine']);
-		$html .= '<p class="kmm-mue-fuss">' . esc_html__('Verarbeitet heißt: Der KSV hat die gesamte Meldung geprüft. Angezeigt wird nur, ob und für welche Kategorien ein Verein gemeldet hat, keine Namen und keine Starterzahlen. Bogen wird nicht über das Meldeportal gemeldet.', 'ksv-km-meldeportal') . '</p>';
+		$html .= '<p class="kmm-mue-fuss">' . esc_html__('Verarbeitet heißt: Der KSV hat die gesamte Meldung geprüft. Angezeigt wird nur, ob und für welche Kategorien ein Verein gemeldet hat, keine Namen und keine Starterzahlen. Bogen wird aktuell nicht über das Meldeportal gemeldet.', 'ksv-km-meldeportal') . '</p>';
 		return $html . '</div>';
 	}
 
@@ -115,7 +115,7 @@ final class MeldungsuebersichtFrontend {
 		$html .= '</tr></thead><tbody>';
 		foreach ($vereine as $v) {
 			$status = (string) $v['status'];
-			$html .= '<tr data-status="' . esc_attr($status) . '"><th scope="row" class="kmm-mue-verein">' . esc_html((string) $v['name']) . '</th>';
+			$html .= '<tr data-status="' . esc_attr($status) . '"><th scope="row" class="kmm-mue-verein">' . esc_html((string) $v['name']) . '<small>' . esc_html((string) $v['vn_nummer']) . '</small></th>';
 			$html .= '<td class="kmm-mue-status"><span class="kmm-mue-marke is-' . esc_attr($status) . '">' . esc_html(self::STATUS[ $status ] ?? $status) . '</span>';
 			if ($v['datum'] !== null) {
 				$datum = Clock::format_local((string) $v['datum'], 'd.m.Y');

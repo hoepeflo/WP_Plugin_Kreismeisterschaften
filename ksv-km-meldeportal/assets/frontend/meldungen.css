@@ -32,6 +32,7 @@
 .kmm-mue .kmm-mue-tabelle thead th { border-top: 0; color: var(--leise); font-size: 14px; font-weight: 500; }
 .kmm-mue .kmm-mue-tabelle .kmm-mue-verein { padding-left: 26px; text-align: left; }
 .kmm-mue .kmm-mue-tabelle tbody .kmm-mue-verein { font-weight: 700; }
+.kmm-mue .kmm-mue-tabelle .kmm-mue-verein small { display: block; margin-top: 1px; color: var(--leise); font-size: 13px; font-weight: 400; line-height: 1.3; }
 .kmm-mue .kmm-mue-tabelle .kmm-mue-status { text-align: left; }
 .kmm-mue .kmm-mue-tabelle tr > :last-child { padding-right: 26px; }
 .kmm-mue-marke { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap; }
