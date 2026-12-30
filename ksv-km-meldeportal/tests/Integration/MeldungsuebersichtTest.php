@@ -213,7 +213,7 @@ final class MeldungsuebersichtTest extends IntegrationTestCase {
 		$html = MeldungsuebersichtFrontend::shortcode();
 		$this->assertStringContainsString('Kreismeisterschaften 2027', $html);
 		$this->assertStringContainsString('Abgesendet', $html);
-		$this->assertStringContainsString('SV Test<small>VN 12345</small>', $html);
+		$this->assertStringContainsString('SV Test<small>12345</small>', $html);
 		$this->assertSame(2, substr_count($html, 'aria-label="gemeldet"'));
 		$this->assertStringNotContainsString('<b>Fett', $html);
 		foreach (['Geheime Person', 'example.org', '123450001'] as $privat) {

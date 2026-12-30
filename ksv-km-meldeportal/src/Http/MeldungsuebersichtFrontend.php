@@ -115,7 +115,7 @@ final class MeldungsuebersichtFrontend {
 		$html .= '</tr></thead><tbody>';
 		foreach ($vereine as $v) {
 			$status = (string) $v['status'];
-			$html .= '<tr data-status="' . esc_attr($status) . '"><th scope="row" class="kmm-mue-verein">' . esc_html((string) $v['name']) . '<small>' . esc_html(sprintf(__('VN %s', 'ksv-km-meldeportal'), (string) $v['vn_nummer'])) . '</small></th>';
+			$html .= '<tr data-status="' . esc_attr($status) . '"><th scope="row" class="kmm-mue-verein">' . esc_html((string) $v['name']) . '<small>' . esc_html((string) $v['vn_nummer']) . '</small></th>';
 			$html .= '<td class="kmm-mue-status"><span class="kmm-mue-marke is-' . esc_attr($status) . '">' . esc_html(self::STATUS[ $status ] ?? $status) . '</span>';
 			if ($v['datum'] !== null) {
 				$datum = Clock::format_local((string) $v['datum'], 'd.m.Y');
